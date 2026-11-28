@@ -99,6 +99,10 @@ class DatasetClass
      */
     public function options($options, bool $overwrite = false)
     {
+        if ($options instanceof Collection) {
+            $options = $options->toArray();
+        }
+
         if ($overwrite) {
             $this->options = $options;
         } else {

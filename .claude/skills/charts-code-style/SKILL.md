@@ -11,7 +11,7 @@ Rule one: match the surrounding code. The codebase is older than its tooling and
 
 - Namespaces mirror folders under `src/` (PSR-4 `ConsoleTVs\Charts\` => `src/`): `ConsoleTVs\Charts\Classes\Chartjs\Chart`,
   `ConsoleTVs\Charts\Features\Chartjs\Chart`. Library folder names are `C3`, `Chartjs`, `Echarts`, `Frappe`,
-  `Fusioncharts`, `Highcharts` (note the casing; `make:chart` does `ucfirst()` of the argument).
+  `Fusioncharts`, `Highcharts` (note the casing; `make:chart` matches the argument case-insensitively against these folders).
 - Every property and method has a docblock: description, `@param type $name`, blank line, `@return self` (see
   `src/Classes/BaseChart.php`). Short `@var` docblocks on properties. Keep them.
 - Public API is untyped where it accepts several shapes; scalar type hints are used where it does not:
@@ -49,6 +49,7 @@ adding one, never rename an existing one.
 - The loader is toggled via `style.display` in `_create` and `_refresh`; `$chart->loader` only sets its initial
   `opacity` (`src/Views/loader.blade.php`).
 - Script tag attributes come from `{!! $chart->displayScriptAttributes() !!}`.
+- Any PHP value inside JS goes through `{!! $chart->jsonEncodeForScript($value) !!}`.
 
 ## Static analysis and formatting
 

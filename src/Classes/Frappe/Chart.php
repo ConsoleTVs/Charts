@@ -54,26 +54,30 @@ class Chart extends BaseChart
     }
 
     /**
-     * Format the datasets.
+     * Formats the chart options, adding the `colors` option built from the datasets.
+     *
+     * A dataset with its own `color` option uses it; every other dataset takes
+     * the next entry of `$default_colors`, wrapping around after the last one.
+     * The dataset options are only read, so calling this method repeatedly
+     * always produces the same result.
      *
      * @param bool $strict
      * @param bool $noBraces
      *
-     * @return self
+     * @return string
      */
     public function formatOptions(bool $strict = false, bool $noBraces = false)
     {
         $colors = [];
         $default = 0;
         foreach ($this->datasets as $dataset) {
-            $color = $this->default_colors[$default];
             if (array_key_exists('color', $dataset->options)) {
-                $color = $dataset->options['color'];
-                unset($dataset->options['color']);
-            } else {
-                $default++;
+                $colors[] = $dataset->options['color'];
+
+                continue;
             }
-            array_push($colors, $color);
+
+            $colors[] = $this->default_colors[$default++ % count($this->default_colors)];
         }
 
         $this->options([

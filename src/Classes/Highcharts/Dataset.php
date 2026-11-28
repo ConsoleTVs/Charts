@@ -58,7 +58,7 @@ class Dataset extends DatasetClass
             return Collection::make($this->values)
                 ->map(function ($value, $key) use ($colors, $labels) {
                     $val = [
-                        'name' => $labels[$key],
+                        'name' => $labels[$key] ?? null,
                         'y'    => $value,
                     ];
 

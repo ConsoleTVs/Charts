@@ -56,9 +56,17 @@ describe('C3', function () {
             ->and($chart->labels(['a'])->formatLabels())->toBe('["a"]');
     });
 
-    it('crashes formatting datasets when there are none (existing bug)', function () {
-        (new C3\Chart)->formatDatasets();
-    })->throws(ErrorException::class, 'Attempt to read property "type" on null');
+    it('formats an empty data object when there are no datasets', function () {
+        expect((new C3\Chart)->formatDatasets())->toBe('{"columns":[],"type":null,"types":[]}');
+    });
+
+    it('keeps Raw values in the datasets unquoted', function () {
+        $chart = new C3\Chart;
+        $chart->labels(['a']);
+        $chart->dataset('Users', 'line', [$chart->rawObject('fn()')]);
+
+        expect($chart->formatDatasets())->toBe('{"columns":[["Users",fn()]],"type":"line","types":{"Users":"line"}}');
+    });
 });
 
 describe('Chartjs', function () {
@@ -129,6 +137,15 @@ describe('Echarts', function () {
         ]);
     });
 
+    it('does not fail when a pie dataset has more values than labels', function () {
+        $dataset = new Echarts\Dataset('Share', 'pie', [10, 20]);
+
+        expect($dataset->format(['a'])['data'])->toBe([
+            ['name' => 'a', 'value' => 10],
+            ['name' => null, 'value' => 20],
+        ]);
+    });
+
     it('adds the labels to the xAxis option as a side effect of formatOptions()', function () {
         $chart = makeChart(Echarts\Chart::class);
 
@@ -144,11 +161,10 @@ describe('Frappe', function () {
         expect((new Frappe\Chart)->options)->toBe(['barOptions' => ['spaceRatio' => 0.75]]);
     });
 
-    it('formats a dataset with values, name and chartType', function () {
+    it('formats a dataset with values, name and chartType, without the color', function () {
         $dataset = (new Frappe\Dataset('Users', 'line', [1, 2]))->color('#f00');
 
         expect($dataset->format())->toBe([
-            'color' => '#f00',
             'values' => [1, 2],
             'name' => 'Users',
             'chartType' => 'line',
@@ -167,7 +183,7 @@ describe('Frappe', function () {
         expect($options['colors'])->toBe(['#E3342F', '#F6993F']);
     });
 
-    it('moves a dataset color into the chart colors and removes it from the dataset (existing: mutates dataset options)', function () {
+    it('moves a dataset color into the chart colors without touching the dataset options', function () {
         $chart = new Frappe\Chart;
         $chart->dataset('A', 'line', [1])->color('#123456');
         $chart->dataset('B', 'line', [1]);
@@ -175,17 +191,30 @@ describe('Frappe', function () {
         $options = json_decode($chart->formatOptions(), true);
 
         expect($options['colors'])->toBe(['#123456', '#E3342F'])
-            ->and($chart->datasets[0]->options)->toBe([]);
+            ->and($chart->datasets[0]->options)->toBe(['color' => '#123456']);
     });
 
-    it('loses a dataset color after the first formatOptions() call (existing bug)', function () {
+    it('is idempotent across formatOptions() calls', function () {
         $chart = new Frappe\Chart;
         $chart->dataset('A', 'line', [1])->color('#123456');
 
-        $chart->formatOptions();
-        $second = json_decode($chart->formatOptions(), true);
+        $first = $chart->formatOptions();
 
-        expect($second['colors'])->toBe(['#E3342F']);
+        expect($chart->formatOptions())->toBe($first)
+            ->and(json_decode($first, true)['colors'])->toBe(['#123456']);
+    });
+
+    it('wraps the default colors after the ninth dataset', function () {
+        $chart = new Frappe\Chart;
+        foreach (range(1, 11) as $i) {
+            $chart->dataset("D{$i}", 'line', [1]);
+        }
+
+        $colors = json_decode($chart->formatOptions(), true)['colors'];
+
+        expect($colors)->toHaveCount(11)
+            ->and($colors[9])->toBe($chart->default_colors[0])
+            ->and($colors[10])->toBe($chart->default_colors[1]);
     });
 });
 
@@ -244,6 +273,12 @@ describe('Highcharts', function () {
         $dataset = new Highcharts\Dataset('Users', 'LINE', [1, 2]);
 
         expect($dataset->format())->toBe(['data' => [1, 2], 'name' => 'Users', 'type' => 'line']);
+    });
+
+    it('does not fail when a pie dataset has more values than labels', function () {
+        $dataset = new Highcharts\Dataset('Share', 'pie', [10, 20]);
+
+        expect(array_column($dataset->format(['a'])['data'], 'name'))->toBe(['a', null]);
     });
 
     it('formats pie datasets with name, y and padded undefined colors', function () {

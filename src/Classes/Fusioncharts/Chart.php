@@ -60,7 +60,6 @@ class Chart extends BaseChart
             'legendShadow'            => 0,
             'hoverfillcolor'          => '#CCCCCC',
             'piebordercolor'          => '#FFFFFF',
-            'hoverfillcolor'          => '#CCCCCC',
             'use3DLighting'           => false,
             'showShadow'              => false,
         ]);

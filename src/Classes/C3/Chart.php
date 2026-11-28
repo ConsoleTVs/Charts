@@ -2,6 +2,7 @@
 
 namespace ConsoleTVs\Charts\Classes\C3;
 
+use Balping\JsonRaw\Encoder;
 use ConsoleTVs\Charts\Classes\BaseChart;
 use ConsoleTVs\Charts\Features\C3\Chart as ChartFeatures;
 use Illuminate\Support\Collection;
@@ -33,15 +34,19 @@ class Chart extends BaseChart
     }
 
     /**
-     * Formats the datasets.
+     * Formats the datasets as the C3 `data` object (`columns`, `type`, `types`).
      *
-     * @return void
+     * Works without datasets (API mode before any data is added): `type` is
+     * then null and `types` empty. Uses the same encoder as [BaseChart], so
+     * Raw values and the script safe escaping behave the same.
+     *
+     * @return string
      */
     public function formatDatasets()
     {
         $datasets = Collection::make($this->datasets);
 
-        return json_encode([
+        return Encoder::encode([
             'columns' => Collection::make($this->datasets)
                 ->each(function ($dataset) {
                     $dataset->matchValues(count($this->labels));
@@ -50,10 +55,10 @@ class Chart extends BaseChart
                     return $dataset->format($this->labels);
                 })
                 ->toArray(),
-            'type'  => $datasets->first()->type,
+            'type'  => $datasets->first()?->type,
             'types' => $datasets->mapWithKeys(function ($d) {
                 return [$d->name => $d->type];
             })->toArray(),
-        ]);
+        ], self::SCRIPT_JSON_FLAGS);
     }
 }

@@ -44,31 +44,29 @@ class ChartsCommand extends GeneratorCommand
      * Validates the library first, so an unknown one fails before anything is
      * written, then lets the generator create the file. The generator reports
      * (and returns false) when the file already exists; in that case no
-     * success message is printed and the command fails.
+     * success message is printed. Failures go through [fail()], which prints
+     * the message and makes the command exit with a non-zero code.
      *
-     * @return int Command::SUCCESS, or Command::FAILURE for an unknown
-     *             library or when the chart already exists.
+     * @return bool|null
      */
     public function handle()
     {
         $this->line('[Charts] Creating chart...');
 
         if ($this->resolveLibrary() === null) {
-            $this->error('[Charts] Unknown library "'.($this->argument('library') ?: config('charts.default_library')).'". '
+            $this->fail('Unknown library "'.($this->argument('library') ?: config('charts.default_library')).'". '
                 .'Available libraries: '.implode(', ', $this->libraries()).'.');
-
-            return self::FAILURE;
         }
 
         if (parent::handle() === false) {
-            return self::FAILURE;
+            $this->fail('No chart was created.');
         }
 
         $path = $this->getPath($this->qualifyClass($this->getNameInput()));
 
         $this->info("[Charts] Chart created! - Location: {$path}");
 
-        return self::SUCCESS;
+        return null;
     }
 
     /**
