@@ -11,6 +11,9 @@ function {{ $chart->id }}_unpack(data) {
 var {{ $chart->id }}_load = function () {
     if (document.getElementById("{{ $chart->id }}") && !{{ $chart->id }}_rendered) {
         @if ($chart->api_url)
+            {{-- Mark as rendered before the async fetch: `load` and `turbo:load`/`turbolinks:load` can both fire on the
+                 first visit, and without this both would pass the guard and draw the chart twice. --}}
+            {{ $chart->id }}_rendered = true;
             fetch({{ $chart->id }}_api_url)
                 .then(data => data.json())
                 .then(data => {

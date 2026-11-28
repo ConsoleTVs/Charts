@@ -33,7 +33,9 @@ function testchartidabcdefghijklm_unpack(data) {
 }
 var testchartidabcdefghijklm_load = function () {
     if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
-                    fetch(testchartidabcdefghijklm_api_url)
+                    
+            testchartidabcdefghijklm_rendered = true;
+            fetch(testchartidabcdefghijklm_api_url)
                 .then(data => data.json())
                 .then(data => {
                     var payload = testchartidabcdefghijklm_unpack(data);

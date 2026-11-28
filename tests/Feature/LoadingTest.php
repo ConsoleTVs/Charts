@@ -55,3 +55,10 @@ it('does not update labels on C3 refresh (unsupported, deprecated library)', fun
     expect($html)->toContain(TEST_CHART_ID.'.load('.TEST_CHART_ID.'_unpack(data).datasets);')
         ->not->toContain('categories');
 });
+
+it('marks an API chart as rendered before fetching, so load + turbo:load cannot fetch and draw it twice', function () {
+    $html = makeChart(chartLibraries()['Chartjs'][0])->load('/api')->script()->render();
+
+    expect(strpos($html, TEST_CHART_ID.'_rendered = true;'))
+        ->toBeLessThan(strpos($html, 'fetch('.TEST_CHART_ID.'_api_url)'));
+});
