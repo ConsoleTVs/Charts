@@ -45,7 +45,7 @@ Folder and namespace segment is `Foo` (capitalized like the others); view folder
    (or `'html'`), then `@include('charts::loader')`.
 5. `src/Views/foo/script.blade.php`: `<script {!! $chart->displayScriptAttributes() !!}>`, `function {{ $chart->id }}_create(data)`
    that sets `{{ $chart->id }}_rendered = true`, hides `<id>_loader`, and assigns `window.{{ $chart->id }} = ...`; an
-   `@if ($chart->api_url)` block defining `let {{ $chart->id }}_refresh = function (url) {...}`; finally `@include('charts::init')`.
+   `@if ($chart->api_url)` block defining `var {{ $chart->id }}_refresh = function (url) {...}`; finally `@include('charts::init')`.
    Copy `src/Views/highcharts/script.blade.php` as the closest template.
 6. `make:chart`: no code change needed (`ChartsCommand` lists the folders of `src/Classes` as valid libraries, matches the argument
    case-insensitively and replaces `Library` in `src/Commands/stubs/chart.stub`). Add a command test case for `foo`.

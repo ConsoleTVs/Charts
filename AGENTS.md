@@ -2,7 +2,7 @@
 
 `consoletvs/charts` is a Laravel package (~4.4M installs) that renders charts from PHP. You build a chart object
 (`labels()`, `dataset()`, `options()`, ...) and echo `$chart->container()` and `$chart->script()` in Blade. It supports
-six JS libraries: C3, Chartjs, Echarts, Frappe, Fusioncharts, Highcharts. Requires PHP ^8.2 and Laravel 11-13. The JS libraries themselves are NOT bundled;
+six JS libraries (C3 is deprecated and removed in 8.0.0): C3, Chartjs, Echarts, Frappe, Fusioncharts, Highcharts. Requires PHP ^8.2 and Laravel 11-13. The JS libraries themselves are NOT bundled;
 the host app loads them.
 
 ## Directory map
@@ -31,16 +31,19 @@ the host app loads them.
    `charts::loader` (a spinner with id `<id>_loader`).
 4. `{!! $chart->script() !!}` throws if there are no datasets and no `api_url`. Otherwise it renders
    `charts::<lib>.script`, which defines `function <id>_create(data)` (builds the JS chart, assigns `window.<id>`,
-   sets `<id>_rendered = true`, hides the loader) and, in API mode, `let <id>_refresh = function (url)`.
-5. The script view ends with `@include('charts::init')`: declares `<id>_rendered`, `<id>_api_url`, and `<id>_load`, run on
-   `window` `load` and `turbolinks:load`. Inline mode calls `<id>_create(<formatDatasets() JSON>)`; API mode does
+   sets `<id>_rendered = true`, hides the loader) and, in API mode, `var <id>_refresh = function (url)`. Top-level declarations use `var` (never `let`) so the script can be
+   executed twice (Turbo, Livewire) without a redeclaration `SyntaxError`.
+5. The script view ends with `@include('charts::init')`: declares `<id>_rendered`, `<id>_api_url`, `<id>_unpack` and `<id>_load`. `<id>_load` runs
+   immediately when `document.readyState === 'complete'` (scripts injected after `load`), else on `window` `load`; it also
+   runs on `turbolinks:load`, `turbo:load` and `livewire:navigated` (idempotent via `<id>_rendered` and an element check). Inline mode calls `<id>_create(<formatDatasets() JSON>)`; API mode does
    `fetch(<id>_api_url).then(json)` then `<id>_create(data)`.
 6. `formatDatasets()` pads every dataset to `count($labels)` (`matchValues`) then JSON-encodes each `Dataset::format()`
    with `ConsoleTVs\Charts\Support\Json::encode()`, so `Raw` values (see `rawObject()`) stay unquoted JS. API endpoints return
-   `$chart->api()` (alias of `formatDatasets()`).
+   `$chart->api()` (alias of `formatDatasets()`) or, to also refresh labels, `$chart->apiWithLabels()`
+   (`{"labels": [...], "datasets": ...}`; `<id>_unpack()` accepts both shapes, C3 ignores the labels).
 
 JS globals contract (public, user JS depends on it): `window.<id>` (chart instance), `<id>_create`, `<id>_load`,
-`<id>_rendered`, `<id>_api_url`, `<id>_refresh(url?)`, element ids `<id>` and `<id>_loader`.
+`<id>_rendered`, `<id>_api_url`, `<id>_unpack`, `<id>_refresh(url?)` (all `var`, so they are also window properties), element ids `<id>` and `<id>_loader`.
 
 ## Commands
 

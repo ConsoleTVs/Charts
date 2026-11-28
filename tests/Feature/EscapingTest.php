@@ -22,7 +22,7 @@ it('encodes the api_url as a safe JS string literal', function () {
     $html = makeChart(C3\Chart::class)->load(HOSTILE)->script()->render();
     $flags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES;
 
-    expect($html)->toContain('let '.TEST_CHART_ID.'_api_url = '.json_encode(HOSTILE, $flags).';')
+    expect($html)->toContain('var '.TEST_CHART_ID.'_api_url = '.json_encode(HOSTILE, $flags).';')
         ->and($html)->not->toContain('<script>alert(2)')
         ->and(substr_count($html, '</script>'))->toBe(1);
 });

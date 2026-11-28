@@ -1,5 +1,5 @@
 <script  type="text/javascript">
-    function testchartidabcdefghijklm_create(data) {
+    function testchartidabcdefghijklm_create(data, labels) {
         testchartidabcdefghijklm_rendered = true;
         document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
         window.testchartidabcdefghijklm = echarts.init(document.getElementById("testchartidabcdefghijklm"),"default");
@@ -7,8 +7,11 @@
             series: data,
             "legend":{"show":true},"tooltip":{"show":true},"xAxis":{"show":true,"data":[]},"yAxis":{"show":true}
         });
+        if (labels) {
+            window.testchartidabcdefghijklm.setOption({xAxis: {data: labels}});
+        }
     }
-        let testchartidabcdefghijklm_refresh = function (url) {
+        var testchartidabcdefghijklm_refresh = function (url) {
         document.getElementById("testchartidabcdefghijklm").style.display = 'none';
         document.getElementById("testchartidabcdefghijklm_loader").style.display = 'flex';
         if (typeof url !== 'undefined') {
@@ -20,18 +23,38 @@
             .then(data => {
                 document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
                 document.getElementById("testchartidabcdefghijklm").style.display = 'block';
-                testchartidabcdefghijklm.setOption({series: data});
+                var payload = testchartidabcdefghijklm_unpack(data);
+                var option = {series: payload.datasets};
+                if (payload.labels) {
+                    option.xAxis = {data: payload.labels};
+                }
+                testchartidabcdefghijklm.setOption(option);
             });
     };
-        let testchartidabcdefghijklm_rendered = false;
-let testchartidabcdefghijklm_api_url = "/api/chart-data";
-let testchartidabcdefghijklm_load = function () {
+        var testchartidabcdefghijklm_rendered = window.testchartidabcdefghijklm_rendered || false;
+var testchartidabcdefghijklm_api_url = "/api/chart-data";
+function testchartidabcdefghijklm_unpack(data) {
+    if (data && !Array.isArray(data) && Array.isArray(data.labels) && typeof data.datasets !== 'undefined') {
+        return { datasets: data.datasets, labels: data.labels };
+    }
+    return { datasets: data, labels: null };
+}
+var testchartidabcdefghijklm_load = function () {
     if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
                     fetch(testchartidabcdefghijklm_api_url)
                 .then(data => data.json())
-                .then(data => { testchartidabcdefghijklm_create(data) });
+                .then(data => {
+                    var payload = testchartidabcdefghijklm_unpack(data);
+                    testchartidabcdefghijklm_create(payload.datasets, payload.labels);
+                });
             }
 };
-window.addEventListener("load", testchartidabcdefghijklm_load);
+if (document.readyState === "complete") {
+    testchartidabcdefghijklm_load();
+} else {
+    window.addEventListener("load", testchartidabcdefghijklm_load);
+}
 document.addEventListener("turbolinks:load", testchartidabcdefghijklm_load);
+document.addEventListener("turbo:load", testchartidabcdefghijklm_load);
+document.addEventListener("livewire:navigated", testchartidabcdefghijklm_load);
 </script>

@@ -10,22 +10,22 @@
         }
         return 'axis-mixed';
     }
-    function {{ $chart->id }}_create(data) {
+    function {{ $chart->id }}_create(data, labels) {
         {{ $chart->id }}_rendered = true;
         document.getElementById("{{ $chart->id }}_loader").style.display = 'none';
         window.{{ $chart->id }} = new frappe.Chart("#{{ $chart->id }}", {
             {!! $chart->formatContainerOptions('js') !!}
-            labels: {!! $chart->formatLabels() !!},
+            labels: labels || {!! $chart->formatLabels() !!},
             type: {{ $chart->id }}_getType(data),
             data: {
-                labels: {!! $chart->formatLabels() !!},
+                labels: labels || {!! $chart->formatLabels() !!},
                 datasets: data
             },
             {!! $chart->formatOptions(false, true) !!}
         });
     }
     @if ($chart->api_url)
-    let {{ $chart->id }}_refresh = function (url) {
+    var {{ $chart->id }}_refresh = function (url) {
         document.getElementById("{{ $chart->id }}").style.display = 'none';
         document.getElementById("{{ $chart->id }}_loader").style.display = 'flex';
         if (typeof url !== 'undefined') {
@@ -36,7 +36,8 @@
             .then(data => {
                 document.getElementById("{{ $chart->id }}_loader").style.display = 'none';
                 document.getElementById("{{ $chart->id }}").style.display = 'block';
-                {{ $chart->id }}.update({labels: {!! $chart->formatLabels() !!}, datasets: data});
+                var payload = {{ $chart->id }}_unpack(data);
+                {{ $chart->id }}.update({labels: payload.labels || {!! $chart->formatLabels() !!}, datasets: payload.datasets});
             });
     };
     @endif
