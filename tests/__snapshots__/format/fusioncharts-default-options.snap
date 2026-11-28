@@ -1,0 +1,20 @@
+{
+    "bgColor": "#ffffff",
+    "borderAlpha": 0,
+    "canvasBorderAlpha": 0,
+    "usePlotGradientColor": false,
+    "plotBorderAlpha": 0,
+    "divlineColor": "#22292F",
+    "divLineIsDashed": true,
+    "showAlternateHGridColor": false,
+    "captionFontBold": true,
+    "captionFontSize": 14,
+    "subcaptionFontBold": false,
+    "subcaptionFontSize": 14,
+    "legendBorderAlpha": 0,
+    "legendShadow": 0,
+    "hoverfillcolor": "#CCCCCC",
+    "piebordercolor": "#FFFFFF",
+    "use3DLighting": false,
+    "showShadow": false
+}

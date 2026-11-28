@@ -1,0 +1,52 @@
+<script  type="text/javascript">
+    function testchartidabcdefghijklm_create(data) {
+        testchartidabcdefghijklm_rendered = true;
+        document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
+                    let testchartidabcdefghijklm_type = data[0].renderAs;
+                if (!["pie2d","doughnut2d"].includes(testchartidabcdefghijklm_type)) {
+            testchartidabcdefghijklm_type = "mscombi2d"
+        }
+        FusionCharts.ready(function () {
+            window.testchartidabcdefghijklm = new FusionCharts({
+                type: testchartidabcdefghijklm_type,
+                renderAt: "testchartidabcdefghijklm",
+                dataFormat: 'json',
+                height: 400, width: '100%', 
+                dataSource: {
+                    categories: [{
+                        category: []
+                    }],
+                    dataset: data,
+                    chart: {"bgColor":"#ffffff","borderAlpha":0,"canvasBorderAlpha":0,"usePlotGradientColor":false,"plotBorderAlpha":0,"divlineColor":"#22292F","divLineIsDashed":true,"showAlternateHGridColor":false,"captionFontBold":true,"captionFontSize":14,"subcaptionFontBold":false,"subcaptionFontSize":14,"legendBorderAlpha":0,"legendShadow":0,"hoverfillcolor":"#CCCCCC","piebordercolor":"#FFFFFF","use3DLighting":false,"showShadow":false}
+                }
+            }).render();
+        });
+    }
+        let testchartidabcdefghijklm_refresh = function (url) {
+        document.getElementById("testchartidabcdefghijklm").style.display = 'none';
+        document.getElementById("testchartidabcdefghijklm_loader").style.display = 'flex';
+        if (typeof url !== 'undefined') {
+            testchartidabcdefghijklm_api_url = url;
+        }
+        fetch(testchartidabcdefghijklm_api_url)
+            .then(data => data.json())
+            .then(data => {
+                document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
+                document.getElementById("testchartidabcdefghijklm").style.display = 'block';
+                let chartData = testchartidabcdefghijklm.getChartData("json");
+                chartData.dataset = data;
+                testchartidabcdefghijklm.setChartData(chartData, "json");
+        });
+    };
+        let testchartidabcdefghijklm_rendered = false;
+let testchartidabcdefghijklm_api_url = "/api/chart-data";
+let testchartidabcdefghijklm_load = function () {
+    if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
+                    fetch(testchartidabcdefghijklm_api_url)
+                .then(data => data.json())
+                .then(data => { testchartidabcdefghijklm_create(data) });
+            }
+};
+window.addEventListener("load", testchartidabcdefghijklm_load);
+document.addEventListener("turbolinks:load", testchartidabcdefghijklm_load);
+</script>

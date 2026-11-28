@@ -1,0 +1,83 @@
+# AGENTS.md
+
+`consoletvs/charts` is a Laravel package (~4.4M installs) that renders charts from PHP. You build a chart object
+(`labels()`, `dataset()`, `options()`, ...) and echo `$chart->container()` and `$chart->script()` in Blade. It supports
+six JS libraries: C3, Chartjs, Echarts, Frappe, Fusioncharts, Highcharts. The JS libraries themselves are NOT bundled;
+the host app loads them.
+
+## Directory map
+
+| Path | Role |
+| --- | --- |
+| `src/Classes/BaseChart.php`, `src/Classes/DatasetClass.php` | Core chart and dataset. All state and fluent setters live here. |
+| `src/Classes/<Lib>/{Chart,Dataset}.php` | Per-library subclasses: default options, view names, `format*()` output. |
+| `src/Features/<Lib>/{Chart,Dataset}.php` | Traits with library-specific fluent helpers (`title()`, `color()`, ...). Each only calls `$this->options([...])`. |
+| `src/Views/<lib>/{container,script}.blade.php` | Per-library HTML container and JS. Namespace `charts::<lib>.container` / `.script`. |
+| `src/Views/init.blade.php`, `src/Views/loader.blade.php` | Shared partials: data loading/fetch bootstrap, and spinner. |
+| `src/Commands/ChartsCommand.php`, `src/Commands/stubs/chart.stub` | `php artisan make:chart Name [library]` generator (writes to `App\Charts`). |
+| `src/Config/charts.php` | `default_library` (used by `make:chart`). |
+| `src/ChartsServiceProvider.php` | Merges config, registers the `charts` view namespace, registers the command, publishes config and views. |
+| `tests/` | Pest + Orchestra Testbench. Snapshots in `tests/__snapshots__/`. |
+| `.claude/skills/` | Task-specific guides for agents (see bottom). |
+
+## How a chart renders, end to end
+
+1. Host code does `new App\Charts\Foo` (extends `ConsoleTVs\Charts\Classes\<Lib>\Chart`). The constructor generates a
+   random 25-letter `$id`, sets `$container`/`$script` to `charts::<lib>.container|script`, then applies default options.
+2. `labels()`, `dataset($name, $type, $values)`, `options()`, `load($url)` etc. mutate public properties. `dataset()`
+   instantiates the class named by `$dataset` (the library's `Dataset`) and returns it for chaining (`->color()`).
+3. `{!! $chart->container() !!}` renders `charts::<lib>.container` (a `<div>`/`<canvas id="{{ $id }}">`) plus
+   `charts::loader` (a spinner with id `<id>_loader`).
+4. `{!! $chart->script() !!}` throws if there are no datasets and no `api_url`. Otherwise it renders
+   `charts::<lib>.script`, which defines `function <id>_create(data)` (builds the JS chart, assigns `window.<id>`,
+   sets `<id>_rendered = true`, hides the loader) and, in API mode, `let <id>_refresh = function (url)`.
+5. The script view ends with `@include('charts::init')`: declares `<id>_rendered`, `<id>_api_url`, and `<id>_load`, run on
+   `window` `load` and `turbolinks:load`. Inline mode calls `<id>_create(<formatDatasets() JSON>)`; API mode does
+   `fetch(<id>_api_url).then(json)` then `<id>_create(data)`.
+6. `formatDatasets()` pads every dataset to `count($labels)` (`matchValues`) then JSON-encodes each `Dataset::format()`
+   with `Balping\JsonRaw\Encoder`, so `Raw` values (see `rawObject()`) stay unquoted JS. API endpoints return
+   `$chart->api()` (alias of `formatDatasets()`).
+
+JS globals contract (public, user JS depends on it): `window.<id>` (chart instance), `<id>_create`, `<id>_load`,
+`<id>_rendered`, `<id>_api_url`, `<id>_refresh(url?)`, element ids `<id>` and `<id>_loader`.
+
+## Commands
+
+```bash
+composer install              # dev deps (Pest, Testbench, Larastan, Pint)
+composer test                 # Pest
+UPDATE_SNAPSHOTS=1 composer test   # rewrite tests/__snapshots__/*.snap; then REVIEW git diff
+composer analyse              # PHPStan level 5 (+ baseline) via Larastan
+composer lint                 # Pint, check only
+composer lint:fix             # Pint, rewrite files
+```
+
+Single CI combination locally, e.g. Laravel 10 on PHP 8.1:
+`composer require --dev "laravel/framework:10.*" "orchestra/testbench:8.*" --no-update && composer update && composer test`
+(do not commit the resulting `composer.json` change).
+
+## CI
+
+`.github/workflows/tests.yml` runs `tests` (PHP 8.1-8.4 x Laravel 10-12, plus one prefer-lowest), `phpstan`, `pint`, and
+the aggregate `ci-passed` job. `ci-passed` must be green; it is the required check for branch protection. A PR is not done
+until it is.
+
+## Backward compatibility rules
+
+This package is a dependency of many apps. Treat it as a stable public API.
+
+- No breaking change outside a major version. That includes method signatures, default options, rendered HTML/JS,
+  JS global names, and view names/paths (apps publish and override views).
+- Public properties ARE API (`id`, `datasets`, `labels`, `options`, `plugins`, `pluginsViews`, `container`, `script`,
+  `type`, `api_url`, `loader`, `loaderColor`, `height`, `width`, `scriptAttributes`, and library ones such as `theme`,
+  `keepType`, `special_datasets`). Do not rename or retype them, even where naming is inconsistent.
+- Rendering changes show up in `tests/__snapshots__/render/`. A snapshot diff on an unrelated change means you changed
+  behavior. Known bugs are pinned by tests on purpose; fixing one means updating that test in the same PR and calling it out.
+- Keep the `composer.json` `require` constraints as they are unless the PR is explicitly about supported versions.
+
+## Skills
+
+- `.claude/skills/charts-architecture/SKILL.md`: how the pieces fit together.
+- `.claude/skills/charts-code-style/SKILL.md`: conventions observed in the code, Pint config.
+- `.claude/skills/charts-adding-library-or-feature/SKILL.md`: add a library or a fluent method.
+- `.claude/skills/charts-testing/SKILL.md`: test layout, snapshots, running the CI matrix locally.

@@ -1,0 +1,153 @@
+{
+    "minimalist": {
+        "maintainAspectRatio": false,
+        "scales": {
+            "xAxes": [
+                {
+                    "display": false
+                }
+            ],
+            "yAxes": [
+                {
+                    "ticks": {
+                        "beginAtZero": true
+                    },
+                    "display": false
+                }
+            ]
+        },
+        "legend": {
+            "display": false
+        }
+    },
+    "minimalist#off": {
+        "maintainAspectRatio": false,
+        "scales": {
+            "xAxes": [
+                {
+                    "display": true
+                }
+            ],
+            "yAxes": [
+                {
+                    "ticks": {
+                        "beginAtZero": true
+                    },
+                    "display": true
+                }
+            ]
+        },
+        "legend": {
+            "display": true
+        }
+    },
+    "displayLegend": {
+        "maintainAspectRatio": false,
+        "scales": {
+            "xAxes": [],
+            "yAxes": [
+                {
+                    "ticks": {
+                        "beginAtZero": true
+                    }
+                }
+            ]
+        },
+        "legend": {
+            "display": false
+        }
+    },
+    "displayAxes": {
+        "maintainAspectRatio": false,
+        "scales": {
+            "xAxes": [
+                {
+                    "display": false
+                }
+            ],
+            "yAxes": [
+                {
+                    "ticks": {
+                        "beginAtZero": true
+                    },
+                    "display": false
+                }
+            ]
+        }
+    },
+    "displayAxes#strict": {
+        "maintainAspectRatio": false,
+        "scales": {
+            "xAxes": [],
+            "yAxes": [
+                {
+                    "ticks": {
+                        "beginAtZero": true
+                    }
+                }
+            ]
+        },
+        "scale": {
+            "display": false
+        }
+    },
+    "barWidth": {
+        "maintainAspectRatio": false,
+        "scales": {
+            "xAxes": [
+                {
+                    "barPercentage": 0.5
+                }
+            ],
+            "yAxes": [
+                {
+                    "ticks": {
+                        "beginAtZero": true
+                    }
+                }
+            ]
+        }
+    },
+    "title": {
+        "maintainAspectRatio": false,
+        "scales": {
+            "xAxes": [],
+            "yAxes": [
+                {
+                    "ticks": {
+                        "beginAtZero": true
+                    }
+                }
+            ]
+        },
+        "title": {
+            "display": true,
+            "fontFamily": "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif",
+            "fontSize": 14,
+            "fontColor": "#666",
+            "fontStyle": "bold",
+            "text": "My title"
+        }
+    },
+    "title#custom": {
+        "maintainAspectRatio": false,
+        "scales": {
+            "xAxes": [],
+            "yAxes": [
+                {
+                    "ticks": {
+                        "beginAtZero": true
+                    }
+                }
+            ]
+        },
+        "title": {
+            "display": true,
+            "fontFamily": "Arial",
+            "fontSize": 20,
+            "fontColor": "#000",
+            "fontStyle": "normal",
+            "text": "My title"
+        }
+    }
+}

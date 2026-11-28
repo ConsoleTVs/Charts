@@ -1,0 +1,8 @@
+let testchartidabcdefghijklm_rendered = false;
+let testchartidabcdefghijklm_load = function () {
+    if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
+                    testchartidabcdefghijklm_create({"columns":[["Users",1,2,3],["Orders",3,2,0]],"type":"line","types":{"Users":"line","Orders":"bar"}})
+            }
+};
+window.addEventListener("load", testchartidabcdefghijklm_load);
+document.addEventListener("turbolinks:load", testchartidabcdefghijklm_load);

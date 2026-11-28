@@ -1,0 +1,54 @@
+{
+    "color": {
+        "borderWidth": 2,
+        "borderColor": "#f00"
+    },
+    "color#array": {
+        "borderWidth": 2,
+        "borderColor": [
+            "#f00",
+            "#0f0"
+        ]
+    },
+    "color#collection": {
+        "borderWidth": 2,
+        "borderColor": [
+            "#f00"
+        ]
+    },
+    "backgroundColor": {
+        "borderWidth": 2,
+        "backgroundColor": "#f00"
+    },
+    "backgroundColor#collection": {
+        "borderWidth": 2,
+        "backgroundColor": [
+            "#f00"
+        ]
+    },
+    "fill": {
+        "borderWidth": 2,
+        "fill": true
+    },
+    "lineTension": {
+        "borderWidth": 2,
+        "lineTension": 0.2
+    },
+    "dashed": {
+        "borderWidth": 2,
+        "borderDash": [
+            5
+        ]
+    },
+    "dashed#custom": {
+        "borderWidth": 2,
+        "borderDash": [
+            1,
+            2
+        ]
+    },
+    "label": {
+        "borderWidth": 2,
+        "label": "Custom"
+    }
+}

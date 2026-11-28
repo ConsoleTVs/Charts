@@ -1,0 +1,11 @@
+let testchartidabcdefghijklm_rendered = false;
+let testchartidabcdefghijklm_api_url = "/api/chart-data";
+let testchartidabcdefghijklm_load = function () {
+    if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
+                    fetch(testchartidabcdefghijklm_api_url)
+                .then(data => data.json())
+                .then(data => { testchartidabcdefghijklm_create(data) });
+            }
+};
+window.addEventListener("load", testchartidabcdefghijklm_load);
+document.addEventListener("turbolinks:load", testchartidabcdefghijklm_load);

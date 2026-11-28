@@ -1,0 +1,121 @@
+{
+    "displayAxes": {
+        "credits": {
+            "enabled": false
+        },
+        "title": {
+            "text": null
+        },
+        "xAxis": {
+            "visible": false
+        },
+        "yAxis": {
+            "visible": false
+        }
+    },
+    "displayLegend": {
+        "credits": {
+            "enabled": false
+        },
+        "title": {
+            "text": null
+        },
+        "legend": {
+            "enabled": false
+        }
+    },
+    "labelsRotation": {
+        "credits": {
+            "enabled": false
+        },
+        "title": {
+            "text": null
+        },
+        "xAxis": {
+            "labels": {
+                "rotation": 45
+            }
+        }
+    },
+    "minimalist": {
+        "credits": {
+            "enabled": false
+        },
+        "title": {
+            "text": null
+        },
+        "legend": {
+            "enabled": true
+        },
+        "xAxis": {
+            "visible": true
+        },
+        "yAxis": {
+            "visible": true
+        }
+    },
+    "minimalist#on": {
+        "credits": {
+            "enabled": false
+        },
+        "title": {
+            "text": null
+        },
+        "legend": {
+            "enabled": false
+        },
+        "xAxis": {
+            "visible": false
+        },
+        "yAxis": {
+            "visible": false
+        }
+    },
+    "label": {
+        "credits": {
+            "enabled": false
+        },
+        "title": {
+            "text": null
+        },
+        "yAxis": {
+            "title": {
+                "text": "Visits"
+            }
+        }
+    },
+    "title": {
+        "credits": {
+            "enabled": false
+        },
+        "title": {
+            "text": "My title"
+        }
+    },
+    "doughnut": {
+        "credits": {
+            "enabled": false
+        },
+        "title": {
+            "text": null
+        },
+        "plotOptions": {
+            "pie": {
+                "innerSize": "50%"
+            }
+        }
+    },
+    "doughnut#custom": {
+        "credits": {
+            "enabled": false
+        },
+        "title": {
+            "text": null
+        },
+        "plotOptions": {
+            "pie": {
+                "innerSize": "70%"
+            }
+        }
+    }
+}

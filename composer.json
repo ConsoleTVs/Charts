@@ -9,6 +9,12 @@
         "illuminate/console": ">=5.6",
         "balping/json-raw-encoder": "^1.0"
     },
+    "require-dev": {
+        "orchestra/testbench": "^8.0|^9.0|^10.0",
+        "pestphp/pest": "^2.34|^3.0",
+        "larastan/larastan": "^2.9|^3.0",
+        "laravel/pint": "^1.13"
+    },
     "authors": [
         {
             "name": "Èrik Campobadal Forés ",
@@ -20,6 +26,17 @@
             "ConsoleTVs\\Charts\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "ConsoleTVs\\Charts\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "lint": "pint --test",
+        "lint:fix": "pint"
+    },
     "extra": {
         "laravel": {
             "providers": [
@@ -27,5 +44,12 @@
             ]
         }
     },
-    "minimum-stability": "dev"
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
+        "sort-packages": true
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
 }
