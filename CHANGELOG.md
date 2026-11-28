@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [6.9.1] - Unreleased
+
+### Security
+
+- Values printed inside the chart `<script>` are now JSON encoded safely: `api_url`, the Chart.js and Fusioncharts `type`,
+  the Echarts `theme`, the Fusioncharts `keepType` and `comboType`, and the Frappe special datasets can no longer break out
+  of their JavaScript string or close the script tag. New helper `BaseChart::jsonEncodeForScript()`.
+- Labels, dataset names, values and options are encoded with `JSON_HEX_TAG`, `JSON_HEX_APOS`, `JSON_HEX_QUOT` and
+  `JSON_HEX_AMP`, so text such as `</script>` or `<!--` cannot terminate the script. `rawObject()` values are still emitted
+  verbatim, as intended for callbacks.
+- `displayScriptAttributes()` HTML-escapes attribute names and values.
+
+### Fixed
+
+- `make:chart`: the library argument and `charts.default_library` are matched case-insensitively against the available
+  libraries (fixes `ChartJS` vs `Chartjs`, issue #17); an unknown library fails with a clear message and a non-zero exit
+  code; an existing chart no longer prints "Chart created!" and exits with a failure code. Laravel 5.4 fallbacks removed.
+- Fusioncharts: the `type` is now a quoted JavaScript string (it used to raise a `ReferenceError`).
+- C3: `formatDatasets()` no longer crashes without datasets (API mode) and supports `rawObject()` values.
+- Highcharts and Echarts: pie datasets with more values than labels no longer raise an undefined index error.
+- Frappe: `formatOptions()` no longer removes `color` from the dataset options, is safe to call repeatedly, and the default
+  colors wrap around after nine datasets.
+- `DatasetClass::options()` accepts a `Collection` for both merge and overwrite.
+- `formatContainerOptions()`: `100%px` is now `100%`, and the default (html) type honors `maxIfNull`.
+- Chart.js: removed the unused global `ctvChart` variable.
+- Fusioncharts: removed a duplicate `hoverfillcolor` default option.
+- `ChartsServiceProvider::boot()` no longer requires a `Router`.
+- Corrected the return type docblocks of `container()` and `script()`.
+
+### Changed
+
+- **Version requirements:** PHP `^8.2` and Laravel (`illuminate/support`, `illuminate/console`) `^11.0|^12.0|^13.0`.
+  Applications on older PHP or Laravel versions should stay on 6.9.0.
+- The views can be published with the `charts_views` tag.
+- Rendered output changes only in spelling: the Echarts theme and the Chart.js type are double quoted, and characters such as
+  `<`, `>`, `&`, `'` and `"` inside labels, names and options are written as `\uXXXX` escapes.
+- Added `SECURITY.md` and this changelog.
