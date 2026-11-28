@@ -1,0 +1,87 @@
+---
+name: charts-architecture
+description: Explains how consoletvs/charts is structured and how a chart goes from PHP to rendered HTML/JS. Use before changing anything in src/, when debugging rendered output, or when you need to know where an option, dataset format or JS global comes from.
+---
+
+# charts-architecture
+
+The package turns a PHP chart object into two Blade-rendered strings: a container element and a `<script>`. The JS chart
+libraries are loaded by the host app, not by this package.
+
+## Class hierarchy
+
+```
+BaseChart (src/Classes/BaseChart.php)
+  └─ <Lib>\Chart (src/Classes/<Lib>/Chart.php)  uses  Features\<Lib>\Chart (trait, src/Features/<Lib>/Chart.php)
+DatasetClass (src/Classes/DatasetClass.php)
+  └─ <Lib>\Dataset (src/Classes/<Lib>/Dataset.php)  uses  Features\<Lib>\Dataset (trait)
+```
+
+Libraries: `C3`, `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`, `Highcharts`. Users subclass `<Lib>\Chart`
+(`make:chart` stub: `src/Commands/stubs/chart.stub`).
+
+## The `$dataset` class property pattern
+
+`BaseChart::$dataset` (protected, `BaseChart.php:31`) holds the dataset class name, default `DatasetClass::class`. Each
+`<Lib>\Chart` redeclares it as `public $dataset = Dataset::class;`. `BaseChart::dataset($name, $type, $data)` does
+`new $this->dataset(...)`, appends it to `$datasets` and RETURNS THE DATASET (not the chart), so
+`$chart->dataset(...)->color('#f00')` works via the Dataset's feature trait.
+
+## Constructors
+
+Each `<Lib>\Chart::__construct()`: `parent::__construct()` (random 25 letter `$id`), then
+`$this->container = 'charts::<lib>.container'`, `$this->script = 'charts::<lib>.script'`, then `$this->options([...defaults])`
+(Chartjs, Echarts, Frappe, Fusioncharts, Highcharts; C3 has none). `Chartjs\Dataset` seeds `borderWidth => 2`.
+
+## `format*()` per library
+
+`BaseChart::formatDatasets()` (`BaseChart.php:392`): for each dataset `matchValues(count($labels))` (pads with `0`), then
+`Dataset::format($labels)`, JSON-encoded by `Balping\JsonRaw\Encoder`.
+
+| Lib | Dataset::format() | Overrides on Chart |
+| --- | --- | --- |
+| Chartjs | `options + data,label,type` | none (options use the Chart.js v2 schema) |
+| C3 | `[name, ...values]` | `formatDatasets()` returns `{columns,type,types}` via `json_encode` |
+| Echarts | `options + data,name,type(lowercase)`; `pie` becomes `{name,value}` | `formatOptions()` injects `xAxis.data` from labels |
+| Frappe | `options + values,name,chartType` | `formatOptions()` builds `colors` from `default_colors`/dataset `color` |
+| Fusioncharts | `options + data,seriesName,renderAs`; `pie2d`/`doughnut2d` get label/value/color | `formatLabels()` returns `[{label}]` |
+| Highcharts | `options + data,name,type`; `pie` becomes `{name,y,color}` | `formatOptions()` injects `xAxis.categories` |
+
+## Options merging
+
+`BaseChart::options($options, $overwrite = false)` (`BaseChart.php:186`): default is
+`array_replace_recursive($this->options, $options)`; `true` replaces everything. List items merge by index, so
+`['a','b']` merged with `['x']` gives `['x','b']`. A `plugins` key is wrapped into a whitespace-collapsed `Raw`.
+`plugins()` (`BaseChart.php:212`) defaults to OVERWRITE, the opposite of `options()`. `DatasetClass::options()` uses the same
+merge but does not accept a `Collection` despite its docblock. `reset()` clears chart options.
+Feature traits are thin wrappers: `return $this->options(['legend' => ['display' => $legend]]);`.
+
+## `Raw` values
+
+`rawObject(string)` returns `Balping\JsonRaw\Raw`; the encoder emits it verbatim, so it is how callbacks get into
+options: `$chart->options(['onClick' => $chart->rawObject('function (e) { ... }')])`.
+
+## API / AJAX mode
+
+`load($url)` sets `$api_url`. `script()` then no longer requires datasets, and `charts::init` fetches `<id>_api_url`
+and calls `<id>_create(json)` instead of inlining data. The endpoint returns `$chart->api()` (= `formatDatasets()`).
+Each script view also defines `<id>_refresh(url?)` only when `$api_url` is set.
+
+## Views
+
+`ChartsServiceProvider::boot()` calls `loadViewsFrom(__DIR__.'/Views', 'charts')`. Names: `charts::<lib>.container`,
+`charts::<lib>.script`, plus shared `charts::init` and `charts::loader`. `container()`/`script()` with no argument return
+`View::make($this->container|script, ['chart' => $this])`; with a string they SET the view name (fluent). Apps override views
+via `resources/views/vendor/charts` (publish tag: untagged `vendor:publish`).
+
+## JS globals contract
+
+`window.<id>`, `<id>_create`, `<id>_load`, `<id>_rendered`, `<id>_api_url`, `<id>_refresh`, elements `<id>` and
+`<id>_loader`. User code depends on these names; never change them.
+
+## Known quirks (pinned by tests, not fixed)
+
+Unescaped `api_url`/`type` in Blade JS; unquoted Fusioncharts `type` in `fusioncharts/script.blade.php`;
+`displayScriptAttributes()` echoes and returns `''`; `ChartsCommand` uses `is_callable('parent::handle')` (PHP 8.2
+deprecation); C3 `formatDatasets()` crashes without datasets; Frappe `formatOptions()` removes `color` from dataset
+options (second call loses colors); Chartjs defaults use v2 schema (`xAxes`/`yAxes`).

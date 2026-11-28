@@ -1,0 +1,62 @@
+---
+name: charts-adding-library-or-feature
+description: Step by step recipe for adding a new chart library (Classes, Features, Views, stub, tests) or a new fluent feature method to an existing library in consoletvs/charts. Use when asked to support a new JS charting library or to add a helper like title(), color() or displayLegend().
+---
+
+# charts-adding-library-or-feature
+
+Read `charts-architecture` first. Additions must be backward compatible (see AGENTS.md).
+
+## A. New fluent feature method on an existing library
+
+1. Edit `src/Features/<Lib>/Chart.php` (chart-level) or `src/Features/<Lib>/Dataset.php` (dataset-level).
+2. Add a docblock'd method that only delegates to `options()` and returns it:
+
+   ```php
+   public function displayLegend(bool $legend)
+   {
+       return $this->options([
+           'legend' => ['display' => $legend],
+       ]);
+   }
+   ```
+
+   Dataset features accept `Collection` where a list makes sense (see `src/Features/Chartjs/Dataset.php::color`):
+   `if ($color instanceof Collection) { $color = $color->toArray(); }`.
+3. Tests: add the method with representative args to the `$chartFeatures` or `$datasetFeatures` table in
+   `tests/Unit/LibraryFeaturesTest.php` (use `'name#variant'` keys for extra argument sets), run
+   `UPDATE_SNAPSHOTS=1 composer test`, and review `tests/__snapshots__/features/<lib>-chart.snap`.
+4. If it changes rendering (e.g. a new view variable), also update the affected `tests/__snapshots__/render/*` and explain why.
+
+## B. New chart library `Foo`
+
+Folder and namespace segment is `Foo` (capitalized like the others); view folder and view names are lowercase `foo`.
+
+1. `src/Features/Foo/Chart.php` and `src/Features/Foo/Dataset.php`: traits `ConsoleTVs\Charts\Features\Foo\{Chart,Dataset}`
+   (an empty trait with a `//` body is fine, see `src/Features/C3/Dataset.php`).
+2. `src/Classes/Foo/Dataset.php`: `extends DatasetClass`, `use DatasetFeatures`, constructor
+   `(string $name, string $type, array $values)` calling `parent::__construct(...)`, and `format(...)` returning the array
+   the JS library expects for ONE series. Take `array $labels = []` if the format needs them (Echarts, Fusioncharts, Highcharts).
+3. `src/Classes/Foo/Chart.php`: `extends BaseChart`, `use ChartFeatures`, `public $dataset = Dataset::class;`, a constructor
+   that calls `parent::__construct()`, sets `$this->container = 'charts::foo.container'`, `$this->script = 'charts::foo.script'`,
+   and returns `$this->options([...defaults])`. Override `formatDatasets()`, `formatLabels()` or `formatOptions()` only if
+   the library's data shape requires it.
+4. `src/Views/foo/container.blade.php`: element with `id="{{ $chart->id }}"` and `{!! $chart->formatContainerOptions('css') !!}`
+   (or `'html'`), then `@include('charts::loader')`.
+5. `src/Views/foo/script.blade.php`: `<script {!! $chart->displayScriptAttributes() !!}>`, `function {{ $chart->id }}_create(data)`
+   that sets `{{ $chart->id }}_rendered = true`, hides `<id>_loader`, and assigns `window.{{ $chart->id }} = ...`; an
+   `@if ($chart->api_url)` block defining `let {{ $chart->id }}_refresh = function (url) {...}`; finally `@include('charts::init')`.
+   Copy `src/Views/highcharts/script.blade.php` as the closest template.
+6. `make:chart`: no code change needed (`ChartsCommand::buildClass` replaces `Library` in `src/Commands/stubs/chart.stub` with
+   `ucfirst($library)`), so the argument must match the folder name. Add a command test case for `foo`.
+7. Register the library in `chartLibraries()` in `tests/Support/helpers.php`, and add it to the tables in
+   `tests/Unit/LibraryFeaturesTest.php` and `tests/Unit/LibraryFormatTest.php`.
+8. `UPDATE_SNAPSHOTS=1 composer test`; review every new snapshot under `tests/__snapshots__/render/foo-*` and `features/foo-*`
+   (container, script inline, script API, script API without datasets, custom container).
+9. `composer test && composer analyse && composer lint`. Mention the library in `README.md` only if the maintainer asks.
+
+## Checklist
+
+- Public names (`<id>_create`, `window.<id>`, `<id>_refresh`, `<id>_loader`) follow the contract.
+- No new required `composer.json` dependency without discussion.
+- New public properties are snake_case or camelCase to match their neighbours, documented with `@var`.
