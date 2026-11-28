@@ -1,6 +1,6 @@
 <script {!! $chart->displayScriptAttributes() !!}>
     function {{ $chart->id }}_getType(data) {
-        var special_datasets = {!! json_encode($chart->special_datasets) !!};
+        var special_datasets = {!! $chart->jsonEncodeForScript($chart->special_datasets) !!};
         for (var i = 0; i < special_datasets.length; i++) {
             for (var k = 0; k < data.length; k++) {
                 if (special_datasets[i] == data[k].chartType) {

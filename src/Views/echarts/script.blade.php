@@ -2,7 +2,7 @@
     function {{ $chart->id }}_create(data) {
         {{ $chart->id }}_rendered = true;
         document.getElementById("{{ $chart->id }}_loader").style.display = 'none';
-        window.{{ $chart->id }} = echarts.init(document.getElementById("{{ $chart->id }}"),'{{ $chart->theme }}');
+        window.{{ $chart->id }} = echarts.init(document.getElementById("{{ $chart->id }}"),{!! $chart->jsonEncodeForScript($chart->theme) !!});
 		window.{{ $chart->id }}.setOption({
             series: data,
             {!! $chart->formatOptions(false, true) !!}

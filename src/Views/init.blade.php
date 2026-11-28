@@ -1,6 +1,6 @@
 let {{ $chart->id }}_rendered = false;
 @if ($chart->api_url)
-let {{ $chart->id }}_api_url = "{!! $chart->api_url !!}";
+let {{ $chart->id }}_api_url = {!! $chart->jsonEncodeForScript($chart->api_url) !!};
 @endif
 let {{ $chart->id }}_load = function () {
     if (document.getElementById("{{ $chart->id }}") && !{{ $chart->id }}_rendered) {

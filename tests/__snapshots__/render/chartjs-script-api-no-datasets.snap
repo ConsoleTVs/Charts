@@ -1,5 +1,4 @@
 <script  type="text/javascript">
-    var ctvChart = document.getElementById('testchartidabcdefghijklm').getContext('2d');
     function testchartidabcdefghijklm_create(data) {
         testchartidabcdefghijklm_rendered = true;
         document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';

@@ -3,12 +3,12 @@
         {{ $chart->id }}_rendered = true;
         document.getElementById("{{ $chart->id }}_loader").style.display = 'none';
         @if ($chart->type)
-            let {{ $chart->id }}_type = {{ $chart->type }}
+            let {{ $chart->id }}_type = {!! $chart->jsonEncodeForScript($chart->type) !!};
         @else
             let {{ $chart->id }}_type = data[0].renderAs;
         @endif
-        if (!{!! json_encode($chart->keepType) !!}.includes({{ $chart->id }}_type)) {
-            {{ $chart->id }}_type = "{{ $chart->comboType }}"
+        if (!{!! $chart->jsonEncodeForScript($chart->keepType) !!}.includes({{ $chart->id }}_type)) {
+            {{ $chart->id }}_type = {!! $chart->jsonEncodeForScript($chart->comboType) !!}
         }
         FusionCharts.ready(function () {
             window.{{ $chart->id }} = new FusionCharts({
