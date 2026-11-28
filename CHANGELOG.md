@@ -31,7 +31,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `formatContainerOptions()`: `100%px` is now `100%`, and the default (html) type honors `maxIfNull`.
 - Chart.js: removed the unused global `ctvChart` variable.
 - Fusioncharts: removed a duplicate `hoverfillcolor` default option.
-- `ChartsServiceProvider::boot()` no longer requires a `Router`.
 - Corrected the return type docblocks of `container()` and `script()`.
 
 ### Changed
