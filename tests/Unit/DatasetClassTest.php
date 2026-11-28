@@ -51,14 +51,16 @@ describe('options()', function () {
         expect($dataset->options)->toBe(['b' => 2]);
     });
 
-    it('does not convert Collections when merging (existing bug: docblock says it should)', function () {
-        (new DatasetClass('Users', 'line', []))->options(collect(['a' => 1]));
-    })->throws(TypeError::class);
+    it('converts Collections when merging', function () {
+        $dataset = (new DatasetClass('Users', 'line', []))->options(['a' => 1])->options(collect(['b' => 2]));
 
-    it('stores a Collection as is when overwriting (existing bug)', function () {
-        $dataset = (new DatasetClass('Users', 'line', []))->options(collect(['a' => 1]), true);
+        expect($dataset->options)->toBe(['a' => 1, 'b' => 2]);
+    });
 
-        expect($dataset->options)->toBeInstanceOf(Illuminate\Support\Collection::class);
+    it('converts Collections when overwriting', function () {
+        $dataset = (new DatasetClass('Users', 'line', []))->options(['a' => 1])->options(collect(['b' => 2]), true);
+
+        expect($dataset->options)->toBe(['b' => 2]);
     });
 });
 

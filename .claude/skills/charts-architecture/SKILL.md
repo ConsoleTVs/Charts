@@ -53,7 +53,7 @@ Each `<Lib>\Chart::__construct()`: `parent::__construct()` (random 25 letter `$i
 `array_replace_recursive($this->options, $options)`; `true` replaces everything. List items merge by index, so
 `['a','b']` merged with `['x']` gives `['x','b']`. A `plugins` key is wrapped into a whitespace-collapsed `Raw`.
 `plugins()` (`BaseChart.php:212`) defaults to OVERWRITE, the opposite of `options()`. `DatasetClass::options()` uses the same
-merge but does not accept a `Collection` despite its docblock. `reset()` clears chart options.
+merge and also accepts a `Collection`. `reset()` clears chart options.
 Feature traits are thin wrappers: `return $this->options(['legend' => ['display' => $legend]]);`.
 
 ## `Raw` values
@@ -72,16 +72,22 @@ Each script view also defines `<id>_refresh(url?)` only when `$api_url` is set.
 `ChartsServiceProvider::boot()` calls `loadViewsFrom(__DIR__.'/Views', 'charts')`. Names: `charts::<lib>.container`,
 `charts::<lib>.script`, plus shared `charts::init` and `charts::loader`. `container()`/`script()` with no argument return
 `View::make($this->container|script, ['chart' => $this])`; with a string they SET the view name (fluent). Apps override views
-via `resources/views/vendor/charts` (publish tag: untagged `vendor:publish`).
+via `resources/views/vendor/charts` (publish tag: `charts_views`).
 
 ## JS globals contract
 
 `window.<id>`, `<id>_create`, `<id>_load`, `<id>_rendered`, `<id>_api_url`, `<id>_refresh`, elements `<id>` and
 `<id>_loader`. User code depends on these names; never change them.
 
+## Script safety
+
+Every PHP value printed inside a `<script>` goes through `BaseChart::jsonEncodeForScript()` (views) or the
+`formatDatasets()/formatLabels()/formatOptions()/formatPlugins()` methods, which all encode with `SCRIPT_JSON_FLAGS`
+(`JSON_HEX_TAG|APOS|QUOT|AMP`) so `</script>` or `<!--` in a label cannot break out. `Raw` values stay verbatim by design, so
+never put untrusted input in `rawObject()`. `displayScriptAttributes()` returns HTML-escaped attributes. New views must use
+`{!! $chart->jsonEncodeForScript($value) !!}` for any value they interpolate into JS, never `'{{ $x }}'` or `"{!! $x !!}"`.
+
 ## Known quirks (pinned by tests, not fixed)
 
-Unescaped `api_url`/`type` in Blade JS; unquoted Fusioncharts `type` in `fusioncharts/script.blade.php`;
-`displayScriptAttributes()` echoes and returns `''`; `ChartsCommand` uses `is_callable('parent::handle')` (PHP 8.2
-deprecation); C3 `formatDatasets()` crashes without datasets; Frappe `formatOptions()` removes `color` from dataset
-options (second call loses colors); Chartjs defaults use v2 schema (`xAxes`/`yAxes`).
+Chartjs defaults use the v2 schema (`xAxes`/`yAxes`); `formatPlugins()` strips every `"` from its output; the container
+`css`/`js` size output interpolates `height`/`width` unescaped (they are typed `int` by their setters).

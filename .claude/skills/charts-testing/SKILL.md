@@ -72,5 +72,5 @@ composer test
 git checkout composer.json && composer update   # restore
 ```
 
-Mapping: Laravel 10 => Testbench 8, 11 => 9, 12 => 10. Laravel 11/12 need PHP >= 8.2. Lowest deps: `composer update --prefer-lowest`.
+Mapping: Laravel 11 => Testbench 9, 12 => Testbench 10, 13 => Testbench 11. Laravel 11/12 need PHP >= 8.2, Laravel 13 needs PHP >= 8.3. Lowest deps: `composer update --prefer-lowest`.
 CI also runs `composer analyse` (PHPStan, PHP 8.3) and `composer lint` (Pint); run them before pushing. Aggregate check: `ci-passed`.

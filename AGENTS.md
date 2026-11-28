@@ -2,7 +2,7 @@
 
 `consoletvs/charts` is a Laravel package (~4.4M installs) that renders charts from PHP. You build a chart object
 (`labels()`, `dataset()`, `options()`, ...) and echo `$chart->container()` and `$chart->script()` in Blade. It supports
-six JS libraries: C3, Chartjs, Echarts, Frappe, Fusioncharts, Highcharts. The JS libraries themselves are NOT bundled;
+six JS libraries: C3, Chartjs, Echarts, Frappe, Fusioncharts, Highcharts. Requires PHP ^8.2 and Laravel 11-13. The JS libraries themselves are NOT bundled;
 the host app loads them.
 
 ## Directory map
@@ -52,13 +52,13 @@ composer lint                 # Pint, check only
 composer lint:fix             # Pint, rewrite files
 ```
 
-Single CI combination locally, e.g. Laravel 10 on PHP 8.1:
-`composer require --dev "laravel/framework:10.*" "orchestra/testbench:8.*" --no-update && composer update && composer test`
+Single CI combination locally, e.g. Laravel 11 on PHP 8.2:
+`composer require --dev "laravel/framework:11.*" "orchestra/testbench:9.*" --no-update && composer update && composer test`
 (do not commit the resulting `composer.json` change).
 
 ## CI
 
-`.github/workflows/tests.yml` runs `tests` (PHP 8.1-8.4 x Laravel 10-12, plus one prefer-lowest), `phpstan`, `pint`, and
+`.github/workflows/tests.yml` runs `tests` (PHP 8.2-8.5 x Laravel 11-13, valid combinations only, plus one prefer-lowest), `phpstan`, `pint`, and
 the aggregate `ci-passed` job. `ci-passed` must be green; it is the required check for branch protection. A PR is not done
 until it is.
 

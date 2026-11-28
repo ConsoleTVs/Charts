@@ -10,6 +10,20 @@ use Illuminate\Support\Facades\View;
 class BaseChart
 {
     /**
+     * JSON encoding flags used for every value printed inside a `<script>`.
+     *
+     * `JSON_HEX_TAG` turns `<` and `>` into `\u003C`/`\u003E`, so a label such as
+     * `</script><script>alert(1)</script>` or `<!--` can never close or confuse
+     * the surrounding script element. The quote, apostrophe and ampersand flags
+     * additionally keep the output safe if it is ever moved into an HTML
+     * attribute. The result is the same JavaScript value, only spelled
+     * differently. Raw values ({@see rawObject()}) are not touched.
+     *
+     * @var int
+     */
+    protected const SCRIPT_JSON_FLAGS = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
+
+    /**
      * Stores the chart ID.
      *
      * @var string
@@ -226,9 +240,10 @@ class BaseChart
     /**
      * Set the chart container.
      *
-    * @param string|null $container
+     * @param string|null $container
      *
-     * @return self
+     * @return \Illuminate\Contracts\View\View|self The rendered view when called
+     *                                               without arguments, the chart otherwise.
      */
     public function container(?string $container = null)
     {
@@ -244,9 +259,12 @@ class BaseChart
     /**
      * Set the chart script.
      *
-    * @param string|null $script
+     * @param string|null $script
      *
-     * @return self
+     * @return \Illuminate\Contracts\View\View|self The rendered view when called
+     *                                               without arguments, the chart otherwise.
+     *
+     * @throws \Exception When there are no datasets and the chart is not loaded over API.
      */
     public function script(?string $script = null)
     {
@@ -322,7 +340,7 @@ class BaseChart
      */
     public function formatLabels()
     {
-        return Encoder::encode($this->labels);
+        return Encoder::encode($this->labels, self::SCRIPT_JSON_FLAGS);
     }
 
     /**
@@ -338,7 +356,7 @@ class BaseChart
             return '';
         }
 
-        $options = Encoder::encode($this->options);
+        $options = Encoder::encode($this->options, self::SCRIPT_JSON_FLAGS);
 
         return $noBraces ? substr($options, 1, -1) : $options;
     }
@@ -356,7 +374,7 @@ class BaseChart
             return '';
         }
 
-        $plugins = str_replace('"', '', Encoder::encode($this->plugins));
+        $plugins = str_replace('"', '', Encoder::encode($this->plugins, self::SCRIPT_JSON_FLAGS));
 
         return $noBraces ? substr($plugins, 1, -1) : $plugins;
     }
@@ -409,8 +427,34 @@ class BaseChart
                 ->map(function ($dataset) {
                     return $dataset->format($this->labels);
                 })
-                ->toArray()
+                ->toArray(),
+            self::SCRIPT_JSON_FLAGS
         );
+    }
+
+    /**
+     * Encodes any value as a JavaScript literal that is safe to print inside a
+     * `<script>` element, e.g. `var url = {!! $chart->jsonEncodeForScript($url) !!};`.
+     *
+     * Strings come back quoted and escaped (`<`, `>`, `&`, `'` and `"` are
+     * written as `\uXXXX` escapes, slashes are left alone), so user controlled
+     * text cannot break out of the string or of the script element. Arrays are
+     * encoded like [formatOptions()] does and may contain [rawObject()] values,
+     * which are emitted verbatim: never put untrusted input in a Raw value.
+     *
+     * Example:
+     *
+     *     $chart->jsonEncodeForScript('</script>'); // "\u003C/script\u003E"
+     *     $chart->jsonEncodeForScript(['a' => 1]);  // {"a":1}
+     *
+     * @param mixed $value Scalar, null, array or Raw value to encode.
+     *
+     * @return string The JSON text, never wrapped in HTML escaping.
+     */
+    public function jsonEncodeForScript($value): string
+    {
+        // Encoder::encode() only walks arrays, so wrap the value and strip the brackets.
+        return substr(Encoder::encode([$value], self::SCRIPT_JSON_FLAGS | JSON_UNESCAPED_SLASHES), 1, -1);
     }
 
     /**
@@ -481,7 +525,16 @@ class BaseChart
     }
 
     /**
-     * Returns the string formatting of the script attributes.
+     * Returns the HTML attributes of the script tag, each one prefixed by a space.
+     *
+     * Keys and values are HTML-escaped, so they can come from untrusted input.
+     * The string is meant to be printed unescaped:
+     * `<script {!! $chart->displayScriptAttributes() !!}>`.
+     *
+     * Example:
+     *
+     *     $chart->setScriptAttribute('nonce', $nonce);
+     *     $chart->displayScriptAttributes(); // ' type="text/javascript" nonce="..."'
      *
      * @return string
      */
@@ -489,7 +542,7 @@ class BaseChart
     {
         $result = '';
         foreach ($this->scriptAttributes as $key => $value) {
-            echo " {$key}=\"{$value}\"";
+            $result .= ' '.e($key).'="'.e($value).'"';
         }
 
         return $result;
@@ -512,8 +565,8 @@ class BaseChart
         switch ($type) {
             case 'css':
                 $options .= " style='";
-                (!$height) ?: $options .= "height: {$height}px !important;";
-                (!$width) ?: $options .= "width: {$width}px !important;";
+                (!$height) ?: $options .= 'height: '.(is_int($height) ? "{$height}px" : $height).' !important;';
+                (!$width) ?: $options .= 'width: '.(is_int($width) ? "{$width}px" : $width).' !important;';
                 $options .= "' ";
                 break;
             case 'js':
@@ -533,8 +586,8 @@ class BaseChart
                 }
                 break;
             default:
-                (!$height) ?: $options .= " height='{$this->height}' ";
-                (!$this->width) ?: $options .= " width='{$this->width}' ";
+                (!$height) ?: $options .= " height='{$height}' ";
+                (!$width) ?: $options .= " width='{$width}' ";
         }
 
         return $options;

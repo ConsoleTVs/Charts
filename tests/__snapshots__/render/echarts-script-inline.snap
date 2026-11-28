@@ -2,7 +2,7 @@
     function testchartidabcdefghijklm_create(data) {
         testchartidabcdefghijklm_rendered = true;
         document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
-        window.testchartidabcdefghijklm = echarts.init(document.getElementById("testchartidabcdefghijklm"),'default');
+        window.testchartidabcdefghijklm = echarts.init(document.getElementById("testchartidabcdefghijklm"),"default");
 		window.testchartidabcdefghijklm.setOption({
             series: data,
             "legend":{"show":true},"tooltip":{"show":true},"xAxis":{"show":true,"data":["Jan","Feb","Mar"]},"yAxis":{"show":true}

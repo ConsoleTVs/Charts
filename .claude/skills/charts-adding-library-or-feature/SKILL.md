@@ -47,8 +47,8 @@ Folder and namespace segment is `Foo` (capitalized like the others); view folder
    that sets `{{ $chart->id }}_rendered = true`, hides `<id>_loader`, and assigns `window.{{ $chart->id }} = ...`; an
    `@if ($chart->api_url)` block defining `let {{ $chart->id }}_refresh = function (url) {...}`; finally `@include('charts::init')`.
    Copy `src/Views/highcharts/script.blade.php` as the closest template.
-6. `make:chart`: no code change needed (`ChartsCommand::buildClass` replaces `Library` in `src/Commands/stubs/chart.stub` with
-   `ucfirst($library)`), so the argument must match the folder name. Add a command test case for `foo`.
+6. `make:chart`: no code change needed (`ChartsCommand` lists the folders of `src/Classes` as valid libraries, matches the argument
+   case-insensitively and replaces `Library` in `src/Commands/stubs/chart.stub`). Add a command test case for `foo`.
 7. Register the library in `chartLibraries()` in `tests/Support/helpers.php`, and add it to the tables in
    `tests/Unit/LibraryFeaturesTest.php` and `tests/Unit/LibraryFormatTest.php`.
 8. `UPDATE_SNAPSHOTS=1 composer test`; review every new snapshot under `tests/__snapshots__/render/foo-*` and `features/foo-*`

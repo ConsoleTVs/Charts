@@ -1,18 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Method ConsoleTVs\\Charts\\Classes\\BaseChart\:\:container\(\) should return ConsoleTVs\\Charts\\Classes\\BaseChart but returns Illuminate\\Contracts\\View\\View\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Classes/BaseChart.php
-
-		-
-			message: '#^Method ConsoleTVs\\Charts\\Classes\\BaseChart\:\:script\(\) should return ConsoleTVs\\Charts\\Classes\\BaseChart but returns Illuminate\\Contracts\\View\\View\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Classes/BaseChart.php
-
-		-
 			message: '#^PHPDoc tag @param references unknown parameter\: \$options$#'
 			identifier: parameter.notFound
 			count: 1
@@ -32,12 +20,6 @@ parameters:
 
 		-
 			message: '#^Method ConsoleTVs\\Charts\\Classes\\C3\\Chart\:\:__construct\(\) with return type void returns \$this\(ConsoleTVs\\Charts\\Classes\\C3\\Chart\) but should not return anything\.$#'
-			identifier: return.void
-			count: 1
-			path: src/Classes/C3/Chart.php
-
-		-
-			message: '#^Method ConsoleTVs\\Charts\\Classes\\C3\\Chart\:\:formatDatasets\(\) with return type void returns string\|false but should not return anything\.$#'
 			identifier: return.void
 			count: 1
 			path: src/Classes/C3/Chart.php
@@ -63,12 +45,6 @@ parameters:
 		-
 			message: '#^Property ConsoleTVs\\Charts\\Classes\\C3\\Chart\:\:\$dataset \(object\) does not accept default value of type string\.$#'
 			identifier: property.defaultValue
-			count: 1
-			path: src/Classes/C3/Chart.php
-
-		-
-			message: '#^Return type \(void\) of method ConsoleTVs\\Charts\\Classes\\C3\\Chart\:\:formatDatasets\(\) should be compatible with return type \(string\) of method ConsoleTVs\\Charts\\Classes\\BaseChart\:\:formatDatasets\(\)$#'
-			identifier: method.childReturnType
 			count: 1
 			path: src/Classes/C3/Chart.php
 
@@ -235,12 +211,6 @@ parameters:
 			path: src/Classes/Frappe/Chart.php
 
 		-
-			message: '#^Method ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:formatOptions\(\) should return ConsoleTVs\\Charts\\Classes\\Frappe\\Chart but returns string\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Classes/Frappe/Chart.php
-
-		-
 			message: '#^Method ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:heatline\(\) should return ConsoleTVs\\Charts\\Classes\\Frappe\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
 			identifier: return.type
 			count: 1
@@ -301,22 +271,10 @@ parameters:
 			path: src/Classes/Frappe/Chart.php
 
 		-
-			message: '#^Return type \(ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\) of method ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:formatOptions\(\) should be compatible with return type \(string\) of method ConsoleTVs\\Charts\\Classes\\BaseChart\:\:formatOptions\(\)$#'
-			identifier: method.childReturnType
-			count: 1
-			path: src/Classes/Frappe/Chart.php
-
-		-
 			message: '#^Method ConsoleTVs\\Charts\\Classes\\Frappe\\Dataset\:\:color\(\) should return ConsoleTVs\\Charts\\Classes\\Frappe\\Dataset but returns ConsoleTVs\\Charts\\Classes\\DatasetClass\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Classes/Frappe/Dataset.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''hoverfillcolor'' \(''hoverfillcolor'', ''hoverfillcolor''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: src/Classes/Fusioncharts/Chart.php
 
 		-
 			message: '#^Method ConsoleTVs\\Charts\\Classes\\Fusioncharts\\Chart\:\:__construct\(\) with return type void returns ConsoleTVs\\Charts\\Classes\\BaseChart but should not return anything\.$#'
@@ -431,24 +389,6 @@ parameters:
 			identifier: varTag.misplaced
 			count: 1
 			path: src/Classes/Highcharts/Dataset.php
-
-		-
-			message: '#^Call to an undefined static method Illuminate\\Console\\GeneratorCommand\:\:fire\(\)\.$#'
-			identifier: staticMethod.notFound
-			count: 1
-			path: src/Commands/ChartsCommand.php
-
-		-
-			message: '#^Call to an undefined static method Illuminate\\Console\\GeneratorCommand\:\:parseName\(\)\.$#'
-			identifier: staticMethod.notFound
-			count: 1
-			path: src/Commands/ChartsCommand.php
-
-		-
-			message: '#^Method ConsoleTVs\\Charts\\Commands\\ChartsCommand\:\:handleParentMethodCall\(\) with return type void returns mixed but should not return anything\.$#'
-			identifier: return.void
-			count: 1
-			path: src/Commands/ChartsCommand.php
 
 		-
 			message: '#^Instanceof between array\|string and Illuminate\\Support\\Collection will always evaluate to false\.$#'

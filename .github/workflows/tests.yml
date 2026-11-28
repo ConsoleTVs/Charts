@@ -17,28 +17,24 @@ jobs:
     name: PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }} / ${{ matrix.stability }}
     runs-on: ubuntu-latest
 
-    env:
-      # Laravel 10 and 11 are past security support and every release carries
-      # advisories; Composer 2.9+ would otherwise refuse to install them.
-      COMPOSER_NO_SECURITY_BLOCKING: 1
-
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.1', '8.2', '8.3', '8.4']
-        laravel: ['10', '11', '12']
+        php: ['8.2', '8.3', '8.4', '8.5']
+        laravel: ['11', '12', '13']
         stability: [prefer-stable]
         include:
-          # Laravel 10 -> Testbench 8, Laravel 11 -> Testbench 9, Laravel 12 -> Testbench 10.
-          - { laravel: '10', testbench: '8.*' }
+          # Laravel 11 -> Testbench 9, Laravel 12 -> Testbench 10, Laravel 13 -> Testbench 11.
           - { laravel: '11', testbench: '9.*' }
           - { laravel: '12', testbench: '10.*' }
+          - { laravel: '13', testbench: '11.*' }
           # One lowest-dependencies run on the oldest supported combination.
-          - { php: '8.1', laravel: '10', testbench: '8.*', stability: prefer-lowest }
+          - { php: '8.2', laravel: '11', testbench: '9.*', stability: prefer-lowest }
         exclude:
-          # Laravel 11 and 12 need PHP 8.2 or newer.
-          - { php: '8.1', laravel: '11' }
-          - { php: '8.1', laravel: '12' }
+          # Laravel 11 officially supports PHP 8.2 to 8.4.
+          - { php: '8.5', laravel: '11' }
+          # Laravel 13 needs PHP 8.3 or newer.
+          - { php: '8.2', laravel: '13' }
 
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +65,14 @@ jobs:
           "orchestra/testbench:${{ matrix.testbench }}"
 
       - name: Install dependencies
-        run: composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-progress
+        # Laravel 11 is past security support and its releases carry advisories,
+        # which Composer 2.9+ would refuse to install. The lowest-dependencies
+        # run resolves to old, equally affected releases.
+        run: |
+          if [ "${{ matrix.laravel }}" = "11" ] || [ "${{ matrix.stability }}" = "prefer-lowest" ]; then
+            export COMPOSER_NO_SECURITY_BLOCKING=1
+          fi
+          composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-progress
 
       - name: Run tests
         run: composer test

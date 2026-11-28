@@ -29,3 +29,10 @@ it('publishes the config and the views', function () {
         ->and(basename(array_key_first($config)))->toBe('charts.php')
         ->and(array_map('basename', array_keys($all)))->toContain('charts.php', 'Views');
 });
+
+it('publishes the views under the charts_views tag', function () {
+    $views = ServiceProvider::pathsToPublish(ChartsServiceProvider::class, 'charts_views');
+
+    expect(array_map('basename', array_keys($views)))->toBe(['Views'])
+        ->and(array_values($views)[0])->toEndWith('views/vendor/charts');
+});

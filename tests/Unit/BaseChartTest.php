@@ -309,15 +309,65 @@ describe('formatDatasets() and api()', function () {
 });
 
 describe('displayScriptAttributes()', function () {
-    it('echoes the attributes and returns an empty string (existing quirk)', function () {
+    it('returns the attributes without echoing them', function () {
         $chart = (new BaseChart)->setScriptAttribute('defer', 'defer');
 
         ob_start();
         $returned = $chart->displayScriptAttributes();
         $echoed = ob_get_clean();
 
-        expect($returned)->toBe('')
-            ->and($echoed)->toBe(' type="text/javascript" defer="defer"');
+        expect($echoed)->toBe('')
+            ->and($returned)->toBe(' type="text/javascript" defer="defer"');
+    });
+
+    it('escapes attribute keys and values', function () {
+        $chart = (new BaseChart)->setScriptAttribute('nonce', '"><script>alert(1)</script>');
+        $chart->scriptAttributes['on"x'] = 'a&b';
+
+        expect($chart->displayScriptAttributes())
+            ->toBe(' type="text/javascript" nonce="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;" on&quot;x="a&amp;b"');
+    });
+});
+
+describe('jsonEncodeForScript()', function () {
+    it('encodes strings with the script unsafe characters escaped', function () {
+        $encoded = (new BaseChart)->jsonEncodeForScript('</script><!--"\'&');
+        $escape = fn (string $hex) => chr(92).'u'.$hex;
+
+        expect($encoded)->toBe('"'.$escape('003C').'/script'.$escape('003E').$escape('003C').'!--'
+            .$escape('0022').$escape('0027').$escape('0026').'"');
+    });
+
+    it('keeps slashes readable', function () {
+        expect((new BaseChart)->jsonEncodeForScript('/api/data?a=1'))->toBe('"/api/data?a=1"');
+    });
+
+    it('encodes arrays and keeps Raw values verbatim', function () {
+        $chart = new BaseChart;
+
+        expect($chart->jsonEncodeForScript(['pie2d', 'x']))->toBe('["pie2d","x"]')
+            ->and($chart->jsonEncodeForScript(['f' => $chart->rawObject('function () {}')]))->toBe('{"f":function () {}}');
+    });
+});
+
+describe('script context safety', function () {
+    it('cannot be closed by labels, dataset names or option values', function () {
+        $payload = '</script><script>alert(1)</script><!--';
+        $chart = (new ConsoleTVs\Charts\Classes\Chartjs\Chart)->labels([$payload]);
+        $chart->dataset($payload, 'line', [1]);
+        $chart->options(['title' => $payload]);
+
+        foreach ([$chart->formatLabels(), $chart->formatDatasets(), $chart->formatOptions(true), $chart->api()] as $output) {
+            expect($output)->not->toContain('<')->not->toContain('>')
+                ->and(json_decode($output, true))->not->toBeNull();
+        }
+        expect(json_decode($chart->formatLabels(), true))->toBe([$payload]);
+    });
+
+    it('keeps Raw callbacks unescaped in options', function () {
+        $chart = (new BaseChart)->options(['cb' => new Raw('function (a) { return a < 1 && "x"; }')]);
+
+        expect($chart->formatOptions(true))->toBe('{"cb":function (a) { return a < 1 && "x"; }}');
     });
 });
 
@@ -343,7 +393,7 @@ describe('formatContainerOptions()', function () {
         $chart = (new BaseChart)->height(0);
 
         expect($chart->formatContainerOptions('css', true))
-            ->toBe(" style='height: 100%px !important;width: 100%px !important;' ");
+            ->toBe(" style='height: 100% !important;width: 100% !important;' ");
     });
 
     it('renders js with integer sizes unquoted', function () {
@@ -372,9 +422,9 @@ describe('formatContainerOptions()', function () {
         expect((new BaseChart)->formatContainerOptions('html'))->toBe(" height='400' ");
     });
 
-    it('renders html with the raw height attribute even with maxIfNull (existing quirk)', function () {
+    it('renders html with 100% for missing sizes with maxIfNull', function () {
         $chart = (new BaseChart)->height(0);
 
-        expect($chart->formatContainerOptions('html', true))->toBe(" height='0' ");
+        expect($chart->formatContainerOptions('html', true))->toBe(" height='100%'  width='100%' ");
     });
 });
