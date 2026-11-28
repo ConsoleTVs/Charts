@@ -25,7 +25,7 @@ use JsonSerializable;
  *
  * @see Json::encode()
  */
-final class Raw implements JsonSerializable
+class Raw implements JsonSerializable
 {
     /**
      * Unique placeholder. Only `[a-z0-9_]`, so no JSON escaping flag can
