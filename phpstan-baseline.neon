@@ -1,0 +1,457 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\BaseChart\:\:container\(\) should return ConsoleTVs\\Charts\\Classes\\BaseChart but returns Illuminate\\Contracts\\View\\View\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/BaseChart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\BaseChart\:\:script\(\) should return ConsoleTVs\\Charts\\Classes\\BaseChart but returns Illuminate\\Contracts\\View\\View\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/BaseChart.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$options$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Classes/BaseChart.php
+
+		-
+			message: '#^Parameter \#2 \$times of function str_repeat expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Classes/BaseChart.php
+
+		-
+			message: '#^Property ConsoleTVs\\Charts\\Classes\\BaseChart\:\:\$dataset \(object\) does not accept default value of type string\.$#'
+			identifier: property.defaultValue
+			count: 1
+			path: src/Classes/BaseChart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\C3\\Chart\:\:__construct\(\) with return type void returns \$this\(ConsoleTVs\\Charts\\Classes\\C3\\Chart\) but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Classes/C3/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\C3\\Chart\:\:formatDatasets\(\) with return type void returns string\|false but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Classes/C3/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\C3\\Chart\:\:grid\(\) should return ConsoleTVs\\Charts\\Classes\\C3\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/C3/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\C3\\Chart\:\:legend\(\) should return ConsoleTVs\\Charts\\Classes\\C3\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/C3/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\C3\\Chart\:\:tooltip\(\) should return ConsoleTVs\\Charts\\Classes\\C3\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/C3/Chart.php
+
+		-
+			message: '#^Property ConsoleTVs\\Charts\\Classes\\C3\\Chart\:\:\$dataset \(object\) does not accept default value of type string\.$#'
+			identifier: property.defaultValue
+			count: 1
+			path: src/Classes/C3/Chart.php
+
+		-
+			message: '#^Return type \(void\) of method ConsoleTVs\\Charts\\Classes\\C3\\Chart\:\:formatDatasets\(\) should be compatible with return type \(string\) of method ConsoleTVs\\Charts\\Classes\\BaseChart\:\:formatDatasets\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: src/Classes/C3/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Chartjs\\Chart\:\:__construct\(\) with return type void returns ConsoleTVs\\Charts\\Classes\\BaseChart but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Classes/Chartjs/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Chartjs\\Chart\:\:barWidth\(\) should return ConsoleTVs\\Charts\\Classes\\Chartjs\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Chartjs/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Chartjs\\Chart\:\:displayAxes\(\) should return ConsoleTVs\\Charts\\Classes\\Chartjs\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 2
+			path: src/Classes/Chartjs/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Chartjs\\Chart\:\:displayLegend\(\) should return ConsoleTVs\\Charts\\Classes\\Chartjs\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Chartjs/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Chartjs\\Chart\:\:title\(\) should return ConsoleTVs\\Charts\\Classes\\Chartjs\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Chartjs/Chart.php
+
+		-
+			message: '#^Property ConsoleTVs\\Charts\\Classes\\Chartjs\\Chart\:\:\$dataset \(object\) does not accept default value of type string\.$#'
+			identifier: property.defaultValue
+			count: 1
+			path: src/Classes/Chartjs/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Chartjs\\Dataset\:\:backgroundColor\(\) should return ConsoleTVs\\Charts\\Classes\\Chartjs\\Dataset but returns ConsoleTVs\\Charts\\Classes\\DatasetClass\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Chartjs/Dataset.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Chartjs\\Dataset\:\:color\(\) should return ConsoleTVs\\Charts\\Classes\\Chartjs\\Dataset but returns ConsoleTVs\\Charts\\Classes\\DatasetClass\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Chartjs/Dataset.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Chartjs\\Dataset\:\:dashed\(\) should return ConsoleTVs\\Charts\\Classes\\Chartjs\\Dataset but returns ConsoleTVs\\Charts\\Classes\\DatasetClass\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Chartjs/Dataset.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Chartjs\\Dataset\:\:fill\(\) should return ConsoleTVs\\Charts\\Classes\\Chartjs\\Dataset but returns ConsoleTVs\\Charts\\Classes\\DatasetClass\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Chartjs/Dataset.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Chartjs\\Dataset\:\:label\(\) should return ConsoleTVs\\Charts\\Classes\\Chartjs\\Dataset but returns ConsoleTVs\\Charts\\Classes\\DatasetClass\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Chartjs/Dataset.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Chartjs\\Dataset\:\:lineTension\(\) should return ConsoleTVs\\Charts\\Classes\\Chartjs\\Dataset but returns ConsoleTVs\\Charts\\Classes\\DatasetClass\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Chartjs/Dataset.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$tension with type int is incompatible with native type float\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: src/Classes/Chartjs/Dataset.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\DatasetClass\:\:__construct\(\) with return type void returns \$this\(ConsoleTVs\\Charts\\Classes\\DatasetClass\) but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Classes/DatasetClass.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Echarts\\Chart\:\:__construct\(\) with return type void returns ConsoleTVs\\Charts\\Classes\\BaseChart but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Classes/Echarts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Echarts\\Chart\:\:displayAxes\(\) should return ConsoleTVs\\Charts\\Classes\\Echarts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Echarts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Echarts\\Chart\:\:displayLegend\(\) should return ConsoleTVs\\Charts\\Classes\\Echarts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Echarts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Echarts\\Chart\:\:export\(\) should return ConsoleTVs\\Charts\\Classes\\Echarts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Echarts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Echarts\\Chart\:\:formatOptions\(\) should return ConsoleTVs\\Charts\\Classes\\Echarts\\Chart but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Echarts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Echarts\\Chart\:\:label\(\) should return ConsoleTVs\\Charts\\Classes\\Echarts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Echarts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Echarts\\Chart\:\:minimalist\(\) should return ConsoleTVs\\Charts\\Classes\\Echarts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Echarts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Echarts\\Chart\:\:title\(\) should return ConsoleTVs\\Charts\\Classes\\Echarts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Echarts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Echarts\\Chart\:\:tooltip\(\) should return ConsoleTVs\\Charts\\Classes\\Echarts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Echarts/Chart.php
+
+		-
+			message: '#^Property ConsoleTVs\\Charts\\Classes\\Echarts\\Chart\:\:\$dataset \(object\) does not accept default value of type string\.$#'
+			identifier: property.defaultValue
+			count: 1
+			path: src/Classes/Echarts/Chart.php
+
+		-
+			message: '#^Return type \(ConsoleTVs\\Charts\\Classes\\Echarts\\Chart\) of method ConsoleTVs\\Charts\\Classes\\Echarts\\Chart\:\:formatOptions\(\) should be compatible with return type \(string\) of method ConsoleTVs\\Charts\\Classes\\BaseChart\:\:formatOptions\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: src/Classes/Echarts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Echarts\\Dataset\:\:color\(\) with return type void returns ConsoleTVs\\Charts\\Classes\\DatasetClass but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Classes/Echarts/Dataset.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:__construct\(\) with return type void returns ConsoleTVs\\Charts\\Classes\\BaseChart but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Classes/Frappe/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:formatOptions\(\) should return ConsoleTVs\\Charts\\Classes\\Frappe\\Chart but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Frappe/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:heatline\(\) should return ConsoleTVs\\Charts\\Classes\\Frappe\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Frappe/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:hideDots\(\) should return ConsoleTVs\\Charts\\Classes\\Frappe\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Frappe/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:hideLine\(\) should return ConsoleTVs\\Charts\\Classes\\Frappe\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Frappe/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:isNavigable\(\) should return ConsoleTVs\\Charts\\Classes\\Frappe\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Frappe/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:spaceRatio\(\) should return ConsoleTVs\\Charts\\Classes\\Frappe\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Frappe/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:stacked\(\) should return ConsoleTVs\\Charts\\Classes\\Frappe\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Frappe/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:title\(\) with return type void returns ConsoleTVs\\Charts\\Classes\\BaseChart but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Classes/Frappe/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:valuesOverPoints\(\) should return ConsoleTVs\\Charts\\Classes\\Frappe\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Frappe/Chart.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$stacked$#'
+			identifier: parameter.notFound
+			count: 2
+			path: src/Classes/Frappe/Chart.php
+
+		-
+			message: '#^Property ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:\$dataset \(object\) does not accept default value of type string\.$#'
+			identifier: property.defaultValue
+			count: 1
+			path: src/Classes/Frappe/Chart.php
+
+		-
+			message: '#^Return type \(ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\) of method ConsoleTVs\\Charts\\Classes\\Frappe\\Chart\:\:formatOptions\(\) should be compatible with return type \(string\) of method ConsoleTVs\\Charts\\Classes\\BaseChart\:\:formatOptions\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: src/Classes/Frappe/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Frappe\\Dataset\:\:color\(\) should return ConsoleTVs\\Charts\\Classes\\Frappe\\Dataset but returns ConsoleTVs\\Charts\\Classes\\DatasetClass\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Frappe/Dataset.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''hoverfillcolor'' \(''hoverfillcolor'', ''hoverfillcolor''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: src/Classes/Fusioncharts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Fusioncharts\\Chart\:\:__construct\(\) with return type void returns ConsoleTVs\\Charts\\Classes\\BaseChart but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Classes/Fusioncharts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Fusioncharts\\Chart\:\:export\(\) should return ConsoleTVs\\Charts\\Classes\\Fusioncharts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Fusioncharts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Fusioncharts\\Chart\:\:label\(\) should return ConsoleTVs\\Charts\\Classes\\Fusioncharts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Fusioncharts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Fusioncharts\\Chart\:\:subtitle\(\) should return ConsoleTVs\\Charts\\Classes\\Fusioncharts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Fusioncharts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Fusioncharts\\Chart\:\:title\(\) should return ConsoleTVs\\Charts\\Classes\\Fusioncharts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Fusioncharts/Chart.php
+
+		-
+			message: '#^Property ConsoleTVs\\Charts\\Classes\\Fusioncharts\\Chart\:\:\$comboType \(array\) does not accept default value of type string\.$#'
+			identifier: property.defaultValue
+			count: 1
+			path: src/Classes/Fusioncharts/Chart.php
+
+		-
+			message: '#^Property ConsoleTVs\\Charts\\Classes\\Fusioncharts\\Chart\:\:\$dataset \(object\) does not accept default value of type string\.$#'
+			identifier: property.defaultValue
+			count: 1
+			path: src/Classes/Fusioncharts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Fusioncharts\\Dataset\:\:color\(\) should return ConsoleTVs\\Charts\\Classes\\Fusioncharts\\Dataset but returns ConsoleTVs\\Charts\\Classes\\DatasetClass\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Fusioncharts/Dataset.php
+
+		-
+			message: '#^PHPDoc tag @var above a method has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: src/Classes/Fusioncharts/Dataset.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Highcharts\\Chart\:\:__construct\(\) with return type void returns ConsoleTVs\\Charts\\Classes\\BaseChart but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Classes/Highcharts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Highcharts\\Chart\:\:displayAxes\(\) should return ConsoleTVs\\Charts\\Classes\\Highcharts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Highcharts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Highcharts\\Chart\:\:displayLegend\(\) should return ConsoleTVs\\Charts\\Classes\\Highcharts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Highcharts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Highcharts\\Chart\:\:doughnut\(\) should return ConsoleTVs\\Charts\\Classes\\Highcharts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Highcharts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Highcharts\\Chart\:\:label\(\) should return ConsoleTVs\\Charts\\Classes\\Highcharts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Highcharts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Highcharts\\Chart\:\:labelsRotation\(\) should return ConsoleTVs\\Charts\\Classes\\Highcharts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Highcharts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Highcharts\\Chart\:\:title\(\) should return ConsoleTVs\\Charts\\Classes\\Highcharts\\Chart but returns ConsoleTVs\\Charts\\Classes\\BaseChart\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Highcharts/Chart.php
+
+		-
+			message: '#^Property ConsoleTVs\\Charts\\Classes\\Highcharts\\Chart\:\:\$dataset \(object\) does not accept default value of type string\.$#'
+			identifier: property.defaultValue
+			count: 1
+			path: src/Classes/Highcharts/Chart.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Classes\\Highcharts\\Dataset\:\:color\(\) should return ConsoleTVs\\Charts\\Classes\\Highcharts\\Dataset but returns ConsoleTVs\\Charts\\Classes\\DatasetClass\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Classes/Highcharts/Dataset.php
+
+		-
+			message: '#^PHPDoc tag @var above a method has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: src/Classes/Highcharts/Dataset.php
+
+		-
+			message: '#^Call to an undefined static method Illuminate\\Console\\GeneratorCommand\:\:fire\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: src/Commands/ChartsCommand.php
+
+		-
+			message: '#^Call to an undefined static method Illuminate\\Console\\GeneratorCommand\:\:parseName\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: src/Commands/ChartsCommand.php
+
+		-
+			message: '#^Method ConsoleTVs\\Charts\\Commands\\ChartsCommand\:\:handleParentMethodCall\(\) with return type void returns mixed but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Commands/ChartsCommand.php
+
+		-
+			message: '#^Instanceof between array\|string and Illuminate\\Support\\Collection will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: src/Features/Highcharts/Dataset.php

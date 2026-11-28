@@ -1,0 +1,13 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    paths:
+        - src
+    tmpDir: .phpstan.cache
+    # The baseline records findings that exist today (mostly `self` return
+    # types in the feature traits and the legacy Laravel 5.4 fallbacks in
+    # ChartsCommand). Shrink it as they get fixed; never grow it.
+    reportUnmatchedIgnoredErrors: false
