@@ -2,6 +2,7 @@
 
 namespace ConsoleTVs\Charts;
 
+use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 
 class ChartsServiceProvider extends ServiceProvider
@@ -9,9 +10,15 @@ class ChartsServiceProvider extends ServiceProvider
     /**
      * Bootstrap the application services.
      *
+     * The unused `$router` parameter is kept on purpose: removing it would be a
+     * fatal signature mismatch for apps that extend this provider and override
+     * `boot(Router $router)`. Drop it only in a major release.
+     *
+     * @param \Illuminate\Routing\Router $router
+     *
      * @return void
      */
-    public function boot()
+    public function boot(Router $router)
     {
         $this->publishes([
             __DIR__.'/Config/charts.php' => config_path('charts.php'),
