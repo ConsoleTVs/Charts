@@ -6,8 +6,7 @@
     "require": {
         "php": "^8.2",
         "illuminate/support": "^11.0|^12.0|^13.0",
-        "illuminate/console": "^11.0|^12.0|^13.0",
-        "balping/json-raw-encoder": "^1.0"
+        "illuminate/console": "^11.0|^12.0|^13.0"
     },
     "require-dev": {
         "orchestra/testbench": "^9.0|^10.0|^11.0",
@@ -22,6 +21,9 @@
         }
     ],
     "autoload": {
+        "files": [
+            "src/Support/compat.php"
+        ],
         "psr-4": {
             "ConsoleTVs\\Charts\\": "src/"
         }

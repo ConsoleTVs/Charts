@@ -15,6 +15,7 @@ the host app loads them.
 | `src/Views/<lib>/{container,script}.blade.php` | Per-library HTML container and JS. Namespace `charts::<lib>.container` / `.script`. |
 | `src/Views/init.blade.php`, `src/Views/loader.blade.php` | Shared partials: data loading/fetch bootstrap, and spinner. |
 | `src/Commands/ChartsCommand.php`, `src/Commands/stubs/chart.stub` | `php artisan make:chart Name [library]` generator (writes to `App\Charts`). |
+| `src/Support/{Raw,Json}.php` | `Raw` marks verbatim JS (callbacks); `Json::encode()` is the only JSON encoder to use. `compat.php`/`LegacyEncoder.php` alias the removed `Balping\JsonRaw` classes (deprecated, removed in 8.0.0). |
 | `src/Config/charts.php` | `default_library` (used by `make:chart`). |
 | `src/ChartsServiceProvider.php` | Merges config, registers the `charts` view namespace, registers the command, publishes config and views. |
 | `tests/` | Pest + Orchestra Testbench. Snapshots in `tests/__snapshots__/`. |
@@ -35,7 +36,7 @@ the host app loads them.
    `window` `load` and `turbolinks:load`. Inline mode calls `<id>_create(<formatDatasets() JSON>)`; API mode does
    `fetch(<id>_api_url).then(json)` then `<id>_create(data)`.
 6. `formatDatasets()` pads every dataset to `count($labels)` (`matchValues`) then JSON-encodes each `Dataset::format()`
-   with `Balping\JsonRaw\Encoder`, so `Raw` values (see `rawObject()`) stay unquoted JS. API endpoints return
+   with `ConsoleTVs\Charts\Support\Json::encode()`, so `Raw` values (see `rawObject()`) stay unquoted JS. API endpoints return
    `$chart->api()` (alias of `formatDatasets()`).
 
 JS globals contract (public, user JS depends on it): `window.<id>` (chart instance), `<id>_create`, `<id>_load`,
@@ -73,6 +74,7 @@ This package is a dependency of many apps. Treat it as a stable public API.
   `keepType`, `special_datasets`). Do not rename or retype them, even where naming is inconsistent.
 - Rendering changes show up in `tests/__snapshots__/render/`. A snapshot diff on an unrelated change means you changed
   behavior. Known bugs are pinned by tests on purpose; fixing one means updating that test in the same PR and calling it out.
+- Never add a GPL dependency to `require`: the package is MIT. Never put untrusted input in a `Raw`/`rawObject()`.
 - Keep the `composer.json` `require` constraints as they are unless the PR is explicitly about supported versions.
 
 ## Skills

@@ -2,8 +2,8 @@
 
 namespace ConsoleTVs\Charts\Classes;
 
-use Balping\JsonRaw\Encoder;
-use Balping\JsonRaw\Raw;
+use ConsoleTVs\Charts\Support\Json;
+use ConsoleTVs\Charts\Support\Raw;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\View;
 
@@ -340,7 +340,7 @@ class BaseChart
      */
     public function formatLabels()
     {
-        return Encoder::encode($this->labels, self::SCRIPT_JSON_FLAGS);
+        return Json::encode($this->labels, self::SCRIPT_JSON_FLAGS);
     }
 
     /**
@@ -356,7 +356,7 @@ class BaseChart
             return '';
         }
 
-        $options = Encoder::encode($this->options, self::SCRIPT_JSON_FLAGS);
+        $options = Json::encode($this->options, self::SCRIPT_JSON_FLAGS);
 
         return $noBraces ? substr($options, 1, -1) : $options;
     }
@@ -374,7 +374,7 @@ class BaseChart
             return '';
         }
 
-        $plugins = str_replace('"', '', Encoder::encode($this->plugins, self::SCRIPT_JSON_FLAGS));
+        $plugins = str_replace('"', '', Json::encode($this->plugins, self::SCRIPT_JSON_FLAGS));
 
         return $noBraces ? substr($plugins, 1, -1) : $plugins;
     }
@@ -385,7 +385,7 @@ class BaseChart
      *
      * @param string $value
      *
-     * @return \Balping\JsonRaw\Raw
+     * @return Raw
      */
     public function rawObject(string $value)
     {
@@ -419,7 +419,7 @@ class BaseChart
         //     ->format($this->labels)
         //     ->toJson();
 
-        return Encoder::encode(
+        return Json::encode(
             Collection::make($this->datasets)
                 ->each(function ($dataset) {
                     $dataset->matchValues(count($this->labels));
@@ -453,8 +453,7 @@ class BaseChart
      */
     public function jsonEncodeForScript($value): string
     {
-        // Encoder::encode() only walks arrays, so wrap the value and strip the brackets.
-        return substr(Encoder::encode([$value], self::SCRIPT_JSON_FLAGS | JSON_UNESCAPED_SLASHES), 1, -1);
+        return Json::encode($value, self::SCRIPT_JSON_FLAGS | JSON_UNESCAPED_SLASHES);
     }
 
     /**

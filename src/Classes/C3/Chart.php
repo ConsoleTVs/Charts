@@ -2,9 +2,9 @@
 
 namespace ConsoleTVs\Charts\Classes\C3;
 
-use Balping\JsonRaw\Encoder;
 use ConsoleTVs\Charts\Classes\BaseChart;
 use ConsoleTVs\Charts\Features\C3\Chart as ChartFeatures;
+use ConsoleTVs\Charts\Support\Json;
 use Illuminate\Support\Collection;
 
 class Chart extends BaseChart
@@ -46,7 +46,7 @@ class Chart extends BaseChart
     {
         $datasets = Collection::make($this->datasets);
 
-        return Encoder::encode([
+        return Json::encode([
             'columns' => Collection::make($this->datasets)
                 ->each(function ($dataset) {
                     $dataset->matchValues(count($this->labels));

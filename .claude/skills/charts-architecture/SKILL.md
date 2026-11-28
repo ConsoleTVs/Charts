@@ -36,7 +36,7 @@ Each `<Lib>\Chart::__construct()`: `parent::__construct()` (random 25 letter `$i
 ## `format*()` per library
 
 `BaseChart::formatDatasets()` (`BaseChart.php:392`): for each dataset `matchValues(count($labels))` (pads with `0`), then
-`Dataset::format($labels)`, JSON-encoded by `Balping\JsonRaw\Encoder`.
+`Dataset::format($labels)`, JSON-encoded by `ConsoleTVs\Charts\Support\Json::encode()`.
 
 | Lib | Dataset::format() | Overrides on Chart |
 | --- | --- | --- |
@@ -58,8 +58,13 @@ Feature traits are thin wrappers: `return $this->options(['legend' => ['display'
 
 ## `Raw` values
 
-`rawObject(string)` returns `Balping\JsonRaw\Raw`; the encoder emits it verbatim, so it is how callbacks get into
-options: `$chart->options(['onClick' => $chart->rawObject('function (e) { ... }')])`.
+`rawObject(string)` returns `ConsoleTVs\Charts\Support\Raw`; `Support\Json::encode($value, $flags, $depth)` emits it verbatim, so
+it is how callbacks get into options: `$chart->options(['onClick' => $chart->rawObject('function (e) { ... }')])`.
+A `Raw` serializes to a unique placeholder (`__charts_raw_<hex>`) that `Json::encode()` replaces after `json_encode()`; a plain
+`json_encode()` prints the placeholder, so always use `Json::encode()`. It is found inside arrays, Collections,
+`JsonSerializable` objects and plain objects. `Json::encode()` returns `''` on `json_encode()` failure (as the old encoder did)
+unless `JSON_THROW_ON_ERROR` is passed. `src/Support/compat.php` (composer `autoload.files`) aliases `Balping\JsonRaw\Raw`
+and `Encoder` for old apps, only if the real package is absent. They are deprecated and go in 8.0.0. `Replacer` is unsupported.
 
 ## API / AJAX mode
 
@@ -84,7 +89,7 @@ via `resources/views/vendor/charts` (publish tag: `charts_views`).
 Every PHP value printed inside a `<script>` goes through `BaseChart::jsonEncodeForScript()` (views) or the
 `formatDatasets()/formatLabels()/formatOptions()/formatPlugins()` methods, which all encode with `SCRIPT_JSON_FLAGS`
 (`JSON_HEX_TAG|APOS|QUOT|AMP`) so `</script>` or `<!--` in a label cannot break out. `Raw` values stay verbatim by design, so
-never put untrusted input in `rawObject()`. `displayScriptAttributes()` returns HTML-escaped attributes. New views must use
+never put untrusted input in `rawObject()` or `new Raw()`. `displayScriptAttributes()` returns HTML-escaped attributes. New views must use
 `{!! $chart->jsonEncodeForScript($value) !!}` for any value they interpolate into JS, never `'{{ $x }}'` or `"{!! $x !!}"`.
 
 ## Known quirks (pinned by tests, not fixed)
