@@ -33,6 +33,24 @@ trait Chart
     }
 
     /**
+     * Set the legend position (Chart.js v2 `legend.position`).
+     *
+     * @param string $position One of `top`, `left`, `bottom` or `right`.
+     *
+     * @return self
+     */
+    public function legendPosition(string $position)
+    {
+        $this->options([
+            'legend' => [
+                'position' => $position,
+            ],
+        ]);
+
+        return $this;
+    }
+
+    /**
      * Display the chart axis.
      *
      * @param bool $axes

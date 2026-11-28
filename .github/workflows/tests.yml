@@ -46,6 +46,11 @@ jobs:
           coverage: none
           tools: composer:v2
 
+      - name: Setup Node (JavaScript smoke test of the rendered scripts)
+        uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
       - name: Get Composer cache directory
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"

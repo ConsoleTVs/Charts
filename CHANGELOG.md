@@ -5,6 +5,38 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.11.0] - Unreleased
+
+### Added
+
+- `BaseChart::apiWithLabels()` returns `{"labels": [...], "datasets": ...}`. `<id>_refresh(url)` and the initial API
+  fetch accept it in addition to the existing payloads (`api()` is unchanged) and also update the labels for Chart.js,
+  Highcharts, Echarts, Frappe and Fusioncharts. C3 accepts the shape but ignores the labels.
+- `Chartjs\Chart::legendPosition()` (Chart.js v2 `legend.position`). Dataset colors already exist as `color()` and
+  `backgroundColor()` on the Chart.js dataset.
+- Charts also load on `turbo:load` (Hotwire Turbo) and `livewire:navigated` (Livewire 3), besides `turbolinks:load`.
+- A new global `<id>_unpack(data)` function, used to read both API payload shapes.
+
+### Fixed
+
+- Charts whose script runs after the window `load` event (injected by Livewire, AJAX or Turbo) were never rendered; they
+  now render immediately when `document.readyState` is `complete`.
+- Executing a chart script twice (Turbo, Livewire morphing) no longer throws `Identifier '<id>_rendered' has already been
+  declared`: `<id>_rendered`, `<id>_api_url`, `<id>_load` and `<id>_refresh` are declared with `var`.
+- String `height`/`width` values are escaped (css, js and html contexts) instead of being printed verbatim. Integers and
+  values such as `100%` render exactly as before.
+
+### Changed
+
+- The top-level JS declarations above are now `var`, so they are also properties of `window`. The names are unchanged.
+- `formatPlugins()` documents that it strips every `"` (plugins are JS identifiers). Behavior is unchanged.
+- Removed a dead commented-out block (Laravel < 5.4) from `BaseChart::formatDatasets()`.
+
+### Deprecated
+
+- C3 support is dropped in 8.0.0: `Classes\C3\*` and `Features\C3\*` are marked `@deprecated` (no runtime warning).
+- `Balping\JsonRaw\*` aliases are removed in 8.0.0 (already deprecated).
+
 ## [6.10.0] - 2026-11-29
 
 ### Removed

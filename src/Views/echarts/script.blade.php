@@ -1,5 +1,5 @@
 <script {!! $chart->displayScriptAttributes() !!}>
-    function {{ $chart->id }}_create(data) {
+    function {{ $chart->id }}_create(data, labels) {
         {{ $chart->id }}_rendered = true;
         document.getElementById("{{ $chart->id }}_loader").style.display = 'none';
         window.{{ $chart->id }} = echarts.init(document.getElementById("{{ $chart->id }}"),{!! $chart->jsonEncodeForScript($chart->theme) !!});
@@ -7,9 +7,12 @@
             series: data,
             {!! $chart->formatOptions(false, true) !!}
         });
+        if (labels) {
+            window.{{ $chart->id }}.setOption({xAxis: {data: labels}});
+        }
     }
     @if ($chart->api_url)
-    let {{ $chart->id }}_refresh = function (url) {
+    var {{ $chart->id }}_refresh = function (url) {
         document.getElementById("{{ $chart->id }}").style.display = 'none';
         document.getElementById("{{ $chart->id }}_loader").style.display = 'flex';
         if (typeof url !== 'undefined') {
@@ -21,7 +24,12 @@
             .then(data => {
                 document.getElementById("{{ $chart->id }}_loader").style.display = 'none';
                 document.getElementById("{{ $chart->id }}").style.display = 'block';
-                {{ $chart->id }}.setOption({series: data});
+                var payload = {{ $chart->id }}_unpack(data);
+                var option = {series: payload.datasets};
+                if (payload.labels) {
+                    option.xAxis = {data: payload.labels};
+                }
+                {{ $chart->id }}.setOption(option);
             });
     };
     @endif

@@ -10,26 +10,38 @@
         }
         return 'axis-mixed';
     }
-    function testchartidabcdefghijklm_create(data) {
+    function testchartidabcdefghijklm_create(data, labels) {
         testchartidabcdefghijklm_rendered = true;
         document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
         window.testchartidabcdefghijklm = new frappe.Chart("#testchartidabcdefghijklm", {
             height: 400, 
-            labels: ["Jan","Feb","Mar"],
+            labels: labels || ["Jan","Feb","Mar"],
             type: testchartidabcdefghijklm_getType(data),
             data: {
-                labels: ["Jan","Feb","Mar"],
+                labels: labels || ["Jan","Feb","Mar"],
                 datasets: data
             },
             "barOptions":{"spaceRatio":0.75},"colors":["#E3342F","#F6993F"]
         });
     }
-        let testchartidabcdefghijklm_rendered = false;
-let testchartidabcdefghijklm_load = function () {
+        var testchartidabcdefghijklm_rendered = window.testchartidabcdefghijklm_rendered || false;
+function testchartidabcdefghijklm_unpack(data) {
+    if (data && !Array.isArray(data) && Array.isArray(data.labels) && typeof data.datasets !== 'undefined') {
+        return { datasets: data.datasets, labels: data.labels };
+    }
+    return { datasets: data, labels: null };
+}
+var testchartidabcdefghijklm_load = function () {
     if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
                     testchartidabcdefghijklm_create([{"values":[1,2,3],"name":"Users","chartType":"line"},{"values":[3,2,0],"name":"Orders","chartType":"bar"}])
             }
 };
-window.addEventListener("load", testchartidabcdefghijklm_load);
+if (document.readyState === "complete") {
+    testchartidabcdefghijklm_load();
+} else {
+    window.addEventListener("load", testchartidabcdefghijklm_load);
+}
 document.addEventListener("turbolinks:load", testchartidabcdefghijklm_load);
+document.addEventListener("turbo:load", testchartidabcdefghijklm_load);
+document.addEventListener("livewire:navigated", testchartidabcdefghijklm_load);
 </script>

@@ -4,14 +4,14 @@
 @endforeach
 
 <script {!! $chart->displayScriptAttributes() !!}>
-    function {{ $chart->id }}_create(data) {
+    function {{ $chart->id }}_create(data, labels) {
         {{ $chart->id }}_rendered = true;
         document.getElementById("{{ $chart->id }}_loader").style.display = 'none';
         document.getElementById("{{ $chart->id }}").style.display = 'block';
         window.{{ $chart->id }} = new Chart(document.getElementById("{{ $chart->id }}").getContext("2d"), {
             type: {!! $chart->type ? $chart->jsonEncodeForScript($chart->type) : 'data[0].type' !!},
             data: {
-                labels: {!! $chart->formatLabels() !!},
+                labels: labels || {!! $chart->formatLabels() !!},
                 datasets: data
             },
             options: {!! $chart->formatOptions(true) !!},
@@ -19,7 +19,7 @@
         });
     }
     @if ($chart->api_url)
-    let {{ $chart->id }}_refresh = function (url) {
+    var {{ $chart->id }}_refresh = function (url) {
         document.getElementById("{{ $chart->id }}").style.display = 'none';
         document.getElementById("{{ $chart->id }}_loader").style.display = 'flex';
         if (typeof url !== 'undefined') {
@@ -30,7 +30,11 @@
             .then(data => {
                 document.getElementById("{{ $chart->id }}_loader").style.display = 'none';
                 document.getElementById("{{ $chart->id }}").style.display = 'block';
-                {{ $chart->id }}.data.datasets = data;
+                var payload = {{ $chart->id }}_unpack(data);
+                if (payload.labels) {
+                    {{ $chart->id }}.data.labels = payload.labels;
+                }
+                {{ $chart->id }}.data.datasets = payload.datasets;
                 {{ $chart->id }}.update();
             });
     };

@@ -69,7 +69,12 @@ and `Encoder` for old apps, only if the real package is absent. They are depreca
 ## API / AJAX mode
 
 `load($url)` sets `$api_url`. `script()` then no longer requires datasets, and `charts::init` fetches `<id>_api_url`
-and calls `<id>_create(json)` instead of inlining data. The endpoint returns `$chart->api()` (= `formatDatasets()`).
+and calls `<id>_create(json)` instead of inlining data. The endpoint returns `$chart->api()` (= `formatDatasets()`) or `$chart->apiWithLabels()`, i.e.
+`{"labels": [...], "datasets": ...}`. `<id>_unpack(data)` (in `charts::init`) treats a non-array object with an array
+`labels` and a `datasets` key as the new shape and anything else as the old one, so old payloads (arrays, C3's `columns`
+object) behave as before. Refresh updates labels per library: Chart.js `data.labels`, Highcharts `xAxis[0].setCategories`,
+Echarts `xAxis.data`, Frappe `update({labels})`, Fusioncharts `categories`; C3 is unsupported. `<id>_create(data, labels?)`
+takes the optional second argument on the same libraries.
 Each script view also defines `<id>_refresh(url?)` only when `$api_url` is set.
 
 ## Views
@@ -82,7 +87,9 @@ via `resources/views/vendor/charts` (publish tag: `charts_views`).
 ## JS globals contract
 
 `window.<id>`, `<id>_create`, `<id>_load`, `<id>_rendered`, `<id>_api_url`, `<id>_refresh`, elements `<id>` and
-`<id>_loader`. User code depends on these names; never change them.
+`<id>_loader`, plus `<id>_unpack`. User code depends on these names; never change them. Declarations are `var` so the
+script can run twice; `<id>_load` runs at once if `document.readyState === 'complete'`, else on `window` `load`, and on
+`turbolinks:load`, `turbo:load`, `livewire:navigated`.
 
 ## Script safety
 
@@ -94,5 +101,5 @@ never put untrusted input in `rawObject()` or `new Raw()`. `displayScriptAttribu
 
 ## Known quirks (pinned by tests, not fixed)
 
-Chartjs defaults use the v2 schema (`xAxes`/`yAxes`); `formatPlugins()` strips every `"` from its output; the container
+Chartjs defaults use the v2 schema (`xAxes`/`yAxes`); `formatPlugins()` strips every `"` from its output on purpose (plugin entries are JS identifiers, never untrusted); the container
 `css`/`js` size output interpolates `height`/`width` unescaped (they are typed `int` by their setters).

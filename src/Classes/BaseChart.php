@@ -364,6 +364,10 @@ class BaseChart
     /**
      * Formats the plugins options.
      *
+     * Every `"` is stripped from the encoded output on purpose: plugin entries
+     * are JavaScript identifiers (e.g. `['myPlugin']` becomes `[myPlugin]`),
+     * not strings. Never pass untrusted input as a plugin entry.
+     *
      * @param bool $strict
      *
      * @return string
@@ -409,16 +413,6 @@ class BaseChart
      */
     public function formatDatasets()
     {
-        // This little boy was commented because it's not compatible
-        // in laravel < 5.4
-        //
-        // return Collection::make($this->datasets)
-        //     ->each
-        //     ->matchValues(count($this->labels))
-        //     ->map
-        //     ->format($this->labels)
-        //     ->toJson();
-
         return Json::encode(
             Collection::make($this->datasets)
                 ->each(function ($dataset) {
@@ -509,6 +503,26 @@ class BaseChart
     }
 
     /**
+     * Returns the API payload that also carries the labels, as
+     * `{"labels": [...], "datasets": ...}`.
+     *
+     * Return it from an endpoint used with [load()] when `<id>_refresh(url)`
+     * must update the labels as well as the data. The datasets part is exactly
+     * what [api()] returns (for C3 that is its `data` object), and both parts use
+     * the script safe flags. [api()] is unchanged and keeps working.
+     *
+     * Example:
+     *
+     *     return response($chart->apiWithLabels(), 200, ['Content-Type' => 'application/json']);
+     *
+     * @return string The JSON text.
+     */
+    public function apiWithLabels(): string
+    {
+        return '{"labels":'.$this->formatLabels().',"datasets":'.$this->formatDatasets().'}';
+    }
+
+    /**
      * Sets an HTML attribute the the script tag of the chart.
      *
      * @param string $key
@@ -550,6 +564,12 @@ class BaseChart
     /**
      * Formats the container options.
      *
+     * Integer sizes are printed as numbers (`px` in css). String sizes such as
+     * `100%` or `50vh` are accepted, but are escaped for their context because
+     * the public `height` and `width` properties can be assigned anything:
+     * HTML escaped for css and html output (css also drops `;`, `{`, `}` and
+     * `\`), and a script safe JS string for js output.
+     *
      * @param string $type
      * @param bool   $maxIfNull
      *
@@ -560,6 +580,14 @@ class BaseChart
         $options = '';
         $height = ($maxIfNull && !$this->height) ? '100%' : $this->height;
         $width = ($maxIfNull && !$this->width) ? '100%' : $this->width;
+
+        $escape = match ($type) {
+            'js' => fn ($size) => substr($this->jsonEncodeForScript((string) $size), 1, -1),
+            'css' => fn ($size) => e(preg_replace('/[;{}\\\\]/', '', (string) $size)),
+            default => fn ($size) => e((string) $size),
+        };
+        $height = is_int($height) ? $height : $escape($height);
+        $width = is_int($width) ? $width : $escape($width);
 
         switch ($type) {
             case 'css':

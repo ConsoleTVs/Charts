@@ -5,6 +5,11 @@ namespace ConsoleTVs\Charts\Classes\C3;
 use ConsoleTVs\Charts\Classes\DatasetClass;
 use ConsoleTVs\Charts\Features\C3\Dataset as DatasetFeatures;
 
+/**
+ * C3 support is dropped in 8.0.0.
+ *
+ * @deprecated Deprecated since 6.11.0, removed in 8.0.0 (C3 is effectively unmaintained upstream). Use another library.
+ */
 class Dataset extends DatasetClass
 {
     use DatasetFeatures;
