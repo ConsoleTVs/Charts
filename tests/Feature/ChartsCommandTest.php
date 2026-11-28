@@ -60,6 +60,44 @@ it('prefers the library argument over the config', function () {
         ->toContain('use ConsoleTVs\Charts\Classes\Frappe\Chart;');
 });
 
+it('resolves the library case-insensitively', function () {
+    Artisan::call('make:chart', ['name' => 'SampleChart', 'library' => 'ChartJS']);
+
+    expect(file_get_contents($this->chartsPath.'/SampleChart.php'))
+        ->toContain('use ConsoleTVs\Charts\Classes\Chartjs\Chart;');
+});
+
+it('resolves the charts.default_library config case-insensitively', function () {
+    config(['charts.default_library' => 'HIGHCHARTS']);
+
+    Artisan::call('make:chart', ['name' => 'SampleChart']);
+
+    expect(file_get_contents($this->chartsPath.'/SampleChart.php'))
+        ->toContain('use ConsoleTVs\Charts\Classes\Highcharts\Chart;');
+});
+
+it('fails with a clear error for an unknown library and writes nothing', function () {
+    $this->artisan('make:chart', ['name' => 'SampleChart', 'library' => 'nope'])
+        ->expectsOutputToContain('Unknown library "nope". Available libraries: ')
+        ->assertExitCode(1);
+
+    expect(is_file($this->chartsPath.'/SampleChart.php'))->toBeFalse();
+});
+
+it('fails for an unknown default library in the config', function () {
+    config(['charts.default_library' => 'nope']);
+
+    $this->artisan('make:chart', ['name' => 'SampleChart'])->assertExitCode(1);
+});
+
+it('fails without announcing success when the chart already exists', function () {
+    Artisan::call('make:chart', ['name' => 'SampleChart']);
+
+    $this->artisan('make:chart', ['name' => 'SampleChart'])
+        ->doesntExpectOutputToContain('Chart created!')
+        ->assertExitCode(1);
+});
+
 it('generates a class that can be instantiated', function () {
     Artisan::call('make:chart', ['name' => 'SampleChart', 'library' => 'chartjs']);
 

@@ -2,7 +2,6 @@
 
 namespace ConsoleTVs\Charts\Commands;
 
-use Illuminate\Console\Command;
 use Illuminate\Console\GeneratorCommand;
 use Symfony\Component\Console\Input\InputArgument;
 
@@ -42,18 +41,34 @@ class ChartsCommand extends GeneratorCommand
     /**
      * Execute the console command.
      *
-     * @return mixed
+     * Validates the library first, so an unknown one fails before anything is
+     * written, then lets the generator create the file. The generator reports
+     * (and returns false) when the file already exists; in that case no
+     * success message is printed and the command fails.
+     *
+     * @return int Command::SUCCESS, or Command::FAILURE for an unknown
+     *             library or when the chart already exists.
      */
     public function handle()
     {
         $this->line('[Charts] Creating chart...');
 
-        $this->handleParentMethodCall();
+        if ($this->resolveLibrary() === null) {
+            $this->error('[Charts] Unknown library "'.($this->argument('library') ?: config('charts.default_library')).'". '
+                .'Available libraries: '.implode(', ', $this->libraries()).'.');
 
-        $name = $this->qualifyClass($this->getNameInput());
-        $path = $this->getPath($name);
+            return self::FAILURE;
+        }
+
+        if (parent::handle() === false) {
+            return self::FAILURE;
+        }
+
+        $path = $this->getPath($this->qualifyClass($this->getNameInput()));
 
         $this->info("[Charts] Chart created! - Location: {$path}");
+
+        return self::SUCCESS;
     }
 
     /**
@@ -65,13 +80,39 @@ class ChartsCommand extends GeneratorCommand
      */
     protected function buildClass($name)
     {
-        $stub = parent::buildClass($name);
+        return str_replace('Library', $this->resolveLibrary(), parent::buildClass($name));
+    }
 
-        return str_replace(
-            ['Library'],
-            [$this->argument('library') ? ucfirst($this->argument('library')) : ucfirst(config('charts.default_library'))],
-            $stub
-        );
+    /**
+     * Lists the available libraries: the folder names inside `src/Classes`,
+     * which are also the namespace segments of the chart classes.
+     *
+     * @return array<int, string> For example `['C3', 'Chartjs', ...]`.
+     */
+    protected function libraries(): array
+    {
+        return array_map('basename', glob(__DIR__.'/../Classes/*', GLOB_ONLYDIR));
+    }
+
+    /**
+     * Resolves the library argument, or the `charts.default_library` config
+     * value when it is omitted, to the exact folder name of an available
+     * library. The match is case-insensitive, so `ChartJS` and `chartjs` both
+     * resolve to `Chartjs`.
+     *
+     * @return string|null The canonical library name, or null if it is unknown.
+     */
+    protected function resolveLibrary(): ?string
+    {
+        $library = strtolower((string) ($this->argument('library') ?: config('charts.default_library')));
+
+        foreach ($this->libraries() as $name) {
+            if (strtolower($name) === $library) {
+                return $name;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -98,36 +139,5 @@ class ChartsCommand extends GeneratorCommand
 
             ['library', InputArgument::OPTIONAL, 'Library of the chart'],
         ];
-    }
-
-    /**
-     * Calls the right parent method depending on laravel version.
-     * Adds support for Laravel v5.4.
-     *
-     * @return void
-     */
-    protected function handleParentMethodCall()
-    {
-        if (!is_callable('parent::handle')) {
-            return parent::fire();
-        }
-
-        parent::handle();
-    }
-
-    /**
-     * Qualifies the class name by delegating to the right parent method.
-     *
-     * @param string $name
-     *
-     * @return string
-     */
-    protected function qualifyClass($name)
-    {
-        if (!is_callable('parent::qualifyClass')) {
-            return parent::parseName($name);
-        }
-
-        return parent::qualifyClass($name);
     }
 }
