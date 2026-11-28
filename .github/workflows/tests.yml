@@ -17,6 +17,11 @@ jobs:
     name: PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }} / ${{ matrix.stability }}
     runs-on: ubuntu-latest
 
+    env:
+      # Laravel 10 and 11 are past security support and every release carries
+      # advisories; Composer 2.9+ would otherwise refuse to install them.
+      COMPOSER_NO_SECURITY_BLOCKING: 1
+
     strategy:
       fail-fast: false
       matrix:
