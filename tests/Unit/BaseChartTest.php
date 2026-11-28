@@ -1,9 +1,9 @@
 <?php
 
-use Balping\JsonRaw\Encoder;
-use Balping\JsonRaw\Raw;
 use ConsoleTVs\Charts\Classes\BaseChart;
 use ConsoleTVs\Charts\Classes\DatasetClass;
+use ConsoleTVs\Charts\Support\Json;
+use ConsoleTVs\Charts\Support\Raw;
 
 it('generates a 25 letter lowercase id', function () {
     expect((new BaseChart)->id)->toMatch('/^[a-z]{25}$/');
@@ -283,7 +283,7 @@ describe('rawObject()', function () {
         $raw = (new BaseChart)->rawObject('function () {}');
 
         expect($raw)->toBeInstanceOf(Raw::class)
-            ->and(Encoder::encode(['a' => $raw]))->toBe('{"a":function () {}}');
+            ->and(Json::encode(['a' => $raw]))->toBe('{"a":function () {}}');
     });
 });
 

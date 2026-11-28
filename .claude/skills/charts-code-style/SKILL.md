@@ -31,6 +31,9 @@ Rule one: match the surrounding code. The codebase is older than its tooling and
 - Feature traits only call `$this->options([...])` (or `$this->displayLegend(...)` etc.) and return its result.
 - Short arrays `[]`, single quotes, `!$x` with no space after `!`, `=>` aligned in multi-line arrays
   (`'data'  => ...`, `'label' => ...`). Pint is configured not to touch these (below).
+- JSON for scripts: encode with `ConsoleTVs\Charts\Support\Json::encode()`, never `json_encode()` directly (it would print
+  `Raw` placeholders). Build callbacks with `rawObject()` / `Support\Raw`, never from untrusted input. Do not add new uses of
+  the deprecated `Balping\JsonRaw\*` aliases.
 - Errors: plain `\Exception` (`BaseChart::script()`). No custom exception classes.
 
 ## Naming inconsistency (do not "fix")

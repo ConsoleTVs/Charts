@@ -5,6 +5,29 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.10.0] - Unreleased
+
+### Removed
+
+- The `balping/json-raw-encoder` dependency. It is archived and licensed GPL-3.0-only, which is incompatible with this
+  package's MIT license. Replaced by an independent, clean-room implementation.
+
+### Added
+
+- `ConsoleTVs\Charts\Support\Raw` and `ConsoleTVs\Charts\Support\Json::encode()`. `rawObject()` now returns a
+  `Support\Raw`.
+
+### Deprecated
+
+- `Balping\JsonRaw\Raw` and `Balping\JsonRaw\Encoder` are kept as aliases of the new classes (only registered when the
+  real package is not installed) so existing code keeps working. They will be removed in 8.0.0. `Balping\JsonRaw\Replacer`
+  is not provided. Apps that install balping themselves and type-hint `\Balping\JsonRaw\Raw` on the return value of
+  `rawObject()` will no longer match, since it now returns `Support\Raw`.
+
+### Fixed
+
+- `Raw` values inside a `Collection` (or any `JsonSerializable`) are now emitted raw instead of as a placeholder-like string.
+
 ## [6.9.1] - 2026-11-29
 
 ### Security
