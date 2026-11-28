@@ -1,0 +1,240 @@
+{
+    "displayLegend": {
+        "legend": {
+            "show": false
+        },
+        "tooltip": {
+            "show": true
+        },
+        "xAxis": {
+            "show": true
+        },
+        "yAxis": {
+            "show": true
+        }
+    },
+    "tooltip": {
+        "legend": {
+            "show": true
+        },
+        "tooltip": {
+            "show": false
+        },
+        "xAxis": {
+            "show": true
+        },
+        "yAxis": {
+            "show": true
+        }
+    },
+    "label": {
+        "legend": {
+            "show": true
+        },
+        "tooltip": {
+            "show": true
+        },
+        "xAxis": {
+            "show": true
+        },
+        "yAxis": {
+            "show": true,
+            "name": "Visits",
+            "nameLocation": "middle"
+        }
+    },
+    "minimalist": {
+        "legend": {
+            "show": false
+        },
+        "tooltip": {
+            "show": true
+        },
+        "xAxis": {
+            "show": false,
+            "axisLine": {
+                "show": false
+            },
+            "axisTick": {
+                "show": false
+            },
+            "axisLabel": {
+                "show": false
+            },
+            "splitLine": {
+                "show": false
+            }
+        },
+        "yAxis": {
+            "show": false,
+            "axisLine": {
+                "show": false
+            },
+            "axisTick": {
+                "show": false
+            },
+            "axisLabel": {
+                "show": false
+            },
+            "splitLine": {
+                "show": false
+            }
+        }
+    },
+    "minimalist#off": {
+        "legend": {
+            "show": true
+        },
+        "tooltip": {
+            "show": true
+        },
+        "xAxis": {
+            "show": true,
+            "axisLine": {
+                "show": true
+            },
+            "axisTick": {
+                "show": true
+            },
+            "axisLabel": {
+                "show": true
+            },
+            "splitLine": {
+                "show": true
+            }
+        },
+        "yAxis": {
+            "show": true,
+            "axisLine": {
+                "show": true
+            },
+            "axisTick": {
+                "show": true
+            },
+            "axisLabel": {
+                "show": true
+            },
+            "splitLine": {
+                "show": true
+            }
+        }
+    },
+    "displayAxes": {
+        "legend": {
+            "show": true
+        },
+        "tooltip": {
+            "show": true
+        },
+        "xAxis": {
+            "show": false,
+            "axisLine": {
+                "show": false
+            },
+            "axisTick": {
+                "show": false
+            }
+        },
+        "yAxis": {
+            "show": false,
+            "axisLine": {
+                "show": false
+            },
+            "axisTick": {
+                "show": false
+            }
+        }
+    },
+    "export": {
+        "legend": {
+            "show": true
+        },
+        "tooltip": {
+            "show": true
+        },
+        "xAxis": {
+            "show": true
+        },
+        "yAxis": {
+            "show": true
+        },
+        "toolbox": {
+            "show": true,
+            "feature": {
+                "saveAsImage": {
+                    "title": " "
+                }
+            }
+        }
+    },
+    "export#custom": {
+        "legend": {
+            "show": true
+        },
+        "tooltip": {
+            "show": true
+        },
+        "xAxis": {
+            "show": true
+        },
+        "yAxis": {
+            "show": true
+        },
+        "toolbox": {
+            "show": true,
+            "feature": {
+                "saveAsImage": {
+                    "title": "Save"
+                }
+            }
+        }
+    },
+    "title": {
+        "legend": {
+            "show": true
+        },
+        "tooltip": {
+            "show": true
+        },
+        "xAxis": {
+            "show": true
+        },
+        "yAxis": {
+            "show": true
+        },
+        "title": {
+            "show": true,
+            "text": "My title",
+            "textStyle": {
+                "fontFamily": "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif",
+                "fontSize": 14,
+                "color": "#666",
+                "fontWeight": true
+            }
+        }
+    },
+    "title#custom": {
+        "legend": {
+            "show": true
+        },
+        "tooltip": {
+            "show": true
+        },
+        "xAxis": {
+            "show": true
+        },
+        "yAxis": {
+            "show": true
+        },
+        "title": {
+            "show": true,
+            "text": "My title",
+            "textStyle": {
+                "fontFamily": "Arial",
+                "fontSize": 20,
+                "color": "#000",
+                "fontWeight": false
+            }
+        }
+    }
+}

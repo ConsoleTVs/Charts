@@ -1,0 +1,35 @@
+<script  type="text/javascript">
+    function testchartidabcdefghijklm_getType(data) {
+        var special_datasets = ["pie","percentage"];
+        for (var i = 0; i < special_datasets.length; i++) {
+            for (var k = 0; k < data.length; k++) {
+                if (special_datasets[i] == data[k].chartType) {
+                    return special_datasets[i];
+                }
+            }
+        }
+        return 'axis-mixed';
+    }
+    function testchartidabcdefghijklm_create(data) {
+        testchartidabcdefghijklm_rendered = true;
+        document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
+        window.testchartidabcdefghijklm = new frappe.Chart("#testchartidabcdefghijklm", {
+            height: 400, 
+            labels: ["Jan","Feb","Mar"],
+            type: testchartidabcdefghijklm_getType(data),
+            data: {
+                labels: ["Jan","Feb","Mar"],
+                datasets: data
+            },
+            "barOptions":{"spaceRatio":0.75},"colors":["#E3342F","#F6993F"]
+        });
+    }
+        let testchartidabcdefghijklm_rendered = false;
+let testchartidabcdefghijklm_load = function () {
+    if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
+                    testchartidabcdefghijklm_create([{"values":[1,2,3],"name":"Users","chartType":"line"},{"values":[3,2,0],"name":"Orders","chartType":"bar"}])
+            }
+};
+window.addEventListener("load", testchartidabcdefghijklm_load);
+document.addEventListener("turbolinks:load", testchartidabcdefghijklm_load);
+</script>

@@ -1,0 +1,60 @@
+{
+    "title": {
+        "barOptions": {
+            "spaceRatio": 0.75
+        },
+        "title": "My title"
+    },
+    "spaceRatio": {
+        "barOptions": {
+            "spaceRatio": 0.75
+        }
+    },
+    "spaceRatio#custom": {
+        "barOptions": {
+            "spaceRatio": 0.5
+        }
+    },
+    "stacked": {
+        "barOptions": {
+            "spaceRatio": 0.75,
+            "stacked": true
+        }
+    },
+    "isNavigable": {
+        "barOptions": {
+            "spaceRatio": 0.75
+        },
+        "isNavigable": true
+    },
+    "valuesOverPoints": {
+        "barOptions": {
+            "spaceRatio": 0.75
+        },
+        "valuesOverPoints": true
+    },
+    "hideDots": {
+        "barOptions": {
+            "spaceRatio": 0.75
+        },
+        "lineOptions": {
+            "hideDots": true
+        }
+    },
+    "hideLine": {
+        "barOptions": {
+            "spaceRatio": 0.75
+        },
+        "lineOptions": {
+            "hideDots": true
+        }
+    },
+    "heatline": {
+        "barOptions": {
+            "spaceRatio": 0.75
+        },
+        "lineOptions": {
+            "heatline": true
+        }
+    }
+}

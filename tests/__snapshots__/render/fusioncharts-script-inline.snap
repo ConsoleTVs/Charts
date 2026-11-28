@@ -1,0 +1,33 @@
+<script  type="text/javascript">
+    function testchartidabcdefghijklm_create(data) {
+        testchartidabcdefghijklm_rendered = true;
+        document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
+                    let testchartidabcdefghijklm_type = data[0].renderAs;
+                if (!["pie2d","doughnut2d"].includes(testchartidabcdefghijklm_type)) {
+            testchartidabcdefghijklm_type = "mscombi2d"
+        }
+        FusionCharts.ready(function () {
+            window.testchartidabcdefghijklm = new FusionCharts({
+                type: testchartidabcdefghijklm_type,
+                renderAt: "testchartidabcdefghijklm",
+                dataFormat: 'json',
+                height: 400, width: '100%', 
+                dataSource: {
+                    categories: [{
+                        category: [{"label":"Jan"},{"label":"Feb"},{"label":"Mar"}]
+                    }],
+                    dataset: data,
+                    chart: {"bgColor":"#ffffff","borderAlpha":0,"canvasBorderAlpha":0,"usePlotGradientColor":false,"plotBorderAlpha":0,"divlineColor":"#22292F","divLineIsDashed":true,"showAlternateHGridColor":false,"captionFontBold":true,"captionFontSize":14,"subcaptionFontBold":false,"subcaptionFontSize":14,"legendBorderAlpha":0,"legendShadow":0,"hoverfillcolor":"#CCCCCC","piebordercolor":"#FFFFFF","use3DLighting":false,"showShadow":false}
+                }
+            }).render();
+        });
+    }
+        let testchartidabcdefghijklm_rendered = false;
+let testchartidabcdefghijklm_load = function () {
+    if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
+                    testchartidabcdefghijklm_create([{"data":[{"value":1},{"value":2},{"value":3}],"seriesName":"Users","renderAs":"line"},{"data":[{"value":3},{"value":2},{"value":0}],"seriesName":"Orders","renderAs":"bar"}])
+            }
+};
+window.addEventListener("load", testchartidabcdefghijklm_load);
+document.addEventListener("turbolinks:load", testchartidabcdefghijklm_load);
+</script>

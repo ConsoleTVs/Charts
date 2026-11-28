@@ -1,1 +1,7 @@
 .DS_Store
+/vendor
+/build
+composer.lock
+.phpunit.result.cache
+.phpunit.cache
+.phpstan.cache

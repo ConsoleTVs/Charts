@@ -1,0 +1,10 @@
+{
+    "color": {
+        "color": "#f00"
+    },
+    "color#collection": {
+        "color": [
+            "#f00"
+        ]
+    }
+}

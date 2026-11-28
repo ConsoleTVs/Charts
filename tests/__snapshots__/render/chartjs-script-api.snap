@@ -1,0 +1,44 @@
+<script  type="text/javascript">
+    var ctvChart = document.getElementById('testchartidabcdefghijklm').getContext('2d');
+    function testchartidabcdefghijklm_create(data) {
+        testchartidabcdefghijklm_rendered = true;
+        document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
+        document.getElementById("testchartidabcdefghijklm").style.display = 'block';
+        window.testchartidabcdefghijklm = new Chart(document.getElementById("testchartidabcdefghijklm").getContext("2d"), {
+            type: data[0].type,
+            data: {
+                labels: ["Jan","Feb","Mar"],
+                datasets: data
+            },
+            options: {"maintainAspectRatio":false,"scales":{"xAxes":[],"yAxes":[{"ticks":{"beginAtZero":true}}]}},
+            plugins: []
+        });
+    }
+        let testchartidabcdefghijklm_refresh = function (url) {
+        document.getElementById("testchartidabcdefghijklm").style.display = 'none';
+        document.getElementById("testchartidabcdefghijklm_loader").style.display = 'flex';
+        if (typeof url !== 'undefined') {
+            testchartidabcdefghijklm_api_url = url;
+        }
+        fetch(testchartidabcdefghijklm_api_url)
+            .then(data => data.json())
+            .then(data => {
+                document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
+                document.getElementById("testchartidabcdefghijklm").style.display = 'block';
+                testchartidabcdefghijklm.data.datasets = data;
+                testchartidabcdefghijklm.update();
+            });
+    };
+    let testchartidabcdefghijklm_rendered = false;
+let testchartidabcdefghijklm_api_url = "/api/chart-data";
+let testchartidabcdefghijklm_load = function () {
+    if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
+                    fetch(testchartidabcdefghijklm_api_url)
+                .then(data => data.json())
+                .then(data => { testchartidabcdefghijklm_create(data) });
+            }
+};
+window.addEventListener("load", testchartidabcdefghijklm_load);
+document.addEventListener("turbolinks:load", testchartidabcdefghijklm_load);
+
+</script>
