@@ -36,6 +36,9 @@
         });
         testchartidabcdefghijklm_fill(data);
     }
+    function testchartidabcdefghijklm_update(payload) {
+        testchartidabcdefghijklm_fill(payload.datasets);
+    }
         var testchartidabcdefghijklm_refresh = function (url) {
         document.getElementById("testchartidabcdefghijklm").style.display = 'none';
         document.getElementById("testchartidabcdefghijklm_loader").style.display = 'flex';
@@ -47,7 +50,7 @@
             .then(data => {
                 document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
                 document.getElementById("testchartidabcdefghijklm").style.display = 'block';
-                testchartidabcdefghijklm_fill(testchartidabcdefghijklm_unpack(data).datasets);
+                testchartidabcdefghijklm_update(testchartidabcdefghijklm_unpack(data));
             });
     };
         var testchartidabcdefghijklm_rendered = window.testchartidabcdefghijklm_rendered || false;
@@ -78,4 +81,15 @@ if (document.readyState === "complete") {
 document.addEventListener("turbolinks:load", testchartidabcdefghijklm_load);
 document.addEventListener("turbo:load", testchartidabcdefghijklm_load);
 document.addEventListener("livewire:navigated", testchartidabcdefghijklm_load);
+
+if (window.testchartidabcdefghijklm_onupdate) {
+    window.removeEventListener("charts:update", window.testchartidabcdefghijklm_onupdate);
+}
+var testchartidabcdefghijklm_onupdate = function (event) {
+    var detail = event.detail;
+    if (detail && detail.id === "testchartidabcdefghijklm" && testchartidabcdefghijklm_rendered && document.getElementById("testchartidabcdefghijklm")) {
+        testchartidabcdefghijklm_update(detail);
+    }
+};
+window.addEventListener("charts:update", testchartidabcdefghijklm_onupdate);
 </script>

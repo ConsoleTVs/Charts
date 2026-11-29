@@ -7,9 +7,10 @@ The Blade views that turn a chart object into HTML and JavaScript. They are load
 | View | Role |
 | --- | --- |
 | `<lib>/container.blade.php` | The element the chart is drawn in (`<canvas>` for Chart.js, `<div>` for the rest), then the loader. |
-| `<lib>/script.blade.php` | The `<script>` block: `<id>_create`, optional `<id>_refresh`, then the shared bootstrap. |
+| `<lib>/script.blade.php` | The `<script>` block: `<id>_create`, `<id>_update`, optional `<id>_refresh`, then the shared bootstrap. |
 | `loader.blade.php` | The spinner (`<id>_loader`), included by every container. |
-| `init.blade.php` | Shared bootstrap included at the end of every script: data loading, API fetch, re-render events. |
+| `init.blade.php` | Shared bootstrap included at the end of every script: data loading, API fetch, re-render events, the `charts:update` listener. |
+| `components/chart.blade.php` | The `<x-charts::chart>` component: a `<div wire:ignore>` wrapper around the container and the script. |
 
 Libraries: `apexcharts`, `billboard`, `chartjs`, `echarts`, `frappe`, `fusioncharts`, `highcharts`, `lightweightcharts`.
 
@@ -19,8 +20,11 @@ Libraries: `apexcharts`, `billboard`, `chartjs`, `echarts`, `frappe`, `fusioncha
   `formatOptions()`, `formatLabels()`, `jsonEncodeForScript()`, ...).
 - Every JavaScript identifier is prefixed with the chart id, so charts on the same page do not collide.
 - **JS globals** (public contract, `var` declarations so they are also `window` properties): `window.<id>` (the
-  chart instance), `<id>_create`, `<id>_load`, `<id>_rendered`, `<id>_api_url` and `<id>_unpack`, plus
-  `<id>_refresh(url?)` in API mode. Element ids: `<id>` and `<id>_loader`.
+  chart instance), `<id>_create`, `<id>_update`, `<id>_load`, `<id>_onupdate`, `<id>_rendered`, `<id>_api_url`
+  and `<id>_unpack`, plus `<id>_refresh(url?)` in API mode. Element ids: `<id>` and `<id>_loader`.
+- `<id>_update({labels?, datasets})` is the only library specific update code: `<id>_refresh()` fetches and calls it,
+  and the `window` `charts:update` listener (`<id>_onupdate`, in `init.blade.php`) calls it when `event.detail.id`
+  is the chart id. Livewire's `dispatch()` emits exactly such an event on `window`, so no Livewire JavaScript API is used.
 - The rendered flag and the load handlers make the script safe to execute twice (Turbo, Livewire) and to run
   before or after the window `load` event.
 - Escaping: `{{ }}` for ids, `{!! !!}` only for fragments the chart object already made safe.

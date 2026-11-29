@@ -4,7 +4,7 @@
     Variables: $chart, the chart object (an instance of the FusionCharts Chart class).
     Output: a <script> that defines `function <id>_create(data, labels)`, which
     builds the chart with new FusionCharts().render(), assigns it to `window.<id>`, sets
-    `<id>_rendered` and hides the loader; in API mode (`$chart->api_url`) also
+    `<id>_rendered` and hides the loader; `function <id>_update(payload)` (the shared live and refresh update); in API mode (`$chart->api_url`) also
     `var <id>_refresh = function (url)`. It ends with `charts::init`, which
     defines `<id>_rendered`, `<id>_api_url`, `<id>_unpack` and `<id>_load` and
     triggers the first render. The FusionCharts 4 library (core and charts module) must
@@ -42,6 +42,14 @@
             }).render();
         });
     }
+    function {{ $chart->id }}_update(payload) {
+        let chartData = {{ $chart->id }}.getChartData("json");
+        chartData.dataset = payload.datasets;
+        if (payload.labels) {
+            chartData.categories = [{category: payload.labels}];
+        }
+        {{ $chart->id }}.setChartData(chartData, "json");
+    }
     @if ($chart->api_url)
     var {{ $chart->id }}_refresh = function (url) {
         document.getElementById("{{ $chart->id }}").style.display = 'none';
@@ -54,13 +62,7 @@
             .then(data => {
                 document.getElementById("{{ $chart->id }}_loader").style.display = 'none';
                 document.getElementById("{{ $chart->id }}").style.display = 'block';
-                let chartData = {{ $chart->id }}.getChartData("json");
-                var payload = {{ $chart->id }}_unpack(data);
-                chartData.dataset = payload.datasets;
-                if (payload.labels) {
-                    chartData.categories = [{category: payload.labels}];
-                }
-                {{ $chart->id }}.setChartData(chartData, "json");
+                {{ $chart->id }}_update({{ $chart->id }}_unpack(data));
         });
     };
     @endif

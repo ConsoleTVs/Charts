@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ConsoleTVs\Charts;
 
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -12,7 +13,8 @@ use Illuminate\Support\ServiceProvider;
  * `composer.json` (`extra.laravel.providers`).
  *
  * It merges the `charts` config, registers the `charts::` Blade view
- * namespace the chart views are loaded from, makes the config and views
+ * namespace the chart views are loaded from, registers the `charts` Blade
+ * component namespace (`<x-charts::chart :chart="$chart" />`), makes the config and views
  * publishable, and registers the `make:chart` command in the console.
  *
  * Example:
@@ -29,7 +31,8 @@ class ChartsServiceProvider extends ServiceProvider
      *
      * Registers the `charts_config` and `charts_views` publish tags, loads the
      * views under the `charts` namespace (a published copy in
-     * `resources/views/vendor/charts` overrides them) and, only when running
+     * `resources/views/vendor/charts` overrides them), registers the `charts`
+     * Blade component namespace and, only when running
      * in the console, registers the `make:chart` command.
      *
      * The unused `$router` parameter is kept on purpose: removing it would be a
@@ -51,6 +54,9 @@ class ChartsServiceProvider extends ServiceProvider
         ], 'charts_config');
 
         $this->loadViewsFrom(__DIR__.'/Views', 'charts');
+
+        // Makes <x-charts::chart> resolve to Components\Chart (Laravel 11-13).
+        Blade::componentNamespace('ConsoleTVs\\Charts\\Components', 'charts');
 
         // The tag allows `vendor:publish --tag=charts_views`; the paths also stay
         // part of the provider's own group (`vendor:publish --provider=...`).

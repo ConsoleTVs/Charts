@@ -14,7 +14,13 @@
                      gone. Runs at once when the document is complete, else on
                      the window `load` event, and again on `turbolinks:load`,
                      `turbo:load` and `livewire:navigated`.
-    It expects the script view to have defined `<id>_create`.
+      <id>_onupdate  listener of the window `charts:update` event (Livewire's
+                     `dispatch()`, or a CustomEvent from plain JS). When
+                     `event.detail.id` is this chart's id and the chart exists
+                     it calls <id>_update(detail), so `detail.labels` (optional)
+                     and `detail.datasets` replace the data. A re-run of the
+                     script removes the previous listener first.
+    It expects the script view to have defined `<id>_create` and `<id>_update`.
 --}}
 var {{ $chart->id }}_rendered = window.{{ $chart->id }}_rendered || false;
 @if ($chart->api_url)
@@ -51,3 +57,14 @@ if (document.readyState === "complete") {
 document.addEventListener("turbolinks:load", {{ $chart->id }}_load);
 document.addEventListener("turbo:load", {{ $chart->id }}_load);
 document.addEventListener("livewire:navigated", {{ $chart->id }}_load);
+
+if (window.{{ $chart->id }}_onupdate) {
+    window.removeEventListener("charts:update", window.{{ $chart->id }}_onupdate);
+}
+var {{ $chart->id }}_onupdate = function (event) {
+    var detail = event.detail;
+    if (detail && detail.id === "{{ $chart->id }}" && {{ $chart->id }}_rendered && document.getElementById("{{ $chart->id }}")) {
+        {{ $chart->id }}_update(detail);
+    }
+};
+window.addEventListener("charts:update", {{ $chart->id }}_onupdate);

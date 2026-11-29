@@ -19,7 +19,10 @@ The 6.x line stays available as the `6.x` branch and receives security and bug f
    FusionCharts 4) and convert any option you wrote by hand in the old layout (see "JavaScript library upgrades").
 5. Optional: the new Billboard.js, ApexCharts and Lightweight Charts libraries (see "New libraries"; mind the license
    notes of ApexCharts and the TradingView attribution of Lightweight Charts).
-6. Run your test suite and your static analysis.
+6. Optional: the `<x-charts::chart>` Blade component, live Livewire updates and Inertia props (see "Blade component,
+   Livewire and Inertia"). If you `json_encode()` a chart, or published the package views, read its "Behavior to know
+   about" list.
+7. Run your test suite and your static analysis.
 
 ## JavaScript library upgrades
 
@@ -207,6 +210,130 @@ $prices->dataset('Price', 'candlestick', [[100, 104, 99, 101.5], [101.5, 105, 10
 ApexCharts 8 turns the category axis of every non bar chart into a numeric one and keeps the labels in the axis label
 formatter; only bar charts keep them in the resolved `xaxis.categories`. Lightweight Charts needs strictly ascending
 `YYYY-MM-DD` strings or UTC timestamps (seconds) as labels.
+
+## Blade component, Livewire and Inertia
+
+8.0 makes the three common ways of rendering a chart first class. Nothing existing changes: `container()` and
+`script()` keep working as before. No extra package is needed (Livewire and Inertia are only required in your own app).
+
+### `<x-charts::chart>`
+
+```blade
+<x-charts::chart :chart="$chart" class="rounded border p-4" />
+```
+
+One tag prints the container and the script inside a `<div wire:ignore>` wrapper; every other attribute (`class`,
+`style`, `id`, `data-*`) lands on that wrapper. Use it instead of `{!! $chart->container() !!}{!! $chart->script() !!}`.
+The `@chart` directive was left out on purpose: the tag is already one line and a directive would add a second way to
+do the same thing.
+
+### Livewire 4
+
+Verified against Livewire 4 (`livewire/livewire` 4.x, Laravel 11-13): `wire:ignore` stops the DOM morph from touching
+the chart, `wire:navigate` re-runs the script (the existing `livewire:navigated` handling already covers it), and
+`$this->dispatch()` emits a browser `CustomEvent` on `window` whose `detail` holds the named parameters.
+
+Rules for a Livewire component:
+
+1. Build the chart in `render()` or a method, never in a public property (Livewire cannot serialize it).
+2. Give it a stable id with `->id('sales_chart')`. Without it every re-render creates a new random id, a new element
+   and a new script. The id must be a JavaScript identifier (letters, digits, `_`, `$`, no leading digit), otherwise
+   `InvalidArgumentException`; two charts on a page need different ids.
+3. To change the data without re-rendering, dispatch `charts:update` with `updatePayload()`:
+
+```php
+use ConsoleTVs\Charts\Classes\Chartjs\Chart;
+use Livewire\Component;
+
+class Sales extends Component
+{
+    public int $year = 2025;
+
+    public function chart(): Chart
+    {
+        $chart = (new Chart)->id('sales_chart')->labels(['Jan', 'Feb', 'Mar']);
+        $chart->dataset('Users', 'line', Stats::forYear($this->year));
+
+        return $chart;
+    }
+
+    public function updatedYear(): void
+    {
+        // Sends {id, labels, datasets} to the browser; the chart updates in place and keeps its state.
+        $this->dispatch('charts:update', ...$this->chart()->updatePayload());
+    }
+
+    public function render()
+    {
+        return view('livewire.sales', ['chart' => $this->chart()]);
+    }
+}
+```
+
+```blade
+<div>
+    <x-charts::chart :chart="$chart" />
+</div>
+```
+
+The contract: the script of every chart listens for the `charts:update` event on `window`; when `event.detail.id` is the
+chart's id it calls `<id>_update({labels, datasets})`, which uses the same library specific update code as
+`<id>_refresh()`. `labels` is optional; `datasets` are in the library's own format (what `updatePayload()` and
+`apiWithLabels()` produce). Plain JavaScript works the same way:
+
+```js
+window.dispatchEvent(new CustomEvent('charts:update', { detail: { id: 'sales_chart', labels, datasets } }));
+```
+
+`updatePayload()` throws a `LogicException` when a dataset holds `rawObject()` JavaScript, because it cannot travel
+inside an event; options are not part of the payload, so callbacks in `options()` are fine for live updates.
+
+Caveats: a chart that first appears in a later Livewire response (for example inside an `@if` that becomes true) is
+inserted by the morph without executing its `<script>`; render it on the first load and toggle it with CSS
+(`hidden`/`x-show`), or wrap the script in Livewire's `@script`. The `charts:update` listener sits on `window`, so it
+also receives events dispatched with `dispatch()` from any component or from `Livewire.dispatch()`.
+
+### Inertia 3 (React, Vue, Svelte)
+
+A chart is now `Arrayable` and `JsonSerializable`, so it can be an Inertia prop directly:
+
+```php
+return Inertia::render('Dashboard', ['chart' => (new Chart)->id('sales')->labels($labels)]);
+```
+
+`$chart->toArray()` returns a plain structure:
+
+| Key | Value |
+| --- | --- |
+| `library` | lower case library name: `apexcharts`, `billboard`, `chartjs`, `echarts`, `frappe`, `fusioncharts`, `highcharts`, `lightweightcharts` |
+| `type` | the chart type (the first dataset's type when none is set, `''` without datasets) |
+| `id` | the chart id (use `->id()` for a stable one) |
+| `labels` | the labels, in the library's shape (FusionCharts: `[{label}]`) |
+| `datasets` | the library formatted datasets, padded to the labels, exactly what `formatDatasets()` prints |
+| `options` | the resolved options (including computed ones such as the ECharts `xAxis.data`); `[]` when empty |
+| `height`, `width` | as set (`int`, `string` or `null`) |
+| `cdn` | a pinned CDN script URL of the library's major |
+
+Not included: the API URL of `load()`, the Chart.js `plugins` and the ECharts `theme`. **Raw JavaScript cannot be sent as
+JSON**: if the options or a dataset contain a `rawObject()` value, `toArray()` (and so `json_encode($chart)`) throws a
+`LogicException` naming the path (`options.plugins.tooltip.callbacks.label`). The alternatives (an `{"__raw": "..."}`
+marker the browser would `eval`, or silently dropping it) are either a code injection channel or a hidden bug. Set
+callbacks in the front end component instead.
+
+React 19, Vue 3 and Svelte 5 components, and `renderChart()` (tested against the real Chart.js 4 and ECharts 6), are in
+[docs-snippets/](docs-snippets/README.md).
+
+### Behavior to know about
+
+- `json_encode($chart)` used to dump the public properties; it now returns `toArray()` (`BaseChart` implements
+  `JsonSerializable`). Code that relied on the old dump should read the properties directly. It throws for Raw values.
+- `Fusioncharts\Chart` no longer overrides `formatLabels()`; it overrides the new protected `exportLabels(): array`,
+  and `formatLabels()` output is unchanged. A subclass that overrode `formatLabels()` keeps working for scripts, but
+  should override `exportLabels()` so `toArray()` and `updatePayload()` agree.
+- Every `script.blade.php` now defines `function <id>_update(payload)` (also without API mode) and the init partial adds
+  a `window` listener for `charts:update`; rendered scripts are longer. Apps that published the views must add both: see
+  `src/Views/<library>/script.blade.php` and `src/Views/init.blade.php`.
+- New public methods: `BaseChart::id()`, `updatePayload()`, `toArray()`, `jsonSerialize()`.
 
 ## Removed
 

@@ -183,3 +183,22 @@ foreach ($classes as $library => $class) {
         $runReal($library, 'default', $first->load('/api/chart-data'), $payloads);
     });
 }
+
+// Live updates: a window `charts:update` event (what a Livewire component's dispatch() emits) with
+// $replacement->updatePayload() replaces labels and datasets of the rendered chart, and an event for another
+// chart id is ignored.
+foreach ($classes as $library => $class) {
+    it("updates the {$library} chart from a charts:update event against the real library", function () use ($runReal, $class, $library, $ohlc) {
+        $first = makeChart($class);
+        $labels = ['Apr', 'May'];
+        if ($library === 'lightweightcharts') {
+            $ohlc($first);
+            $labels = ['2025-02-03', '2025-02-04'];
+        }
+        $replacement = new $class;
+        $replacement->labels($labels);
+        $replacement->dataset('Users', 'line', [5, 6]);
+
+        $runReal($library, 'default', $first, '['.json_encode($replacement->updatePayload()).']');
+    });
+}

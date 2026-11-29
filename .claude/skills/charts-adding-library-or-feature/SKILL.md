@@ -45,7 +45,8 @@ Folder and namespace segment is `Foo` (capitalized like the others); view folder
    (or `'html'`), then `@include('charts::loader')`.
 5. `src/Views/foo/script.blade.php`: `<script {!! $chart->displayScriptAttributes() !!}>`, `function {{ $chart->id }}_create(data)`
    that sets `{{ $chart->id }}_rendered = true`, hides `<id>_loader`, and assigns `window.{{ $chart->id }} = ...`; an
-   `@if ($chart->api_url)` block defining `var {{ $chart->id }}_refresh = function (url) {...}`; finally `@include('charts::init')`.
+   `function {{ $chart->id }}_update(payload) {...}` (always; `payload.labels` optional, `payload.datasets`; replaces the data, removes stale series; the `charts:update` listener in `init` calls it), an
+   `@if ($chart->api_url)` block defining `var {{ $chart->id }}_refresh = function (url) {...}` that ends with `{{ $chart->id }}_update({{ $chart->id }}_unpack(data))`; finally `@include('charts::init')`.
    Copy `src/Views/highcharts/script.blade.php` as the closest template.
    Guards that bit the existing views: browsers expose every element id as `window.<id>`, so test for a method only the
    chart has before calling it on `window.<id>` (`removeSeries` rather than `remove` for Lightweight Charts, which would
@@ -57,7 +58,7 @@ Folder and namespace segment is `Foo` (capitalized like the others); view folder
    `tests/Unit/LibraryFeaturesTest.php` and `tests/Unit/LibraryFormatTest.php`, to the needle table in
    `tests/Feature/LoadingTest.php`, and add the real library to `tests/js/package.json` (pinned major), `libraries` and
    `scenarios` in `tests/js/real.js` and the scenarios in `tests/Feature/RealLibraryTest.php` (assert the library's own
-   resolved options, and that `<id>_refresh()` replaces data and labels).
+   resolved options, and that `<id>_refresh()` replaces data and labels). `RealLibraryTest` also dispatches a `charts:update` event per library (add the library to `$classes`); add its CDN URL to `BaseChart::LIBRARY_CDN` and, if its labels are not a plain list, override `exportLabels()`.
 8. `UPDATE_SNAPSHOTS=1 composer test`; review every new snapshot under `tests/__snapshots__/render/foo-*` and `features/foo-*`
    (container, script inline, script API, script API without datasets, custom container).
 9. `composer test && composer analyse && composer lint`. Mention the library in `README.md` only if the maintainer asks.

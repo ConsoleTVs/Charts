@@ -7,7 +7,7 @@
     series so there is one per dataset, then calls `setData()` on each) and
     `function <id>_create(data)`, which builds the chart with
     `LightweightCharts.createChart()`, assigns it to `window.<id>`, sets
-    `<id>_rendered` and hides the loader; in API mode (`$chart->api_url`) also
+    `<id>_rendered` and hides the loader; `function <id>_update(payload)` (the shared live and refresh update); in API mode (`$chart->api_url`) also
     `var <id>_refresh = function (url)`, which calls `<id>_fill()` again. It
     ends with `charts::init`, which defines `<id>_rendered`, `<id>_api_url`,
     `<id>_unpack` and `<id>_load` and triggers the first render. The Lightweight
@@ -56,6 +56,9 @@
         });
         {{ $chart->id }}_fill(data);
     }
+    function {{ $chart->id }}_update(payload) {
+        {{ $chart->id }}_fill(payload.datasets);
+    }
     @if ($chart->api_url)
     var {{ $chart->id }}_refresh = function (url) {
         document.getElementById("{{ $chart->id }}").style.display = 'none';
@@ -68,7 +71,7 @@
             .then(data => {
                 document.getElementById("{{ $chart->id }}_loader").style.display = 'none';
                 document.getElementById("{{ $chart->id }}").style.display = 'block';
-                {{ $chart->id }}_fill({{ $chart->id }}_unpack(data).datasets);
+                {{ $chart->id }}_update({{ $chart->id }}_unpack(data));
             });
     };
     @endif

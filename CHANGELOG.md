@@ -33,6 +33,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
     baseline series with the labels as the time axis, OHLC values, and panes. Helpers `displayAxes()`, `displayGrid()`,
     `timeVisible()`, `layoutColors()`; dataset `color()`, `candleColors()`, `pane()`. TradingView requires attribution
     with a link to tradingview.com: `layout.attributionLogo` is on by default and no helper turns it off.
+- `<x-charts::chart :chart="$chart" />`, a Blade component (`Components\Chart`, registered under the `charts` component
+  namespace) that prints the container and the script inside a `<div wire:ignore>` wrapper and merges extra attributes.
+- Livewire 4 support: `BaseChart::id(string $id)` sets a stable, validated id; `BaseChart::updatePayload()` returns
+  `{id, labels, datasets}`; every script defines `function <id>_update(payload)` (shared with `<id>_refresh()`) and
+  listens for the `charts:update` event on `window`, so `$this->dispatch('charts:update', ...$chart->updatePayload())`
+  updates the chart without a re-render. `livewire/livewire` is a dev dependency only.
+- Inertia 3 support: `BaseChart` implements `Arrayable` and `JsonSerializable`; `toArray()` returns the library, id, type,
+  labels, datasets, resolved options, size and a CDN hint, and refuses Raw JavaScript with a `LogicException`.
+  `docs-snippets/` has `renderChart()` (tested against the real Chart.js 4 and ECharts 6 in `tests/js`) and React 19,
+  Vue 3 and Svelte 5 components. No npm or composer package is published.
 - `Chartjs\Chart::horizontal()` (`indexAxis: 'y'`), replacing the `horizontalBar` type that Chart.js 3 removed.
 - `tests/Feature/RealLibraryTest.php` and `tests/js`: the rendered scripts run in jsdom against the real libraries
   (`npm ci --prefix tests/js`; set `CHARTS_REQUIRE_JS=1` to fail instead of skip when Node is missing). CI runs it and
@@ -66,6 +76,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Computed options are produced by the new protected `BaseChart::resolveOptions()` instead of `formatOptions()` overrides.
 - `Json::encode()` relies on `Raw` registering itself while encoding; it no longer walks the value first.
 - PHPStan runs at level 9 without a baseline.
+- `json_encode($chart)` returns `toArray()` instead of the public properties (`BaseChart` is `JsonSerializable`).
+- The `<id>_refresh()` update code of every library moved into `<id>_update(payload)`, which refresh now calls; the
+  init partial registers the `charts:update` listener. Fusioncharts overrides the new protected `exportLabels()` instead
+  of `formatLabels()`; the output is the same.
 - The `chart.stub` used by `make:chart` has `strict_types` and a full class docblock with a usage example.
 - CI also runs on pushes to the `6.x` maintenance branch; `composer.json` aliases `dev-main` to `8.x-dev`.
 
