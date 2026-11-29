@@ -13,7 +13,7 @@ Read `charts-architecture` first. Additions must be backward compatible (see AGE
 2. Add a docblock'd method that only delegates to `options()` and returns it:
 
    ```php
-   public function displayLegend(bool $legend)
+   public function displayLegend(bool $legend): static
    {
        return $this->options([
            'legend' => ['display' => $legend],
@@ -33,13 +33,13 @@ Read `charts-architecture` first. Additions must be backward compatible (see AGE
 Folder and namespace segment is `Foo` (capitalized like the others); view folder and view names are lowercase `foo`.
 
 1. `src/Features/Foo/Chart.php` and `src/Features/Foo/Dataset.php`: traits `ConsoleTVs\Charts\Features\Foo\{Chart,Dataset}`
-   (an empty trait with a `//` body is fine, see `src/Features/C3/Dataset.php`).
+   (an empty trait with a `//` body is fine).
 2. `src/Classes/Foo/Dataset.php`: `extends DatasetClass`, `use DatasetFeatures`, constructor
    `(string $name, string $type, array $values)` calling `parent::__construct(...)`, and `format(...)` returning the array
    the JS library expects for ONE series. Take `array $labels = []` if the format needs them (Echarts, Fusioncharts, Highcharts).
-3. `src/Classes/Foo/Chart.php`: `extends BaseChart`, `use ChartFeatures`, `public $dataset = Dataset::class;`, a constructor
+3. `src/Classes/Foo/Chart.php`: `extends BaseChart`, `use ChartFeatures`, `public string $dataset = Dataset::class;`, a constructor
    that calls `parent::__construct()`, sets `$this->container = 'charts::foo.container'`, `$this->script = 'charts::foo.script'`,
-   and returns `$this->options([...defaults])`. Override `formatDatasets()`, `formatLabels()` or `formatOptions()` only if
+   and then calls `$this->options([...defaults])` (no `return`). Override `formatDatasets()`, `formatLabels()` or `resolveOptions()` (computed options, on a copy) only if
    the library's data shape requires it.
 4. `src/Views/foo/container.blade.php`: element with `id="{{ $chart->id }}"` and `{!! $chart->formatContainerOptions('css') !!}`
    (or `'html'`), then `@include('charts::loader')`.

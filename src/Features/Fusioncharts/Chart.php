@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Features\Fusioncharts;
 
 /**
@@ -31,7 +33,7 @@ trait Chart
      *
      * @return static
      */
-    public function label(string $label)
+    public function label(string $label): static
     {
         return $this->options([
             'yAxisName' => $label,
@@ -61,7 +63,7 @@ trait Chart
         string $color = '#3D4852',
         bool $bold = true,
         string $font_family = "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif"
-    ) {
+    ): static {
         return $this->options([
             'caption'          => $title,
             'captionFontSize'  => $font_size,
@@ -93,7 +95,7 @@ trait Chart
         string $color = '#3D4852',
         bool $bold = true,
         string $font_family = "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif"
-    ) {
+    ): static {
         return $this->options([
             'subCaption'          => $subtitle,
             'subCaptionFontSize'  => $font_size,
@@ -117,7 +119,7 @@ trait Chart
      *
      * @return static
      */
-    public function export(bool $export, bool $client = true)
+    public function export(bool $export, bool $client = true): static
     {
         return $this->options([
             'exportenabled'  => $export,

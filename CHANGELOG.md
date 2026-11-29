@@ -5,6 +5,52 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.0.0] - Unreleased
+
+8.0.0 is a major release. Every breaking change below, with the migration, is in [UPGRADE.md](UPGRADE.md).
+
+### Removed
+
+- The C3 library: `Classes\C3`, `Features\C3`, the `c3` views and `make:chart ... c3`, which now fails with the usual
+  "Unknown library" message.
+- The `Balping\JsonRaw\Raw` and `Balping\JsonRaw\Encoder` class aliases (`Support\compat.php`, `Support\LegacyEncoder`,
+  the composer `autoload.files` entry) and the special handling of the Balping class in `Json::encode()`. Use
+  `rawObject()` or `ConsoleTVs\Charts\Support\Raw`.
+- The PHPStan baseline file.
+
+### Changed
+
+- Every PHP file in `src/` uses `declare(strict_types=1)`, and every property, parameter and return type is native:
+  typed properties (`public array $labels`, `public int|string|null $height`, ...), fluent methods return `static`,
+  `container()`/`script()` return `View|static`, `formatX()` methods return `string`, `dataset()` returns
+  `DatasetClass`. Constructors no longer `return` anything.
+- `height()` and `width()` accept `int|string` (for example `'100%'`); strings are escaped as before.
+- `DatasetClass::format(array $labels = []): array` now exists on the base dataset; library datasets all accept the
+  `$labels` argument.
+- `minimalist()` has one signature, `minimalist(bool $display = true)`, in every library that has it (Chart.js, ECharts,
+  Highcharts): `true` hides the legend and the axes.
+- `formatDatasets()`, and `formatOptions()` of Echarts, Frappe and Highcharts, no longer modify the chart or the datasets:
+  they format copies, so repeated calls give identical output. Echarts and Highcharts no longer store the labels in
+  `$options`, and datasets are no longer padded in place.
+- Computed options are produced by the new protected `BaseChart::resolveOptions()` instead of `formatOptions()` overrides.
+- `Json::encode()` relies on `Raw` registering itself while encoding; it no longer walks the value first.
+- PHPStan runs at level 9 without a baseline.
+- The `chart.stub` used by `make:chart` has `strict_types` and a full class docblock with a usage example.
+- CI also runs on pushes to the `6.x` maintenance branch; `composer.json` aliases `dev-main` to `8.x-dev`.
+
+### Fixed
+
+- `Frappe\Chart::hideLine()` wrote `lineOptions.hideDots`; it now writes `lineOptions.hideLine`.
+- `Echarts\Chart::export($export)` ignored its argument; `export(false)` now hides the toolbox.
+- `Chartjs\Dataset::label()` had no effect because `format()` overwrote it with the dataset name; an explicit label now wins.
+- `Fusioncharts\Chart::formatLabels()` did not use the script safe JSON flags; it now escapes `<`, `>`, `&` and quotes.
+- `Fusioncharts\Dataset::formatValues()` raised an undefined key error when pie values outnumbered the labels; the label is
+  `null` there, as in the other libraries.
+- `BaseChart::script($view)` threw "no datasets" when used as a setter; it only validates when rendering.
+- `container('')` and `script('')` rendered instead of setting the view; only `null` renders.
+- `formatType()` crashed with no chart type and no datasets; it throws a `LogicException` with a clear message.
+- `options()` crashed on a non string `plugins` value and looked at `plugins` before converting a Collection.
+
 ## [6.11.0] - 2026-11-29
 
 ### Added

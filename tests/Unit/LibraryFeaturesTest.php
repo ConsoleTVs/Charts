@@ -1,7 +1,6 @@
 <?php
 
 use ConsoleTVs\Charts\Classes\BaseChart;
-use ConsoleTVs\Charts\Classes\C3;
 use ConsoleTVs\Charts\Classes\Chartjs;
 use ConsoleTVs\Charts\Classes\Echarts;
 use ConsoleTVs\Charts\Classes\Frappe;
@@ -20,11 +19,6 @@ use ConsoleTVs\Charts\Classes\Highcharts;
 */
 
 $chartFeatures = [
-    'C3' => [C3\Chart::class, [
-        'legend' => [false],
-        'grid' => [true],
-        'tooltip' => [false],
-    ]],
     'Chartjs' => [Chartjs\Chart::class, [
         'minimalist' => [true],
         'minimalist#off' => [false],
@@ -89,7 +83,6 @@ foreach ($chartFeatures as $library => [$class, $calls]) {
 }
 
 $datasetFeatures = [
-    'C3' => [C3\Dataset::class, []],
     'Chartjs' => [Chartjs\Dataset::class, [
         'color' => ['#f00'],
         'color#array' => [['#f00', '#0f0']],

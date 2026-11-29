@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Classes;
 
 use ConsoleTVs\Charts\Support\Json;
@@ -18,9 +20,11 @@ use Illuminate\Support\Facades\View;
  * loading settings in public properties, and its `format*()` methods turn that
  * state into the JavaScript fragments the Blade views print.
  *
- * Every setter returns the chart, so calls chain. The only exceptions are
- * [dataset()], which returns the new dataset, and [container()] / [script()],
- * which return the rendered view when called without arguments.
+ * Every setter returns the chart (`static`), so calls chain. The only
+ * exceptions are [dataset()], which returns the new dataset, and
+ * [container()] / [script()], which return the rendered view when called
+ * without arguments. All properties and methods are natively typed and the
+ * file uses `strict_types`, so a wrong argument type throws a `TypeError`.
  *
  * Example:
  *
@@ -70,15 +74,14 @@ class BaseChart
      *
      * @var string
      */
-    public $id;
+    public string $id;
 
     /**
      * The datasets added with [dataset()], in insertion order.
      *
      * Each entry is an instance of the library dataset class (see
-     * [$dataset]; every one of them has a `format()` method, which the base
-     * [DatasetClass] lacks). [script()] refuses to render while this is empty, unless the
-     * chart is loaded over API.
+     * [$dataset]). [script()] refuses to render while this is empty, unless
+     * the chart is loaded over API.
      *
      * Example:
      *
@@ -86,9 +89,9 @@ class BaseChart
      *     count($chart->datasets); // 1
      *     $chart->datasets[0]->name; // "Users"
      *
-     * @var array
+     * @var array<int, DatasetClass>
      */
-    public $datasets = [];
+    public array $datasets = [];
 
     /**
      * The class [dataset()] instantiates, as a class name.
@@ -99,7 +102,7 @@ class BaseChart
      *
      * @var class-string<DatasetClass>
      */
-    protected $dataset = DatasetClass::class;
+    protected string $dataset = DatasetClass::class;
 
     /**
      * The labels shared by all datasets (the x axis categories).
@@ -112,9 +115,9 @@ class BaseChart
      *     $chart->labels(['Jan', 'Feb']);
      *     $chart->labels; // ['Jan', 'Feb']
      *
-     * @var array
+     * @var array<int|string, mixed>
      */
-    public $labels = [];
+    public array $labels = [];
 
     /**
      * Name of the Blade view that renders the HTML container.
@@ -131,7 +134,7 @@ class BaseChart
      *
      * @var string
      */
-    public $container = '';
+    public string $container = '';
 
     /**
      * The library options that end up in the chart constructor.
@@ -145,9 +148,9 @@ class BaseChart
      *     $chart->options(['maintainAspectRatio' => false]);
      *     $chart->options['maintainAspectRatio']; // false
      *
-     * @var array
+     * @var array<string, mixed>
      */
-    public $options = [];
+    public array $options = [];
 
     /**
      * Names of the Chart.js plugins to register.
@@ -161,9 +164,9 @@ class BaseChart
      *     $chart->plugins(['myPlugin']);
      *     $chart->plugins; // ['myPlugin']
      *
-     * @var array<int, string>
+     * @var array<int, mixed>
      */
-    public $plugins = [];
+    public array $plugins = [];
 
     /**
      * Maps a plugin name to the Blade view that declares it.
@@ -178,7 +181,7 @@ class BaseChart
      *
      * @var array<string, string>
      */
-    public $pluginsViews = [];
+    public array $pluginsViews = [];
 
     /**
      * Name of the Blade view that renders the `<script>` block.
@@ -193,7 +196,7 @@ class BaseChart
      *
      * @var string
      */
-    public $script = '';
+    public string $script = '';
 
     /**
      * Chart type used for the whole chart, for example `bar` or `pie`.
@@ -208,7 +211,7 @@ class BaseChart
      *
      * @var string
      */
-    public $type = '';
+    public string $type = '';
 
     /**
      * URL the chart data is fetched from, or an empty string for inline data.
@@ -223,7 +226,7 @@ class BaseChart
      *
      * @var string
      */
-    public $api_url = '';
+    public string $api_url = '';
 
     /**
      * Whether the loading spinner is visible until the chart is drawn.
@@ -238,7 +241,7 @@ class BaseChart
      *
      * @var bool
      */
-    public $loader = true;
+    public bool $loader = true;
 
     /**
      * CSS color of the loading spinner.
@@ -252,7 +255,7 @@ class BaseChart
      *
      * @var string
      */
-    public $loaderColor = '#22292F';
+    public string $loaderColor = '#22292F';
 
     /**
      * Height of the chart container: an integer number of pixels, or a CSS
@@ -265,7 +268,7 @@ class BaseChart
      *
      * @var int|string|null
      */
-    public $height = 400;
+    public int|string|null $height = 400;
 
     /**
      * Width of the chart container: an integer number of pixels, or a CSS
@@ -278,7 +281,7 @@ class BaseChart
      *
      * @var int|string|null
      */
-    public $width = null;
+    public int|string|null $width = null;
 
     /**
      * HTML attributes of the generated `<script>` tag, name => value.
@@ -293,17 +296,15 @@ class BaseChart
      *
      * @var array<string, string>
      */
-    public $scriptAttributes = [
+    public array $scriptAttributes = [
         'type' => 'text/javascript',
     ];
 
     /**
      * Alphabet the constructor draws the chart id from: the 26 lowercase
      * letters, so every id is a valid JavaScript identifier.
-     *
-     * @var string
      */
-    private $chartLetters = 'abcdefghijklmnopqrstuvwxyz';
+    private const CHART_LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 
     /**
      * Creates an empty chart with a fresh random [$id].
@@ -320,7 +321,7 @@ class BaseChart
      */
     public function __construct()
     {
-        $this->id = substr(str_shuffle(str_repeat($x = $this->chartLetters, ceil(25 / strlen($x)))), 1, 25);
+        $this->id = substr(str_shuffle(self::CHART_LETTERS), 1, 25);
     }
 
     /**
@@ -338,11 +339,11 @@ class BaseChart
      *
      * @param string           $name The series name (legend entry).
      * @param string           $type The series type as the JS library names it, e.g. `line`, `bar`, `pie`.
-     * @param array|Collection $data One value per label.
+     * @param array<int|string, mixed>|Collection<int|string, mixed> $data One value per label.
      *
      * @return DatasetClass The new dataset (a library subclass), not the chart.
      */
-    public function dataset(string $name, string $type, $data)
+    public function dataset(string $name, string $type, array|Collection $data): DatasetClass
     {
         if ($data instanceof Collection) {
             $data = $data->toArray();
@@ -366,11 +367,11 @@ class BaseChart
      *     $chart->labels(['Jan', 'Feb', 'Mar']);
      *     $chart->labels($months->pluck('name'));
      *
-     * @param array|Collection $labels
+     * @param array<int|string, mixed>|Collection<int|string, mixed> $labels
      *
      * @return static
      */
-    public function labels($labels)
+    public function labels(array|Collection $labels): static
     {
         if ($labels instanceof Collection) {
             $labels = $labels->toArray();
@@ -390,9 +391,10 @@ class BaseChart
      * not remove the trailing entries of a longer one. Pass `$overwrite = true`
      * to replace everything instead (see also [reset()]).
      *
-     * A string `plugins` key is treated as JavaScript: its whitespace is
-     * collapsed and it is wrapped in a [Raw], so it is printed unquoted. Never
-     * put untrusted input there. A Collection is converted to an array.
+     * A Collection is converted to an array first. A non empty string `plugins`
+     * key is then treated as JavaScript: its whitespace is collapsed and it is
+     * wrapped in a [Raw], so it is printed unquoted. Never put untrusted input
+     * there. Any other `plugins` value (an array, a [Raw]) is stored as given.
      *
      * Example:
      *
@@ -400,7 +402,7 @@ class BaseChart
      *     $chart->options(['onClick' => $chart->rawObject('function (e) { go(e); }')]);
      *     $chart->options([], true); // drop every option
      *
-     * @param array|Collection $options   Library specific options, in that library's own naming.
+     * @param array<string, mixed>|Collection<string, mixed> $options   Library specific options, in that library's own naming.
      * @param bool             $overwrite Replace the options instead of merging into them.
      *
      * @return static
@@ -408,15 +410,16 @@ class BaseChart
      * @see rawObject()
      * @see reset()
      */
-    public function options($options, bool $overwrite = false)
+    public function options(array|Collection $options, bool $overwrite = false): static
     {
-        if (!empty($options['plugins'])) {
-            $options['plugins'] = new Raw(trim(preg_replace('/\s\s+/', ' ', $options['plugins'])));
-        }
-
         if ($options instanceof Collection) {
             $options = $options->toArray();
         }
+
+        if (isset($options['plugins']) && is_string($options['plugins']) && $options['plugins'] !== '') {
+            $options['plugins'] = new Raw(trim(preg_replace('/\s\s+/', ' ', $options['plugins']) ?? $options['plugins']));
+        }
+
         if ($overwrite) {
             $this->options = $options;
         } else {
@@ -438,12 +441,12 @@ class BaseChart
      *     $chart->pluginsViews['labels'] = 'charts.plugins.labels';
      *     $chart->plugins(['labels']);
      *
-     * @param array|Collection $plugins   Plugin names, i.e. JavaScript variable names.
+     * @param array<int, string>|Collection<int, string> $plugins   Plugin names, i.e. JavaScript variable names.
      * @param bool             $overwrite Replace the list (true, the default) or merge into it.
      *
      * @return static
      */
-    public function plugins($plugins, bool $overwrite = true)
+    public function plugins(array|Collection $plugins, bool $overwrite = true): static
     {
         if ($plugins instanceof Collection) {
             $plugins = $plugins->toArray();
@@ -460,10 +463,11 @@ class BaseChart
     /**
      * Renders the HTML container, or sets the view that renders it.
      *
-     * Called without an argument (or with an empty string) it renders the
-     * current [$container] view with the chart as `$chart` and returns the
-     * View object, which prints itself when echoed. With a view name it only
-     * stores it and returns the chart. Print it unescaped.
+     * Called without an argument (null) it renders the current [$container]
+     * view with the chart as `$chart` and returns the View object, which
+     * prints itself when echoed. With a view name it only stores it and
+     * returns the chart; an empty string is stored like any other name (and
+     * fails later, when rendering). Print the result unescaped.
      *
      * Example:
      *
@@ -476,9 +480,9 @@ class BaseChart
      * @return \Illuminate\Contracts\View\View|static The rendered view when called
      *                                                without arguments, the chart otherwise.
      */
-    public function container(?string $container = null)
+    public function container(?string $container = null): \Illuminate\Contracts\View\View|static
     {
-        if (!$container) {
+        if ($container === null) {
             return View::make($this->container, ['chart' => $this]);
         }
 
@@ -490,13 +494,13 @@ class BaseChart
     /**
      * Renders the `<script>` block, or sets the view that renders it.
      *
-     * Called without an argument (or with an empty string) it renders the
-     * current [$script] view with the chart as `$chart` and returns the View
-     * object. With a view name it stores it and returns the chart. Print it
-     * unescaped, after the library's own JavaScript is loaded.
+     * Called without an argument (null) it renders the current [$script] view
+     * with the chart as `$chart` and returns the View object. With a view name
+     * it stores it and returns the chart. Print it unescaped, after the
+     * library's own JavaScript is loaded.
      *
-     * The guard runs before anything else, so even the setter form throws on a
-     * chart that has neither datasets nor an [$api_url].
+     * The "no datasets" guard only runs when rendering: the setter form works
+     * on a chart that has neither datasets nor an [$api_url] yet.
      *
      * Example:
      *
@@ -509,19 +513,19 @@ class BaseChart
      *
      * @throws \Exception When there are no datasets and the chart is not loaded over API.
      */
-    public function script(?string $script = null)
+    public function script(?string $script = null): \Illuminate\Contracts\View\View|static
     {
-        if (count($this->datasets) == 0 && !$this->api_url) {
+        if ($script !== null) {
+            $this->script = $script;
+
+            return $this;
+        }
+
+        if (count($this->datasets) === 0 && !$this->api_url) {
             throw new \Exception('No datasets provided, please provide at least one dataset to generate a chart');
         }
 
-        if (!$script) {
-            return View::make($this->script, ['chart' => $this]);
-        }
-
-        $this->script = $script;
-
-        return $this;
+        return View::make($this->script, ['chart' => $this]);
     }
 
     /**
@@ -538,7 +542,7 @@ class BaseChart
      *
      * @return static
      */
-    public function type(string $type)
+    public function type(string $type): static
     {
         $this->type = $type;
 
@@ -548,18 +552,20 @@ class BaseChart
     /**
      * Sets the height of the chart container.
      *
-     * The type hint only accepts integers (pixels). To use a CSS size such as
-     * `50vh`, assign the public [$height] property directly.
+     * An integer is a number of pixels; a string is a CSS size such as `50vh`
+     * or `100%`. Strings are escaped for the place they are printed in (see
+     * [formatContainerOptions()]), so they may come from untrusted input.
      *
      * Example:
      *
      *     $chart->height(300);
+     *     $chart->height('50vh');
      *
-     * @param int $height Pixels; 0 prints no height.
+     * @param int|string $height Pixels, or a CSS size; 0 or an empty string prints no height.
      *
      * @return static
      */
-    public function height(int $height)
+    public function height(int|string $height): static
     {
         $this->height = $height;
 
@@ -569,18 +575,20 @@ class BaseChart
     /**
      * Sets the width of the chart container.
      *
-     * The type hint only accepts integers (pixels). To use a CSS size such as
-     * `100%`, assign the public [$width] property directly.
+     * An integer is a number of pixels; a string is a CSS size such as `100%`.
+     * Strings are escaped for the place they are printed in (see
+     * [formatContainerOptions()]), so they may come from untrusted input.
      *
      * Example:
      *
      *     $chart->width(600);
+     *     $chart->width('100%');
      *
-     * @param int $width Pixels; 0 prints no width.
+     * @param int|string $width Pixels, or a CSS size; 0 or an empty string prints no width.
      *
      * @return static
      */
-    public function width(int $width)
+    public function width(int|string $width): static
     {
         $this->width = $width;
 
@@ -591,8 +599,8 @@ class BaseChart
      * Returns the chart type: [$type] if set, otherwise the type of the first
      * dataset.
      *
-     * Fails (PHP warning turned into an exception by Laravel) when no type is
-     * set and there are no datasets, so call it only on a populated chart.
+     * Throws when no type is set and there are no datasets, because there is
+     * nothing to derive the type from; call [type()] or add a dataset first.
      *
      * Example:
      *
@@ -601,10 +609,20 @@ class BaseChart
      *     $chart->type('bar')->formatType(); // "bar"
      *
      * @return string
+     *
+     * @throws \LogicException When there is neither a chart type nor a dataset.
      */
-    public function formatType()
+    public function formatType(): string
     {
-        return $this->type ? $this->type : $this->datasets[0]->type;
+        if ($this->type !== '') {
+            return $this->type;
+        }
+
+        if ($this->datasets === []) {
+            throw new \LogicException('Cannot determine the chart type: call type() or add a dataset first.');
+        }
+
+        return $this->datasets[0]->type;
     }
 
     /**
@@ -621,7 +639,7 @@ class BaseChart
      *
      * @return string
      */
-    public function formatLabels()
+    public function formatLabels(): string
     {
         return Json::encode($this->labels, self::SCRIPT_JSON_FLAGS);
     }
@@ -635,8 +653,9 @@ class BaseChart
      * spliced into an object literal next to other keys. Raw values are printed
      * verbatim.
      *
-     * Some libraries override this to add computed options first (Echarts,
-     * Frappe and Highcharts do, and store them in [$options]).
+     * Some libraries add computed options (Echarts, Frappe and Highcharts do,
+     * through [resolveOptions()]). They are added to a copy: [$options] is
+     * never changed by formatting, so repeated calls give the same output.
      *
      * Example:
      *
@@ -649,15 +668,40 @@ class BaseChart
      *
      * @return string
      */
-    public function formatOptions(bool $strict = false, bool $noBraces = false)
+    public function formatOptions(bool $strict = false, bool $noBraces = false): string
     {
-        if (!$strict && count($this->options) === 0) {
+        $resolved = $this->resolveOptions();
+
+        if (!$strict && count($resolved) === 0) {
             return '';
         }
 
-        $options = Json::encode($this->options, self::SCRIPT_JSON_FLAGS);
+        $options = Json::encode($resolved, self::SCRIPT_JSON_FLAGS);
 
         return $noBraces ? substr($options, 1, -1) : $options;
+    }
+
+    /**
+     * Returns the options exactly as [formatOptions()] prints them: the
+     * stored [$options] plus whatever the library computes from the chart.
+     *
+     * The base implementation returns [$options] unchanged. Echarts, Frappe
+     * and Highcharts override it to add the labels or the dataset colors the
+     * JavaScript library wants inside its options. Overrides must work on a
+     * copy and never assign to [$options], so formatting is pure: calling it
+     * twice gives the same result and leaves the chart untouched.
+     *
+     * Example:
+     *
+     *     // Echarts\Chart::resolveOptions() adds xAxis.data without storing it:
+     *     $chart->labels(['Jan'])->formatOptions();
+     *     $chart->options['xAxis']; // ['show' => true]
+     *
+     * @return array<string, mixed> The options to encode.
+     */
+    protected function resolveOptions(): array
+    {
+        return $this->options;
     }
 
     /**
@@ -678,7 +722,7 @@ class BaseChart
      *
      * @return string
      */
-    public function formatPlugins(bool $strict = false, bool $noBraces = false)
+    public function formatPlugins(bool $strict = false, bool $noBraces = false): string
     {
         if (!$strict && count($this->plugins) === 0) {
             return '';
@@ -707,7 +751,7 @@ class BaseChart
      *
      * @see Raw
      */
-    public function rawObject(string $value)
+    public function rawObject(string $value): Raw
     {
         return new Raw($value);
     }
@@ -726,7 +770,7 @@ class BaseChart
      *
      * @return static
      */
-    public function reset()
+    public function reset(): static
     {
         return $this->options([], true);
     }
@@ -734,10 +778,11 @@ class BaseChart
     /**
      * Returns every dataset as a script safe JSON array.
      *
-     * Each dataset is first padded with zeros to the number of labels (this
-     * mutates the dataset, see [DatasetClass::matchValues()]) and then
-     * converted by its own `format()`. C3 overrides this to return its `data`
-     * object. This is also what [api()] returns.
+     * Each dataset is padded with zeros to the number of labels (see
+     * [DatasetClass::matchValues()]) and converted by its own `format()`. The
+     * padding happens on a copy, so the datasets you hold are never modified
+     * and repeated calls give the same output. This is also what [api()]
+     * returns.
      *
      * Example:
      *
@@ -747,19 +792,17 @@ class BaseChart
      *
      * @return string
      */
-    public function formatDatasets()
+    public function formatDatasets(): string
     {
-        return Json::encode(
-            Collection::make($this->datasets)
-                ->each(function ($dataset) {
-                    $dataset->matchValues(count($this->labels));
-                })
-                ->map(function ($dataset) {
-                    return $dataset->format($this->labels);
-                })
-                ->toArray(),
-            self::SCRIPT_JSON_FLAGS
-        );
+        $formatted = array_map(function (DatasetClass $dataset) {
+            // Pad a copy so formatting never changes the dataset the caller holds.
+            $copy = clone $dataset;
+            $copy->matchValues(count($this->labels));
+
+            return $copy->format($this->labels);
+        }, $this->datasets);
+
+        return Json::encode($formatted, self::SCRIPT_JSON_FLAGS);
     }
 
     /**
@@ -781,7 +824,7 @@ class BaseChart
      *
      * @return string The JSON text, never wrapped in HTML escaping.
      */
-    public function jsonEncodeForScript($value): string
+    public function jsonEncodeForScript(mixed $value): string
     {
         return Json::encode($value, self::SCRIPT_JSON_FLAGS | JSON_UNESCAPED_SLASHES);
     }
@@ -803,7 +846,7 @@ class BaseChart
      *
      * @return static
      */
-    public function load(string $api_url)
+    public function load(string $api_url): static
     {
         $this->api_url = $api_url;
 
@@ -824,7 +867,7 @@ class BaseChart
      *
      * @return static
      */
-    public function loader(bool $loader)
+    public function loader(bool $loader): static
     {
         $this->loader = $loader;
 
@@ -844,7 +887,7 @@ class BaseChart
      *
      * @return static
      */
-    public function loaderColor(string $color)
+    public function loaderColor(string $color): static
     {
         $this->loaderColor = $color;
 
@@ -864,7 +907,7 @@ class BaseChart
      *
      * @return string The JSON text.
      */
-    public function api()
+    public function api(): string
     {
         return $this->formatDatasets();
     }
@@ -875,7 +918,7 @@ class BaseChart
      *
      * Return it from an endpoint used with [load()] when `<id>_refresh(url)`
      * must update the labels as well as the data. The datasets part is exactly
-     * what [api()] returns (for C3 that is its `data` object), and both parts use
+     * what [api()] returns and both parts use
      * the script safe flags. [api()] is unchanged and keeps working.
      *
      * Example:
@@ -907,7 +950,7 @@ class BaseChart
      *
      * @return static
      */
-    public function setScriptAttribute(string $key, string $value)
+    public function setScriptAttribute(string $key, string $value): static
     {
         $this->scriptAttributes[$key] = $value;
 
@@ -961,16 +1004,16 @@ class BaseChart
      *
      * @return string
      */
-    public function formatContainerOptions(string $type = 'css', bool $maxIfNull = false)
+    public function formatContainerOptions(string $type = 'css', bool $maxIfNull = false): string
     {
         $options = '';
         $height = ($maxIfNull && !$this->height) ? '100%' : $this->height;
         $width = ($maxIfNull && !$this->width) ? '100%' : $this->width;
 
         $escape = match ($type) {
-            'js' => fn ($size) => substr($this->jsonEncodeForScript((string) $size), 1, -1),
-            'css' => fn ($size) => e(preg_replace('/[;{}\\\\]/', '', (string) $size)),
-            default => fn ($size) => e((string) $size),
+            'js' => fn (int|string|null $size) => substr($this->jsonEncodeForScript((string) $size), 1, -1),
+            'css' => fn (int|string|null $size) => e(preg_replace('/[;{}\\\\]/', '', (string) $size)),
+            default => fn (int|string|null $size) => e((string) $size),
         };
         $height = is_int($height) ? $height : $escape($height);
         $width = is_int($width) ? $width : $escape($width);

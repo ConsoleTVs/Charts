@@ -53,8 +53,9 @@ Only update when the behavior change is intended and mentioned in the PR. Never 
 
 ## Pinning known bugs
 
-Existing bugs are asserted as current behavior and named accordingly, e.g. `'crashes formatting datasets when there are none
-(existing bug)'` in `tests/Unit/LibraryFormatTest.php`. If you fix one, change that test and say so in the PR.
+A bug that is known but not fixed yet is asserted as current behavior and named accordingly (`(existing bug)` in the test
+name). If you fix one, change that test and say so in the PR. Fixed bugs get a regression test; the 8.0.0 ones live in
+`tests/Unit/FixesTest.php`.
 
 ## make:chart tests
 

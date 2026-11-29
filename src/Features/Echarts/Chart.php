@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Features\Echarts;
 
 /**
@@ -32,7 +34,7 @@ trait Chart
      *
      * @return static
      */
-    public function displayLegend(bool $legend)
+    public function displayLegend(bool $legend): static
     {
         return $this->options([
             'legend' => [
@@ -53,7 +55,7 @@ trait Chart
      *
      * @return static
      */
-    public function tooltip(bool $tooltip)
+    public function tooltip(bool $tooltip): static
     {
         return $this->options([
             'tooltip' => [
@@ -74,7 +76,7 @@ trait Chart
      *
      * @return static
      */
-    public function label(string $label)
+    public function label(string $label): static
     {
         return $this->options([
             'yAxis' => [
@@ -88,39 +90,40 @@ trait Chart
      * Strips the chart down to the bare plot: hides axes, legend, axis
      * labels and grid lines, or brings them back.
      *
-     * It calls [displayAxes()] and [displayLegend()] and then sets
-     * `axisLabel.show` and `splitLine.show` on both axes, all to the opposite
-     * of the argument.
+     * Note the inverted meaning of the argument, the same in every library:
+     * `true` (the default) hides, `false` shows. It calls [displayAxes()] and
+     * [displayLegend()] and then sets `axisLabel.show` and `splitLine.show` on
+     * both axes, all to the opposite of the argument.
      *
      * Example:
      *
      *     $chart->minimalist();      // hide everything but the series
      *     $chart->minimalist(false); // show it all again
      *
-     * @param bool $minimalist True to hide the extras, false to show them.
+     * @param bool $display True to hide the legend and axes, false to show them.
      *
      * @return static
      */
-    public function minimalist(bool $minimalist = true)
+    public function minimalist(bool $display = true): static
     {
-        $this->displayAxes(!$minimalist);
-        $this->displayLegend(!$minimalist);
+        $this->displayAxes(!$display);
+        $this->displayLegend(!$display);
 
         return $this->options([
             'xAxis' => [
                 'axisLabel' => [
-                    'show' => !$minimalist,
+                    'show' => !$display,
                 ],
                 'splitLine' => [
-                    'show' => !$minimalist,
+                    'show' => !$display,
                 ],
             ],
             'yAxis' => [
                 'axisLabel' => [
-                    'show' => !$minimalist,
+                    'show' => !$display,
                 ],
                 'splitLine' => [
-                    'show' => !$minimalist,
+                    'show' => !$display,
                 ],
             ],
         ]);
@@ -138,7 +141,7 @@ trait Chart
      *
      * @return static
      */
-    public function displayAxes(bool $display)
+    public function displayAxes(bool $display): static
     {
         return $this->options([
             'xAxis' => [
@@ -163,26 +166,28 @@ trait Chart
     }
 
     /**
-     * Adds the ECharts toolbox with a "save as image" button.
+     * Shows or hides the ECharts toolbox with its "save as image" button
+     * (`toolbox.show`).
      *
-     * The `$export` argument is accepted but not read: the toolbox is always
-     * enabled, so `export(false)` does not remove it.
+     * `export(false)` hides the toolbox, so it can switch off an export enabled
+     * earlier; the button title is stored either way.
      *
      * Example:
      *
      *     $chart->export();
      *     $chart->export(true, 'Download PNG');
+     *     $chart->export(false);
      *
-     * @param bool   $export Currently unused.
+     * @param bool   $export True to show the toolbox, false to hide it.
      * @param string $title  Tooltip text of the save button.
      *
      * @return static
      */
-    public function export(bool $export = true, string $title = ' ')
+    public function export(bool $export = true, string $title = ' '): static
     {
         return $this->options([
             'toolbox' => [
-                'show'    => true,
+                'show'    => $export,
                 'feature' => [
                     'saveAsImage' => [
                         'title' => $title,
@@ -214,7 +219,7 @@ trait Chart
         string $color = '#666',
         bool $bold = true,
         string $font_family = "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif"
-    ) {
+    ): static {
         return $this->options([
             'title' => [
                 'show'      => true,
@@ -245,7 +250,7 @@ trait Chart
      *
      * @return static
      */
-    public function theme(string $theme)
+    public function theme(string $theme): static
     {
         $this->theme = $theme;
 

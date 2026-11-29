@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Classes\Fusioncharts;
 
 use ConsoleTVs\Charts\Classes\DatasetClass;
 use ConsoleTVs\Charts\Features\Fusioncharts\Dataset as DatasetFeatures;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
@@ -37,7 +40,7 @@ class Dataset extends DatasetClass
      *
      * @var array<int, string>
      */
-    public $specialDatasets = ['pie2d', 'doughnut2d'];
+    public array $specialDatasets = ['pie2d', 'doughnut2d'];
 
     /**
      * Creates a FusionCharts dataset. It only forwards to the parent
@@ -49,7 +52,7 @@ class Dataset extends DatasetClass
      *
      * @param string $name   Series name, printed as `seriesName`.
      * @param string $type   FusionCharts type, e.g. `column2d`, `line`, `pie2d`; case is ignored.
-     * @param array  $values One value per label.
+     * @param array<int|string, mixed>  $values One value per label.
      */
     public function __construct(string $name, string $type, array $values)
     {
@@ -67,11 +70,11 @@ class Dataset extends DatasetClass
      *     (new Dataset('Users', 'Column2D', [1, 2]))->format(['a', 'b']);
      *     // ['data' => [['value' => 1], ['value' => 2]], 'seriesName' => 'Users', 'renderAs' => 'column2d']
      *
-     * @param array $labels The chart labels, used by the pie like types.
+     * @param array<int|string, mixed> $labels The chart labels, used by the pie like types.
      *
-     * @return array
+     * @return array<string, mixed>
      */
-    public function format(array $labels = [])
+    public function format(array $labels = []): array
     {
         return array_merge($this->options, [
             'data'       => $this->formatValues($labels),
@@ -84,8 +87,8 @@ class Dataset extends DatasetClass
      * Wraps the values in the objects FusionCharts expects.
      *
      * Types in [$specialDatasets] give `{label, value}` plus a `color` taken
-     * from [getColors()] when there are colors. The label is read with
-     * `$labels[$key]`, so such a dataset needs as many labels as values. Every
+     * from [getColors()] when there are colors. A value without a label (more
+     * values than labels) gets a null label, like the other libraries. Every
      * other type gives `{value}` only.
      *
      * Example:
@@ -94,11 +97,11 @@ class Dataset extends DatasetClass
      *     // 'pie2d' with [70] and label 'Chrome':
      *     //   [['label' => 'Chrome', 'value' => 70, 'color' => '#22292F']]
      *
-     * @param array $labels The chart labels, matched to the values by position.
+     * @param array<int|string, mixed> $labels The chart labels, matched to the values by position.
      *
-     * @return array
+     * @return array<int|string, mixed>
      */
-    protected function formatValues(array $labels)
+    protected function formatValues(array $labels): array
     {
         $values = Collection::make($this->values);
 
@@ -107,7 +110,7 @@ class Dataset extends DatasetClass
 
             return $values->map(function ($value, $key) use ($colors, $labels) {
                 $val = [
-                    'label' => $labels[$key],
+                    'label' => $labels[$key] ?? null,
                     'value' => $value,
                 ];
 
@@ -137,13 +140,13 @@ class Dataset extends DatasetClass
      *     // color option ['#E3342F'], two labels
      *     // getColors(['a', 'b'])->all() => ['#E3342F', '#22292F']
      *
-     * @param array $labels The chart labels; their count is the number of colors returned.
+     * @param array<int|string, mixed> $labels The chart labels; their count is the number of colors returned.
      *
-     * @return Collection
+     * @return Collection<int|string, mixed>
      */
-    protected function getColors(array $labels)
+    protected function getColors(array $labels): Collection
     {
-        $colors = Collection::make(array_key_exists('color', $this->options) ? $this->options['color'] : []);
+        $colors = Collection::make(Arr::wrap($this->options['color'] ?? []));
 
         while ($colors->count() < count($labels)) {
             $colors->push($this->undefinedColor);

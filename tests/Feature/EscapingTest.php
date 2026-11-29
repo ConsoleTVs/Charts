@@ -1,6 +1,5 @@
 <?php
 
-use ConsoleTVs\Charts\Classes\C3;
 use ConsoleTVs\Charts\Classes\Chartjs;
 use ConsoleTVs\Charts\Classes\Echarts;
 use ConsoleTVs\Charts\Classes\Fusioncharts;
@@ -19,7 +18,7 @@ use ConsoleTVs\Charts\Classes\Fusioncharts;
 const HOSTILE = '"; alert(1); </script><script>alert(2)</script>';
 
 it('encodes the api_url as a safe JS string literal', function () {
-    $html = makeChart(C3\Chart::class)->load(HOSTILE)->script()->render();
+    $html = makeChart(Chartjs\Chart::class)->load(HOSTILE)->script()->render();
     $flags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES;
 
     expect($html)->toContain('var '.TEST_CHART_ID.'_api_url = '.json_encode(HOSTILE, $flags).';')
@@ -58,7 +57,7 @@ it('encodes the echarts theme safely', function () {
 });
 
 it('escapes script attributes in the rendered tag', function () {
-    $chart = makeChart(C3\Chart::class)->setScriptAttribute('nonce', '"><b>');
+    $chart = makeChart(Chartjs\Chart::class)->setScriptAttribute('nonce', '"><b>');
 
     expect($chart->script()->render())->toContain('<script  type="text/javascript" nonce="&quot;&gt;&lt;b&gt;">');
 });

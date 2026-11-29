@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Classes\Echarts;
 
 use ConsoleTVs\Charts\Classes\BaseChart;
@@ -37,7 +39,7 @@ class Chart extends BaseChart
      *
      * @var class-string<\ConsoleTVs\Charts\Classes\DatasetClass>
      */
-    public $dataset = Dataset::class;
+    public string $dataset = Dataset::class;
 
     /**
      * Name of the ECharts theme passed as the second argument of
@@ -51,15 +53,12 @@ class Chart extends BaseChart
      *
      * @var string
      */
-    public $theme = 'default';
+    public string $theme = 'default';
 
     /**
      * Creates an ECharts chart wired to the `charts::echarts.container` and
      * `charts::echarts.script` views, with legend, tooltip and both axes
      * shown by default.
-     *
-     * The constructor returns the result of `options()`, which PHP ignores for
-     * constructors; it is kept to avoid touching behavior.
      *
      * Example:
      *
@@ -73,7 +72,7 @@ class Chart extends BaseChart
         $this->container = 'charts::echarts.container';
         $this->script = 'charts::echarts.script';
 
-        return $this->options([
+        $this->options([
             'legend' => [
                 'show' => true,
             ],
@@ -90,31 +89,27 @@ class Chart extends BaseChart
     }
 
     /**
-     * Formats the options after adding the labels as `xAxis.data`.
+     * Returns the options with the labels added as `xAxis.data`.
      *
-     * The labels are merged into [$options] first, so this method has a side
-     * effect: afterwards `$chart->options['xAxis']['data']` holds the labels.
-     * The return value is the JSON string of [BaseChart::formatOptions()].
+     * The labels are merged into a copy of [$options]; the stored options are
+     * not touched, so [formatOptions()] can be called any number of times with
+     * the same result.
      *
      * Example:
      *
      *     $chart->labels(['Jan', 'Feb']);
      *     $chart->formatOptions(false, true);
      *     // ..."xAxis":{"show":true,"data":["Jan","Feb"]}...
+     *     $chart->options['xAxis']; // ['show' => true], unchanged
      *
-     * @param bool $strict   Print `[]` instead of an empty string when there are no options.
-     * @param bool $noBraces Strip the outer braces so the result fits into an object literal.
-     *
-     * @return string
+     * @return array<string, mixed> The options to encode.
      */
-    public function formatOptions(bool $strict = false, bool $noBraces = false)
+    protected function resolveOptions(): array
     {
-        $this->options([
+        return array_replace_recursive($this->options, [
             'xAxis' => [
-                'data' => json_decode($this->formatLabels()),
+                'data' => $this->labels,
             ],
         ]);
-
-        return parent::formatOptions($strict, $noBraces);
     }
 }

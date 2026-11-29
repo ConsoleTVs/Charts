@@ -21,9 +21,6 @@
         }
     ],
     "autoload": {
-        "files": [
-            "src/Support/compat.php"
-        ],
         "psr-4": {
             "ConsoleTVs\\Charts\\": "src/"
         }
@@ -40,6 +37,9 @@
         "lint:fix": "pint"
     },
     "extra": {
+        "branch-alias": {
+            "dev-main": "8.x-dev"
+        },
         "laravel": {
             "providers": [
                 "ConsoleTVs\\Charts\\ChartsServiceProvider"

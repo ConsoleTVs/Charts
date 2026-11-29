@@ -11,7 +11,7 @@ The objects you build charts with. One shared core and one pair of classes per J
 | `<Lib>/Chart.php` | Library chart. Sets the view names, the dataset class and default options, and overrides `format*()` where the library needs a different shape. |
 | `<Lib>/Dataset.php` | Library dataset. Implements `format()`, the array the JavaScript library receives for this series. |
 
-Libraries: `C3` (deprecated), `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`, `Highcharts`. The folder names are also what
+Libraries: `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`, `Highcharts`. The folder names are also what
 `php artisan make:chart` accepts (case insensitive).
 
 ## Core concepts
@@ -60,9 +60,11 @@ Generate a chart class of your own with `php artisan make:chart SalesChart highc
 
 - Public properties (`id`, `datasets`, `labels`, `options`, `height`, `width`, ...) are part of the public API; do not
   rename or retype them.
-- `script()` throws when there are no datasets and no `load()` URL.
-- `formatDatasets()` pads the datasets with zeros up to the number of labels, which mutates them.
-- `formatOptions()` of Echarts, Frappe and Highcharts adds computed options (labels, colors) to `$options`.
+- Rendering `script()` throws when there are no datasets and no `load()` URL.
+- `formatDatasets()` pads a copy of each dataset with zeros up to the number of labels; the datasets you hold are not modified.
+- Echarts, Frappe and Highcharts add computed options (labels, colors) through `resolveOptions()`, on a copy: formatting never changes `$options`.
+- `formatType()` throws a `LogicException` when there is no chart type and no dataset.
+- `script()` only checks for datasets when rendering; `container('')` and `script('')` set an empty view name instead of rendering.
 - Never put untrusted input into `rawObject()` or a `Raw`: it is printed verbatim inside a `<script>`.
 - Where the libraries differ (option names, accepted types) the library's own documentation is the reference.
 

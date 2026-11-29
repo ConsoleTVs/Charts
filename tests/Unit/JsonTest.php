@@ -5,7 +5,7 @@ use ConsoleTVs\Charts\Support\Raw;
 use Illuminate\Support\Collection;
 
 // Covers Support\Json::encode() and Support\Raw: parity with json_encode(),
-// verbatim Raw values at any depth, error handling and the legacy Raw.
+// verbatim Raw values at any depth, and error handling.
 
 describe('Json::encode', function () {
     it('encodes scalars and nested arrays like json_encode', function () {

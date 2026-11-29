@@ -55,13 +55,13 @@ it('resolves the container and script views from the charts:: namespace', functi
 });
 
 it('renders the loader partial', function () {
-    $chart = makeChart(ConsoleTVs\Charts\Classes\C3\Chart::class);
+    $chart = makeChart(ConsoleTVs\Charts\Classes\Chartjs\Chart::class);
 
     assertMatchesSnapshot(view('charts::loader', ['chart' => $chart])->render(), 'render/loader');
 });
 
 it('renders the init partial for inline data and API mode', function () {
-    $chart = makeChart(ConsoleTVs\Charts\Classes\C3\Chart::class);
+    $chart = makeChart(ConsoleTVs\Charts\Classes\Chartjs\Chart::class);
 
     assertMatchesSnapshot(view('charts::init', ['chart' => $chart])->render(), 'render/init-inline');
     assertMatchesSnapshot(view('charts::init', ['chart' => $chart->load('/api/chart-data')])->render(), 'render/init-api');

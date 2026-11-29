@@ -1,13 +1,18 @@
 includes:
     - vendor/larastan/larastan/extension.neon
-    - phpstan-baseline.neon
 
 parameters:
-    level: 5
+    level: 9
     paths:
         - src
     tmpDir: .phpstan.cache
-    # The baseline records findings that exist today (mostly `self` return
-    # types in the feature traits and the legacy Laravel 5.4 fallbacks in
-    # ChartsCommand). Shrink it as they get fixed; never grow it.
-    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # The chart views are named by free form strings the user may set (for
+        # example a published view), so they can never be the `view-string`
+        # Larastan wants. Rendering fails with Laravel's own "View not found"
+        # exception when a name is wrong, which is the behaviour we want.
+        -
+            identifier: argument.type
+            message: '#expects view-string, string given#'
+            path: src/Classes/BaseChart.php
+            count: 2

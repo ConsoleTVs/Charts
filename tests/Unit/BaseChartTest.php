@@ -194,9 +194,11 @@ describe('script()', function () {
         (new BaseChart)->script();
     })->throws(Exception::class, 'No datasets provided, please provide at least one dataset to generate a chart');
 
-    it('throws even when only setting the script name', function () {
-        (new BaseChart)->script('my::script');
-    })->throws(Exception::class);
+    it('does not throw when only setting the script name', function () {
+        $chart = (new BaseChart)->script('my::script');
+
+        expect($chart->script)->toBe('my::script');
+    });
 
     it('does not throw when an api url is set', function () {
         $chart = (new BaseChart)->load('/api');
@@ -293,10 +295,10 @@ describe('rawObject()', function () {
 describe('formatDatasets() and api()', function () {
     it('pads dataset values to the number of labels and encodes them', function () {
         $chart = (new BaseChart)->labels(['a', 'b', 'c']);
-        // DatasetClass has no format() method, so use a subclass for output.
+        // The base format() is neutral, so use a subclass that exposes the labels it receives.
         $chart->datasets = [new class('A', 'line', [1]) extends DatasetClass
         {
-            public function format($labels)
+            public function format(array $labels = []): array
             {
                 return ['values' => $this->values, 'labels' => $labels];
             }

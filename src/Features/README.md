@@ -5,7 +5,7 @@ Traits with the fluent, library specific helper methods (`title()`, `color()`, `
 ## Layout
 
 `src/Features/<Lib>/Chart.php` is used by `Classes\<Lib>\Chart`, and `src/Features/<Lib>/Dataset.php` by
-`Classes\<Lib>\Dataset`. The library folders are `C3` (deprecated), `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`
+`Classes\<Lib>\Dataset`. The library folders are `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`
 and `Highcharts`.
 
 ## Core concepts
@@ -42,7 +42,6 @@ accepted values, an `Example:`), and cover it in `tests/Unit/LibraryFeaturesTest
   `Frappe\Chart::hideLine()` writes `hideDots`, `Echarts\Chart::export()` ignores its first argument, and
   `Chartjs\Dataset::label()` is overridden by the dataset name.
 - `Echarts\Chart::theme()` is the one helper that does not touch `options()`; it sets the `$theme` property.
-- The C3 traits are deprecated together with the library.
 
 ## Related
 

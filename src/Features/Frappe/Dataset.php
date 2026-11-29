@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Features\Frappe;
 
 /**
@@ -31,7 +33,7 @@ trait Dataset
      *
      * @return static
      */
-    public function color(string $color)
+    public function color(string $color): static
     {
         return $this->options([
             'color' => $color,

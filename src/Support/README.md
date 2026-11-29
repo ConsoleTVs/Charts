@@ -8,7 +8,6 @@ Small, library independent building blocks. At the moment: printing JavaScript v
 | --- | --- |
 | `Raw.php` | Marks a string as verbatim JavaScript (a callback, a function call) that must not be quoted. |
 | `Json.php` | `Json::encode()`, the only JSON encoder to use for page output. It prints `Raw` values unquoted. |
-| `LegacyEncoder.php`, `compat.php` | Aliases `Balping\JsonRaw\Raw` and `Balping\JsonRaw\Encoder` to the classes above, for code written against the removed `balping/json-raw-encoder`. Deprecated, removed in 8.0.0. |
 
 ## Core concepts
 
@@ -38,10 +37,9 @@ to `Json::encode()`.
 
 ## Caveats
 
-- `Json::encode()` returns `''` instead of throwing when `json_encode()` fails (for example invalid UTF-8), to stay
-  compatible with the old encoder. Pass `JSON_THROW_ON_ERROR` to get the exception.
-- The `Balping\JsonRaw\Replacer` class is not provided. A really installed balping package wins over the aliases.
-- New code must not use the `Balping\JsonRaw\*` aliases.
+- `Json::encode()` returns `''` instead of throwing when `json_encode()` fails (for example invalid UTF-8), so one bad
+  label cannot break the page. Pass `JSON_THROW_ON_ERROR` to get the exception.
+- The `Balping\JsonRaw\*` aliases of 6.x no longer exist; use `Raw` / `rawObject()`.
 
 ## Related
 

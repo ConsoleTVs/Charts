@@ -49,13 +49,6 @@ it('updates labels on refresh', function (string $library, string $needle) {
     ['Highcharts', TEST_CHART_ID.'.xAxis[0].setCategories(payload.labels, false);'],
 ]);
 
-it('does not update labels on C3 refresh (unsupported, deprecated library)', function () {
-    $html = makeChart(chartLibraries()['C3'][0])->load('/api')->script()->render();
-
-    expect($html)->toContain(TEST_CHART_ID.'.load('.TEST_CHART_ID.'_unpack(data).datasets);')
-        ->not->toContain('categories');
-});
-
 it('marks an API chart as rendered before fetching, so load + turbo:load cannot fetch and draw it twice', function () {
     $html = makeChart(chartLibraries()['Chartjs'][0])->load('/api')->script()->render();
 

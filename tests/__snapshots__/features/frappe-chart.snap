@@ -46,7 +46,7 @@
             "spaceRatio": 0.75
         },
         "lineOptions": {
-            "hideDots": true
+            "hideLine": true
         }
     },
     "heatline": {

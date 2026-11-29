@@ -17,13 +17,13 @@ DatasetClass (src/Classes/DatasetClass.php)
   └─ <Lib>\Dataset (src/Classes/<Lib>/Dataset.php)  uses  Features\<Lib>\Dataset (trait)
 ```
 
-Libraries: `C3`, `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`, `Highcharts`. Users subclass `<Lib>\Chart`
+Libraries: `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`, `Highcharts`. Users subclass `<Lib>\Chart`
 (`make:chart` stub: `src/Commands/stubs/chart.stub`).
 
 ## The `$dataset` class property pattern
 
-`BaseChart::$dataset` (protected, `BaseChart.php:31`) holds the dataset class name, default `DatasetClass::class`. Each
-`<Lib>\Chart` redeclares it as `public $dataset = Dataset::class;`. `BaseChart::dataset($name, $type, $data)` does
+`BaseChart::$dataset` (protected `string`) holds the dataset class name, default `DatasetClass::class`. Each
+`<Lib>\Chart` redeclares it as `public string $dataset = Dataset::class;`. `BaseChart::dataset($name, $type, $data)` does
 `new $this->dataset(...)`, appends it to `$datasets` and RETURNS THE DATASET (not the chart), so
 `$chart->dataset(...)->color('#f00')` works via the Dataset's feature trait.
 
@@ -31,28 +31,27 @@ Libraries: `C3`, `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`, `Highcharts`. U
 
 Each `<Lib>\Chart::__construct()`: `parent::__construct()` (random 25 letter `$id`), then
 `$this->container = 'charts::<lib>.container'`, `$this->script = 'charts::<lib>.script'`, then `$this->options([...defaults])`
-(Chartjs, Echarts, Frappe, Fusioncharts, Highcharts; C3 has none). `Chartjs\Dataset` seeds `borderWidth => 2`.
+(no `return`; constructors return nothing). `Chartjs\Dataset` seeds `borderWidth => 2`.
 
 ## `format*()` per library
 
-`BaseChart::formatDatasets()` (`BaseChart.php:392`): for each dataset `matchValues(count($labels))` (pads with `0`), then
+`BaseChart::formatDatasets()`: for each dataset a COPY gets `matchValues(count($labels))` (pads with `0`), then
 `Dataset::format($labels)`, JSON-encoded by `ConsoleTVs\Charts\Support\Json::encode()`.
 
 | Lib | Dataset::format() | Overrides on Chart |
 | --- | --- | --- |
-| Chartjs | `options + data,label,type` | none (options use the Chart.js v2 schema) |
-| C3 | `[name, ...values]` | `formatDatasets()` returns `{columns,type,types}` via `json_encode` |
-| Echarts | `options + data,name,type(lowercase)`; `pie` becomes `{name,value}` | `formatOptions()` injects `xAxis.data` from labels |
-| Frappe | `options + values,name,chartType` | `formatOptions()` builds `colors` from `default_colors`/dataset `color` |
+| Chartjs | `options + data,label,type` (an explicit `label` option beats the dataset name) | none (options use the Chart.js v2 schema) |
+| Echarts | `options + data,name,type(lowercase)`; `pie` becomes `{name,value}` | `resolveOptions()` adds `xAxis.data` from labels (on a copy) |
+| Frappe | `options + values,name,chartType` | `resolveOptions()` builds `colors` from `default_colors`/dataset `color` |
 | Fusioncharts | `options + data,seriesName,renderAs`; `pie2d`/`doughnut2d` get label/value/color | `formatLabels()` returns `[{label}]` |
-| Highcharts | `options + data,name,type`; `pie` becomes `{name,y,color}` | `formatOptions()` injects `xAxis.categories` |
+| Highcharts | `options + data,name,type`; `pie` becomes `{name,y,color}` | `resolveOptions()` adds `xAxis.categories` (on a copy) |
 
 ## Options merging
 
-`BaseChart::options($options, $overwrite = false)` (`BaseChart.php:186`): default is
+`BaseChart::options($options, $overwrite = false)`: default is
 `array_replace_recursive($this->options, $options)`; `true` replaces everything. List items merge by index, so
-`['a','b']` merged with `['x']` gives `['x','b']`. A `plugins` key is wrapped into a whitespace-collapsed `Raw`.
-`plugins()` (`BaseChart.php:212`) defaults to OVERWRITE, the opposite of `options()`. `DatasetClass::options()` uses the same
+`['a','b']` merged with `['x']` gives `['x','b']`. A string `plugins` key is wrapped into a whitespace-collapsed `Raw` (other values are stored as given).
+`plugins()` defaults to OVERWRITE, the opposite of `options()`. `DatasetClass::options()` uses the same
 merge and also accepts a `Collection`. `reset()` clears chart options.
 Feature traits are thin wrappers: `return $this->options(['legend' => ['display' => $legend]]);`.
 
@@ -61,19 +60,17 @@ Feature traits are thin wrappers: `return $this->options(['legend' => ['display'
 `rawObject(string)` returns `ConsoleTVs\Charts\Support\Raw`; `Support\Json::encode($value, $flags, $depth)` emits it verbatim, so
 it is how callbacks get into options: `$chart->options(['onClick' => $chart->rawObject('function (e) { ... }')])`.
 A `Raw` serializes to a unique placeholder (`__charts_raw_<hex>`) that `Json::encode()` replaces after `json_encode()`; a plain
-`json_encode()` prints the placeholder, so always use `Json::encode()`. It is found inside arrays, Collections,
-`JsonSerializable` objects and plain objects. `Json::encode()` returns `''` on `json_encode()` failure (as the old encoder did)
-unless `JSON_THROW_ON_ERROR` is passed. `src/Support/compat.php` (composer `autoload.files`) aliases `Balping\JsonRaw\Raw`
-and `Encoder` for old apps, only if the real package is absent. They are deprecated and go in 8.0.0. `Replacer` is unsupported.
+`json_encode()` prints the placeholder, so always use `Json::encode()`. Each `Raw` registers itself
+while `json_encode()` serializes it. `Json::encode()` returns `''` on `json_encode()` failure unless `JSON_THROW_ON_ERROR`
+is passed. The `Balping\JsonRaw\*` aliases were removed in 8.0.0.
 
 ## API / AJAX mode
 
-`load($url)` sets `$api_url`. `script()` then no longer requires datasets, and `charts::init` fetches `<id>_api_url`
+`load($url)` sets `$api_url`. rendering `script()` then no longer requires datasets (the check only runs when rendering, never when setting a view name), and `charts::init` fetches `<id>_api_url`
 and calls `<id>_create(json)` instead of inlining data. The endpoint returns `$chart->api()` (= `formatDatasets()`) or `$chart->apiWithLabels()`, i.e.
 `{"labels": [...], "datasets": ...}`. `<id>_unpack(data)` (in `charts::init`) treats a non-array object with an array
-`labels` and a `datasets` key as the new shape and anything else as the old one, so old payloads (arrays, C3's `columns`
-object) behave as before. Refresh updates labels per library: Chart.js `data.labels`, Highcharts `xAxis[0].setCategories`,
-Echarts `xAxis.data`, Frappe `update({labels})`, Fusioncharts `categories`; C3 is unsupported. `<id>_create(data, labels?)`
+`labels` and a `datasets` key as the new shape and anything else as the old one, so old payloads (plain arrays) behave as before. Refresh updates labels per library: Chart.js `data.labels`, Highcharts `xAxis[0].setCategories`,
+Echarts `xAxis.data`, Frappe `update({labels})`, Fusioncharts `categories`. `<id>_create(data, labels?)`
 takes the optional second argument on the same libraries.
 Each script view also defines `<id>_refresh(url?)` only when `$api_url` is set.
 

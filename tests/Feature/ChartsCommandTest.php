@@ -84,6 +84,14 @@ it('fails with a clear error for an unknown library and writes nothing', functio
     expect(is_file($this->chartsPath.'/SampleChart.php'))->toBeFalse();
 });
 
+it('rejects the removed C3 library like any unknown one', function () {
+    $this->artisan('make:chart', ['name' => 'SampleChart', 'library' => 'c3'])
+        ->expectsOutputToContain('Unknown library "c3". Available libraries: ')
+        ->assertExitCode(1);
+
+    expect(is_file($this->chartsPath.'/SampleChart.php'))->toBeFalse();
+});
+
 it('fails for an unknown default library in the config', function () {
     config(['charts.default_library' => 'nope']);
 

@@ -1,7 +1,6 @@
 <?php
 
 use ConsoleTVs\Charts\Classes\BaseChart;
-use ConsoleTVs\Charts\Classes\C3;
 use ConsoleTVs\Charts\Classes\Chartjs;
 
 // Covers the API payloads (apiWithLabels() next to api()), the escaping of
@@ -14,12 +13,6 @@ describe('apiWithLabels()', function () {
         expect($chart->apiWithLabels())
             ->toBe('{"labels":["Jan","Feb","Mar"],"datasets":'.$chart->api().'}')
             ->and(json_decode($chart->apiWithLabels(), true))->toHaveKeys(['labels', 'datasets']);
-    });
-
-    it('keeps the C3 data object under datasets', function () {
-        $chart = makeChart(C3\Chart::class);
-
-        expect(json_decode($chart->apiWithLabels(), true)['datasets'])->toHaveKey('columns');
     });
 });
 

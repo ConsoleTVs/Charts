@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Classes\Chartjs;
 
 use ConsoleTVs\Charts\Classes\BaseChart;
@@ -38,15 +40,12 @@ class Chart extends BaseChart
      *
      * @var class-string<\ConsoleTVs\Charts\Classes\DatasetClass>
      */
-    public $dataset = Dataset::class;
+    public string $dataset = Dataset::class;
 
     /**
      * Creates a Chart.js chart wired to the `charts::chartjs.container` and
      * `charts::chartjs.script` views, with `maintainAspectRatio: false` and a
      * y axis that begins at zero as default options.
-     *
-     * The constructor returns the result of `options()`, which PHP ignores for
-     * constructors; it is kept to avoid touching behavior.
      *
      * Example:
      *
@@ -60,7 +59,7 @@ class Chart extends BaseChart
         $this->container = 'charts::chartjs.container';
         $this->script = 'charts::chartjs.script';
 
-        return $this->options([
+        $this->options([
             'maintainAspectRatio' => false,
             'scales'              => [
                 'xAxes' => [],

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Features\Highcharts;
 
 use Illuminate\Support\Collection;
@@ -30,11 +32,11 @@ trait Dataset
      *     $dataset->color('#3490DC');
      *     $dataset->color(['#E3342F', '#3490DC']); // pie: one per slice
      *
-     * @param string|array|Collection $color A CSS color, or a list of colors.
+     * @param string|array<int|string, mixed>|Collection<int|string, mixed> $color A CSS color, or a list of colors.
      *
      * @return static
      */
-    public function color($color)
+    public function color(string|array|Collection $color): static
     {
         if ($color instanceof Collection) {
             $color = $color->toArray();

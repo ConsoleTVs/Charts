@@ -2,7 +2,7 @@
 
 `consoletvs/charts` is a Laravel package (~4.4M installs) that renders charts from PHP. You build a chart object
 (`labels()`, `dataset()`, `options()`, ...) and echo `$chart->container()` and `$chart->script()` in Blade. It supports
-six JS libraries (C3 is deprecated and removed in 8.0.0): C3, Chartjs, Echarts, Frappe, Fusioncharts, Highcharts. Requires PHP ^8.2 and Laravel 11-13. The JS libraries themselves are NOT bundled;
+five JS libraries: Chartjs, Echarts, Frappe, Fusioncharts, Highcharts (C3 was removed in 8.0.0). Requires PHP ^8.2 and Laravel 11-13. The JS libraries themselves are NOT bundled;
 the host app loads them.
 
 ## Directory map
@@ -15,7 +15,7 @@ the host app loads them.
 | `src/Views/<lib>/{container,script}.blade.php` | Per-library HTML container and JS. Namespace `charts::<lib>.container` / `.script`. |
 | `src/Views/init.blade.php`, `src/Views/loader.blade.php` | Shared partials: data loading/fetch bootstrap, and spinner. |
 | `src/Commands/ChartsCommand.php`, `src/Commands/stubs/chart.stub` | `php artisan make:chart Name [library]` generator (writes to `App\Charts`). |
-| `src/Support/{Raw,Json}.php` | `Raw` marks verbatim JS (callbacks); `Json::encode()` is the only JSON encoder to use. `compat.php`/`LegacyEncoder.php` alias the removed `Balping\JsonRaw` classes (deprecated, removed in 8.0.0). |
+| `src/Support/{Raw,Json}.php` | `Raw` marks verbatim JS (callbacks); `Json::encode()` is the only JSON encoder to use. |
 | `src/Config/charts.php` | `default_library` (used by `make:chart`). |
 | `src/ChartsServiceProvider.php` | Merges config, registers the `charts` view namespace, registers the command, publishes config and views. |
 | `tests/` | Pest + Orchestra Testbench. Snapshots in `tests/__snapshots__/`. `tests/Arch/DocumentationTest.php` enforces the documentation rules. |
@@ -37,10 +37,11 @@ the host app loads them.
    immediately when `document.readyState === 'complete'` (scripts injected after `load`), else on `window` `load`; it also
    runs on `turbolinks:load`, `turbo:load` and `livewire:navigated` (idempotent via `<id>_rendered` and an element check). Inline mode calls `<id>_create(<formatDatasets() JSON>)`; API mode does
    `fetch(<id>_api_url).then(json)` then `<id>_create(data)`.
-6. `formatDatasets()` pads every dataset to `count($labels)` (`matchValues`) then JSON-encodes each `Dataset::format()`
+6. `formatDatasets()` pads a copy of every dataset to `count($labels)` (`matchValues`; the datasets you hold are never
+   modified) then JSON-encodes each `Dataset::format()`
    with `ConsoleTVs\Charts\Support\Json::encode()`, so `Raw` values (see `rawObject()`) stay unquoted JS. API endpoints return
    `$chart->api()` (alias of `formatDatasets()`) or, to also refresh labels, `$chart->apiWithLabels()`
-   (`{"labels": [...], "datasets": ...}`; `<id>_unpack()` accepts both shapes, C3 ignores the labels).
+   (`{"labels": [...], "datasets": ...}`; `<id>_unpack()` accepts both shapes).
 
 JS globals contract (public, user JS depends on it): `window.<id>` (chart instance), `<id>_create`, `<id>_load`,
 `<id>_rendered`, `<id>_api_url`, `<id>_unpack`, `<id>_refresh(url?)` (all `var`, so they are also window properties), element ids `<id>` and `<id>_loader`.
@@ -51,7 +52,7 @@ JS globals contract (public, user JS depends on it): `window.<id>` (chart instan
 composer install              # dev deps (Pest, Testbench, Larastan, Pint)
 composer test                 # Pest
 UPDATE_SNAPSHOTS=1 composer test   # rewrite tests/__snapshots__/*.snap; then REVIEW git diff
-composer analyse              # PHPStan level 5 (+ baseline) via Larastan
+composer analyse              # PHPStan level 9 via Larastan, no baseline
 composer lint                 # Pint, check only
 composer lint:fix             # Pint, rewrite files
 ```
@@ -59,6 +60,13 @@ composer lint:fix             # Pint, rewrite files
 Single CI combination locally, e.g. Laravel 11 on PHP 8.2:
 `composer require --dev "laravel/framework:11.*" "orchestra/testbench:9.*" --no-update && composer update && composer test`
 (do not commit the resulting `composer.json` change).
+
+## Branches
+
+`main` is the 8.x development line (`composer.json` aliases `dev-main` to `8.x-dev`). `6.x` is the maintenance branch
+of the previous major: security and bug fixes only, and PRs for it target `6.x`, not `main`. Both branches run CI.
+There is no 7.x on purpose: an old, pulled "Chartisan" 7 release still carries `^7` constraints in the wild, so the
+number stays unused. Never name a release or a `@deprecated` tag 7.0.
 
 ## CI
 
@@ -68,15 +76,20 @@ until it is.
 
 ## Backward compatibility rules
 
-This package is a dependency of many apps. Treat it as a stable public API.
+This package is a dependency of many apps. Treat it as a stable public API. 8.0.0 is the one deliberate break
+(typing, removed C3 and `Balping` aliases, fixed bugs); every break is listed in `UPGRADE.md`. From 8.0.0 on, a break
+needs the next major, and any intended break goes into `UPGRADE.md` in the same PR.
 
 - No breaking change outside a major version. That includes method signatures, default options, rendered HTML/JS,
   JS global names, and view names/paths (apps publish and override views).
 - Public properties ARE API (`id`, `datasets`, `labels`, `options`, `plugins`, `pluginsViews`, `container`, `script`,
   `type`, `api_url`, `loader`, `loaderColor`, `height`, `width`, `scriptAttributes`, and library ones such as `theme`,
   `keepType`, `special_datasets`). Do not rename or retype them, even where naming is inconsistent.
+- Everything in `src/` is natively typed under `declare(strict_types=1)`: typed properties, parameter and return types
+  (fluent methods return `static`, `container()`/`script()` return `View|static`). Do not add untyped public API.
 - Rendering changes show up in `tests/__snapshots__/render/`. A snapshot diff on an unrelated change means you changed
-  behavior. Known bugs are pinned by tests on purpose; fixing one means updating that test in the same PR and calling it out.
+  behavior. A bug fix that changes output needs a regression test (see `tests/Unit/FixesTest.php`) and a note in `CHANGELOG.md`
+  (and in `UPGRADE.md` when callers can notice).
 - Never add a GPL dependency to `require`: the package is MIT. Never put untrusted input in a `Raw`/`rawObject()`.
 - Keep the `composer.json` `require` constraints as they are unless the PR is explicitly about supported versions.
 

@@ -1,6 +1,5 @@
 <?php
 
-use ConsoleTVs\Charts\Classes\C3;
 use ConsoleTVs\Charts\Classes\Chartjs;
 use ConsoleTVs\Charts\Classes\Echarts;
 use ConsoleTVs\Charts\Classes\Frappe;
@@ -21,7 +20,6 @@ use ConsoleTVs\Charts\Classes\Highcharts;
 
 it('wires every library chart to its dataset class and views', function () {
     $datasets = [
-        'C3' => C3\Dataset::class,
         'Chartjs' => Chartjs\Dataset::class,
         'Echarts' => Echarts\Dataset::class,
         'Frappe' => Frappe\Dataset::class,
@@ -34,39 +32,6 @@ it('wires every library chart to its dataset class and views', function () {
 
         expect($chart->dataset('A', 'line', [1]))->toBeInstanceOf($datasets[$library]);
     }
-});
-
-describe('C3', function () {
-    it('formats a dataset as a column array', function () {
-        $dataset = new C3\Dataset('Users', 'line', [1, 2]);
-
-        expect($dataset->format())->toBe(['Users', 1, 2]);
-    });
-
-    it('formats datasets as columns, a main type and a type per dataset', function () {
-        expect(makeChart(C3\Chart::class)->formatDatasets())->toBe(
-            '{"columns":[["Users",1,2,3],["Orders",3,2,0]],"type":"line","types":{"Users":"line","Orders":"bar"}}'
-        );
-    });
-
-    it('has no default options and encodes labels as JSON', function () {
-        $chart = new C3\Chart;
-
-        expect($chart->options)->toBe([])
-            ->and($chart->labels(['a'])->formatLabels())->toBe('["a"]');
-    });
-
-    it('formats an empty data object when there are no datasets', function () {
-        expect((new C3\Chart)->formatDatasets())->toBe('{"columns":[],"type":null,"types":[]}');
-    });
-
-    it('keeps Raw values in the datasets unquoted', function () {
-        $chart = new C3\Chart;
-        $chart->labels(['a']);
-        $chart->dataset('Users', 'line', [$chart->rawObject('fn()')]);
-
-        expect($chart->formatDatasets())->toBe('{"columns":[["Users",fn()]],"type":"line","types":{"Users":"line"}}');
-    });
 });
 
 describe('Chartjs', function () {
@@ -146,13 +111,14 @@ describe('Echarts', function () {
         ]);
     });
 
-    it('adds the labels to the xAxis option as a side effect of formatOptions()', function () {
+    it('adds the labels to the xAxis option without storing them in the chart', function () {
         $chart = makeChart(Echarts\Chart::class);
 
         $options = json_decode($chart->formatOptions(), true);
 
         expect($options['xAxis'])->toBe(['show' => true, 'data' => ['Jan', 'Feb', 'Mar']])
-            ->and($chart->options['xAxis']['data'])->toBe(['Jan', 'Feb', 'Mar']);
+            ->and($chart->options['xAxis'])->toBe(['show' => true])
+            ->and($chart->formatOptions())->toBe($chart->formatOptions());
     });
 });
 
