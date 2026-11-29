@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts;
 
 use Illuminate\Routing\Router;
@@ -42,7 +44,7 @@ class ChartsServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function boot(Router $router)
+    public function boot(Router $router): void
     {
         $this->publishes([
             __DIR__.'/Config/charts.php' => config_path('charts.php'),
@@ -76,7 +78,7 @@ class ChartsServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function register()
+    public function register(): void
     {
         $this->mergeConfigFrom(
             __DIR__.'/Config/charts.php',

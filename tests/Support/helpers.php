@@ -29,7 +29,6 @@ const TEST_CHART_ID = 'testchartidabcdefghijklm';
 function chartLibraries(): array
 {
     return [
-        'C3' => [ConsoleTVs\Charts\Classes\C3\Chart::class, 'c3'],
         'Chartjs' => [ConsoleTVs\Charts\Classes\Chartjs\Chart::class, 'chartjs'],
         'Echarts' => [ConsoleTVs\Charts\Classes\Echarts\Chart::class, 'echarts'],
         'Frappe' => [ConsoleTVs\Charts\Classes\Frappe\Chart::class, 'frappe'],

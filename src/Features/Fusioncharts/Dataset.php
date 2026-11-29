@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Features\Fusioncharts;
 
 use Illuminate\Support\Collection;
@@ -30,11 +32,11 @@ trait Dataset
      *
      *     $dataset->color(['#E3342F', '#3490DC']);
      *
-     * @param string|array|Collection $color A list of CSS colors, one per label.
+     * @param string|array<int|string, mixed>|Collection<int|string, mixed> $color A list of CSS colors, one per label.
      *
      * @return static
      */
-    public function color($color)
+    public function color(string|array|Collection $color): static
     {
         if ($color instanceof Collection) {
             $color = $color->toArray();

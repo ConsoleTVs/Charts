@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Classes\Highcharts;
 
 use ConsoleTVs\Charts\Classes\BaseChart;
@@ -37,15 +39,12 @@ class Chart extends BaseChart
      *
      * @var class-string<\ConsoleTVs\Charts\Classes\DatasetClass>
      */
-    public $dataset = Dataset::class;
+    public string $dataset = Dataset::class;
 
     /**
      * Creates a Highcharts chart wired to the `charts::highcharts.container`
      * and `charts::highcharts.script` views, with the Highcharts credits
      * link and the default title turned off.
-     *
-     * The constructor returns the result of `options()`, which PHP ignores for
-     * constructors; it is kept to avoid touching behavior.
      *
      * Example:
      *
@@ -59,7 +58,7 @@ class Chart extends BaseChart
         $this->container = 'charts::highcharts.container';
         $this->script = 'charts::highcharts.script';
 
-        return $this->options([
+        $this->options([
             'credits' => [
                 'enabled' => false,
             ],
@@ -70,33 +69,31 @@ class Chart extends BaseChart
     }
 
     /**
-     * Formats the options after adding the labels as `xAxis.categories`.
+     * Returns the options with the labels added as `xAxis.categories`.
      *
-     * Only when there are labels, they are merged into [$options] first, so
-     * this method has a side effect on that property. The return value is the
-     * JSON string of [BaseChart::formatOptions()].
+     * Only when there are labels, they are merged into a copy of [$options];
+     * the stored options are not touched, so [formatOptions()] can be called
+     * any number of times with the same result.
      *
      * Example:
      *
      *     $chart->labels(['Jan', 'Feb']);
      *     $chart->formatOptions(false, true);
      *     // ..."xAxis":{"categories":["Jan","Feb"]}...
+     *     isset($chart->options['xAxis']); // false, unchanged
      *
-     * @param bool $strict   Print `[]` instead of an empty string when there are no options.
-     * @param bool $noBraces Strip the outer braces so the result fits into an object literal.
-     *
-     * @return string
+     * @return array<string, mixed> The options to encode.
      */
-    public function formatOptions(bool $strict = false, bool $noBraces = false)
+    protected function resolveOptions(): array
     {
-        if (count($this->labels) > 0) {
-            $this->options([
-                'xAxis' => [
-                    'categories' => json_decode($this->formatLabels()),
-                ],
-            ]);
+        if (count($this->labels) === 0) {
+            return $this->options;
         }
 
-        return parent::formatOptions($strict, $noBraces);
+        return array_replace_recursive($this->options, [
+            'xAxis' => [
+                'categories' => $this->labels,
+            ],
+        ]);
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Features\Chartjs;
 
 /**
@@ -22,19 +24,20 @@ trait Chart
      * Hides or restores the legend and the axes at once, for sparkline like
      * charts.
      *
-     * Note the inverted meaning of the argument: `true` hides them. It calls
+     * Note the inverted meaning of the argument, the same in every library:
+     * `true` (the default) hides them, `false` shows them. It calls
      * [displayLegend()] and [displayAxes()] with the opposite value.
      *
      * Example:
      *
-     *     $chart->minimalist(true);  // no legend, no axes
+     *     $chart->minimalist();      // no legend, no axes
      *     $chart->minimalist(false); // legend and axes visible again
      *
      * @param bool $display True to hide the legend and axes, false to show them.
      *
      * @return static
      */
-    public function minimalist(bool $display)
+    public function minimalist(bool $display = true): static
     {
         $this->displayLegend(!$display);
 
@@ -53,7 +56,7 @@ trait Chart
      *
      * @return static
      */
-    public function displayLegend(bool $legend)
+    public function displayLegend(bool $legend): static
     {
         return $this->options([
             'legend' => [
@@ -75,7 +78,7 @@ trait Chart
      *
      * @return static
      */
-    public function legendPosition(string $position)
+    public function legendPosition(string $position): static
     {
         $this->options([
             'legend' => [
@@ -103,7 +106,7 @@ trait Chart
      *
      * @return static
      */
-    public function displayAxes(bool $axes, bool $strict = false)
+    public function displayAxes(bool $axes, bool $strict = false): static
     {
         if ($strict) {
             return $this->options([
@@ -141,7 +144,7 @@ trait Chart
      *
      * @return static
      */
-    public function barWidth(float $width)
+    public function barWidth(float $width): static
     {
         return $this->options([
             'scales' => [
@@ -176,7 +179,7 @@ trait Chart
         string $color = '#666',
         string $font_weight = 'bold',
         string $font_family = "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif"
-    ) {
+    ): static {
         return $this->options([
             'title' => [
                 'display'    => true,

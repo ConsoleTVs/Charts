@@ -181,7 +181,7 @@
             "show": true
         },
         "toolbox": {
-            "show": true,
+            "show": false,
             "feature": {
                 "saveAsImage": {
                     "title": "Save"

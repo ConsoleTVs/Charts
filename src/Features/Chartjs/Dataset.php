@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Features\Chartjs;
 
 use Illuminate\Support\Collection;
@@ -35,11 +37,11 @@ trait Dataset
      *     $dataset->color('#3490DC');
      *     $dataset->color(['#E3342F', '#38C172']);
      *
-     * @param string|array|Collection $color A CSS color, or a list of them.
+     * @param string|array<int|string, mixed>|Collection<int|string, mixed> $color A CSS color, or a list of them.
      *
      * @return static
      */
-    public function color($color)
+    public function color(string|array|Collection $color): static
     {
         if ($color instanceof Collection) {
             $color = $color->toArray();
@@ -61,11 +63,11 @@ trait Dataset
      *     $dataset->backgroundColor('rgba(52, 144, 220, 0.2)');
      *     $dataset->backgroundColor(['#E3342F', '#38C172']);
      *
-     * @param string|array|Collection $color A CSS color, or a list of them.
+     * @param string|array<int|string, mixed>|Collection<int|string, mixed> $color A CSS color, or a list of them.
      *
      * @return static
      */
-    public function backgroundColor($color)
+    public function backgroundColor(string|array|Collection $color): static
     {
         if ($color instanceof Collection) {
             $color = $color->toArray();
@@ -87,7 +89,7 @@ trait Dataset
      *
      * @return static
      */
-    public function fill(bool $filled)
+    public function fill(bool $filled): static
     {
         return $this->options([
             'fill' => $filled,
@@ -107,7 +109,7 @@ trait Dataset
      *
      * @return static
      */
-    public function lineTension(float $tension)
+    public function lineTension(float $tension): static
     {
         return $this->options([
             'lineTension' => $tension,
@@ -123,11 +125,11 @@ trait Dataset
      *     $dataset->dashed();        // dashes of 5 pixels
      *     $dataset->dashed([10, 5]); // 10 pixels on, 5 off
      *
-     * @param array $dashed Alternating dash and gap lengths in pixels.
+     * @param array<int|string, mixed> $dashed Alternating dash and gap lengths in pixels.
      *
      * @return static
      */
-    public function dashed(array $dashed = [5])
+    public function dashed(array $dashed = [5]): static
     {
         return $this->options([
             'borderDash' => $dashed,
@@ -137,19 +139,19 @@ trait Dataset
     /**
      * Sets the dataset label (Chart.js `label`).
      *
-     * [\ConsoleTVs\Charts\Classes\Chartjs\Dataset::format()] writes the
-     * dataset name as `label` after the options, so the name wins and this
-     * option has no visible effect.
+     * An explicit label takes precedence over the dataset name given to
+     * `dataset()`, which [\ConsoleTVs\Charts\Classes\Chartjs\Dataset::format()]
+     * only uses when no label was set.
      *
      * Example:
      *
      *     $dataset->label('Active users');
      *
-     * @param string $label
+     * @param string $label The legend and tooltip text of the series.
      *
      * @return static
      */
-    public function label($label)
+    public function label(string $label): static
     {
         return $this->options([
             'label' => $label,

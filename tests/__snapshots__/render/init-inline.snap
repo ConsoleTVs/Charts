@@ -7,7 +7,7 @@ function testchartidabcdefghijklm_unpack(data) {
 }
 var testchartidabcdefghijklm_load = function () {
     if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
-                    testchartidabcdefghijklm_create({"columns":[["Users",1,2,3],["Orders",3,2,0]],"type":"line","types":{"Users":"line","Orders":"bar"}})
+                    testchartidabcdefghijklm_create([{"borderWidth":2,"data":[1,2,3],"label":"Users","type":"line"},{"borderWidth":2,"data":[3,2,0],"label":"Orders","type":"bar"}])
             }
 };
 if (document.readyState === "complete") {

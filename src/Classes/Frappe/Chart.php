@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Classes\Frappe;
 
 use ConsoleTVs\Charts\Classes\BaseChart;
@@ -39,7 +41,7 @@ class Chart extends BaseChart
      *
      * @var class-string<\ConsoleTVs\Charts\Classes\DatasetClass>
      */
-    public $dataset = Dataset::class;
+    public string $dataset = Dataset::class;
 
     /**
      * Palette used, in order, for datasets without their own `color`.
@@ -51,7 +53,7 @@ class Chart extends BaseChart
      *
      * @var array<int, string>
      */
-    public $default_colors = [
+    public array $default_colors = [
         '#E3342F', '#F6993F', '#FFED4A', '#38C172', '#4DC0B5', '#3490DC', '#6574CD', '#9561E2', '#F66D9B',
     ];
 
@@ -66,7 +68,7 @@ class Chart extends BaseChart
      *
      * @var array<int, string>
      */
-    public $special_datasets = [
+    public array $special_datasets = [
         'pie', 'percentage',
     ];
 
@@ -74,9 +76,6 @@ class Chart extends BaseChart
      * Creates a Frappe chart wired to the `charts::frappe.container` and
      * `charts::frappe.script` views, with a bar `spaceRatio` of 0.75 as the
      * only default option.
-     *
-     * The constructor returns the result of `options()`, which PHP ignores for
-     * constructors; it is kept to avoid touching behavior.
      *
      * Example:
      *
@@ -90,7 +89,7 @@ class Chart extends BaseChart
         $this->container = 'charts::frappe.container';
         $this->script = 'charts::frappe.script';
 
-        return $this->options([
+        $this->options([
             'barOptions' => [
                 'spaceRatio' => 0.75,
             ],
@@ -98,13 +97,13 @@ class Chart extends BaseChart
     }
 
     /**
-     * Formats the chart options, adding the `colors` option built from the datasets.
+     * Returns the options with the `colors` option built from the datasets.
      *
      * A dataset with its own `color` option uses it; every other dataset takes
      * the next entry of `$default_colors`, wrapping around after the last one.
      * The dataset options are only read, so calling this method repeatedly
-     * always produces the same result; the computed list is stored in
-     * `$options['colors']`.
+     * always produces the same result: the computed list is merged into a copy
+     * of [$options], which stays untouched.
      *
      * Example:
      *
@@ -113,12 +112,9 @@ class Chart extends BaseChart
      *     $chart->formatOptions(false, true);
      *     // ..."colors":["#000000","#E3342F"]...
      *
-     * @param bool $strict   Print `[]` instead of an empty string when there are no options.
-     * @param bool $noBraces Strip the outer braces so the result fits into an object literal.
-     *
-     * @return string
+     * @return array<string, mixed> The options to encode.
      */
-    public function formatOptions(bool $strict = false, bool $noBraces = false)
+    protected function resolveOptions(): array
     {
         $colors = [];
         $default = 0;
@@ -132,10 +128,8 @@ class Chart extends BaseChart
             $colors[] = $this->default_colors[$default++ % count($this->default_colors)];
         }
 
-        $this->options([
+        return array_replace_recursive($this->options, [
             'colors' => $colors,
         ]);
-
-        return parent::formatOptions($strict, $noBraces);
     }
 }

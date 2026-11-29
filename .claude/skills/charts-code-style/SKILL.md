@@ -10,14 +10,15 @@ Rule one: match the surrounding code. The codebase is older than its tooling and
 ## PHP
 
 - Namespaces mirror folders under `src/` (PSR-4 `ConsoleTVs\Charts\` => `src/`): `ConsoleTVs\Charts\Classes\Chartjs\Chart`,
-  `ConsoleTVs\Charts\Features\Chartjs\Chart`. Library folder names are `C3`, `Chartjs`, `Echarts`, `Frappe`,
+  `ConsoleTVs\Charts\Features\Chartjs\Chart`. Library folder names are `Chartjs`, `Echarts`, `Frappe`,
   `Fusioncharts`, `Highcharts` (note the casing; `make:chart` matches the argument case-insensitively against these folders).
 - Every class, trait, method, property and constant has a substantial docblock, private and protected included. See
   "PHPDoc conventions" below; `tests/Arch/DocumentationTest.php` enforces the mechanical part.
-- Public API is untyped where it accepts several shapes; scalar type hints are used where it does not:
-  `public function height(int $height)`, `public function loader(bool $loader)`, `options($options, bool $overwrite = false)`.
-- Setters are fluent and return `$this`, documented `@return static`. Exceptions: `dataset()` returns the new dataset;
-  `container()`/`script()` return a `View` when called with no argument.
+- Every PHP file in `src/` starts with `declare(strict_types=1);`. Everything is natively typed: properties
+  (`public array $labels = []`, `public int|string|null $height = 400`), parameters and return types. Where an input
+  accepts several shapes use a union: `options(array|Collection $options, bool $overwrite = false): static`.
+- Setters are fluent, declared `: static` and documented `@return static`. Exceptions: `dataset()` returns the new
+  dataset; `container()`/`script()` return `\Illuminate\Contracts\View\View|static` (a view when called with no argument).
 - Collection-or-array inputs are normalized at the top of the method (`BaseChart::labels()`):
 
   ```php
@@ -27,13 +28,15 @@ Rule one: match the surrounding code. The codebase is older than its tooling and
   ```
 
 - Constructors of `<Lib>\Chart`: call `parent::__construct()`, set `$this->container` and `$this->script` to
-  `charts::<lib>.container|script`, then `return $this->options([...defaults])` (see `src/Classes/Chartjs/Chart.php`).
-- Feature traits only call `$this->options([...])` (or `$this->displayLegend(...)` etc.) and return its result.
+  `charts::<lib>.container|script`, then `$this->options([...defaults]);` (constructors never return a value; see `src/Classes/Chartjs/Chart.php`).
+- Feature traits only call `$this->options([...])` (or `$this->displayLegend(...)` etc.) and return its result, typed `: static`.
+- Formatting is pure: `format*()` methods compute on copies and never assign to the chart or dataset
+  (see `BaseChart::resolveOptions()` and `formatDatasets()`).
 - Short arrays `[]`, single quotes, `!$x` with no space after `!`, `=>` aligned in multi-line arrays
   (`'data'  => ...`, `'label' => ...`). Pint is configured not to touch these (below).
 - JSON for scripts: encode with `ConsoleTVs\Charts\Support\Json::encode()`, never `json_encode()` directly (it would print
   `Raw` placeholders). Build callbacks with `rawObject()` / `Support\Raw`, never from untrusted input. Do not add new uses of
-  the deprecated `Balping\JsonRaw\*` aliases.
+  `Balping\JsonRaw\*` classes (the aliases were removed in 8.0.0).
 - Errors: plain `\Exception` (`BaseChart::script()`). No custom exception classes.
 
 ## PHPDoc conventions
@@ -49,9 +52,9 @@ Full rules: "Documentation rules" in `AGENTS.md`. The shape of a docblock, in th
 4. `@param type $name Meaning.` for every parameter, with the real name. The type may add detail the signature
    cannot (`array<string, mixed>`, `string|array|Collection`). Say what an accepted range or empty value means.
 5. `@return static` for fluent methods (never `self`: libraries subclass), the concrete type otherwise. Constructors
-   get no `@return`, even where the code does `return $this` (PHP ignores it; the code stays as is until 8.0.0).
+   get no `@return` and never `return` a value.
 6. `@throws` for exceptions the method itself throws, with the condition.
-7. `@deprecated Deprecated since X.Y.Z, removed in 8.0.0 (reason). Use Z.` Never mention a 7.0 release.
+7. `@deprecated Deprecated since X.Y.Z, removed in N.0.0 (reason). Use Z.` Never mention a 7.0 release.
 8. Properties: `@var` with a precise type (`class-string<DatasetClass>` for class names, never `object`) after the
    prose, plus an `Example:` when public. Constants: prose and `@var`.
 
@@ -124,5 +127,6 @@ adding one, never rename an existing one.
 `not_operator_with_successor_space`, `phpdoc_align`, `phpdoc_indent`, `phpdoc_separation`, `phpdoc_trim`.
 `tests/__snapshots__` is excluded. Commands: `composer lint` (check), `composer lint:fix` (write).
 
-PHPStan: `phpstan.neon.dist`, level 5 via Larastan, existing findings in `phpstan-baseline.neon`. New code must not add
-findings; remove baseline entries when you fix what they describe.
+PHPStan: `phpstan.neon.dist`, level 9 via Larastan, no baseline file. New code must not add findings and must not add
+a baseline. Array parameters and returns need value types in the docblock (`array<string, mixed>`, `Collection<int|string, mixed>`).
+The only `ignoreErrors` entry is the `view-string` one for `View::make()` in `BaseChart`; do not add more.

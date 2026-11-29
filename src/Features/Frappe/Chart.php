@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Features\Frappe;
 
 /**
@@ -31,7 +33,7 @@ trait Chart
      *
      * @return static
      */
-    public function title(string $title)
+    public function title(string $title): static
     {
         return $this->options([
             'title' => $title,
@@ -50,7 +52,7 @@ trait Chart
      *
      * @return static
      */
-    public function spaceRatio(float $space = 0.75)
+    public function spaceRatio(float $space = 0.75): static
     {
         return $this->options([
             'barOptions' => [
@@ -71,7 +73,7 @@ trait Chart
      *
      * @return static
      */
-    public function stacked(bool $stacked)
+    public function stacked(bool $stacked): static
     {
         return $this->options([
             'barOptions' => [
@@ -92,7 +94,7 @@ trait Chart
      *
      * @return static
      */
-    public function isNavigable(bool $value)
+    public function isNavigable(bool $value): static
     {
         return $this->options([
             'isNavigable' => $value,
@@ -111,7 +113,7 @@ trait Chart
      *
      * @return static
      */
-    public function valuesOverPoints(bool $value)
+    public function valuesOverPoints(bool $value): static
     {
         return $this->options([
             'valuesOverPoints' => $value,
@@ -130,7 +132,7 @@ trait Chart
      *
      * @return static
      */
-    public function hideDots(bool $value)
+    public function hideDots(bool $value): static
     {
         return $this->options([
             'lineOptions' => [
@@ -140,22 +142,22 @@ trait Chart
     }
 
     /**
-     * Intended to hide the line of line charts, but it currently writes
-     * `lineOptions.hideDots`, exactly like [hideDots()], and not `hideLine`.
+     * Hides the line of line charts and keeps only the dots (Frappe
+     * `lineOptions.hideLine`). It does not touch the dots, see [hideDots()].
      *
      * Example:
      *
-     *     $chart->hideLine(true); // same options as $chart->hideDots(true)
+     *     $chart->hideLine(true); // options: ['lineOptions' => ['hideLine' => true]]
      *
      * @param bool $value True to hide.
      *
      * @return static
      */
-    public function hideLine(bool $value)
+    public function hideLine(bool $value): static
     {
         return $this->options([
             'lineOptions' => [
-                'hideDots' => $value,
+                'hideLine' => $value,
             ],
         ]);
     }
@@ -172,7 +174,7 @@ trait Chart
      *
      * @return static
      */
-    public function heatline(bool $value)
+    public function heatline(bool $value): static
     {
         return $this->options([
             'lineOptions' => [

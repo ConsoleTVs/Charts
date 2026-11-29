@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Classes\Echarts;
 
 use ConsoleTVs\Charts\Classes\DatasetClass;
@@ -35,7 +37,7 @@ class Dataset extends DatasetClass
      *
      * @var array<int, string>
      */
-    public $specialDatasets = ['pie'];
+    public array $specialDatasets = ['pie'];
 
     /**
      * Creates an ECharts dataset. It only forwards to the parent constructor
@@ -47,7 +49,7 @@ class Dataset extends DatasetClass
      *
      * @param string $name   Series name, printed as `name`.
      * @param string $type   ECharts series type, e.g. `line`, `bar`, `pie`; case is ignored.
-     * @param array  $values One value per label.
+     * @param array<int|string, mixed>  $values One value per label.
      */
     public function __construct(string $name, string $type, array $values)
     {
@@ -65,11 +67,11 @@ class Dataset extends DatasetClass
      *     (new Dataset('Users', 'Bar', [1, 2]))->format(['a', 'b']);
      *     // ['data' => [1, 2], 'name' => 'Users', 'type' => 'bar']
      *
-     * @param array $labels The chart labels, used by `pie` series.
+     * @param array<int|string, mixed> $labels The chart labels, used by `pie` series.
      *
-     * @return array
+     * @return array<string, mixed>
      */
-    public function format(array $labels = [])
+    public function format(array $labels = []): array
     {
         return array_merge($this->options, [
             'data' => $this->getValues($labels),
@@ -91,11 +93,11 @@ class Dataset extends DatasetClass
      *     // getValues(['Chrome', 'Firefox'])
      *     // => [['name' => 'Chrome', 'value' => 70], ['name' => 'Firefox', 'value' => 30]]
      *
-     * @param array $labels The chart labels, matched to the values by position.
+     * @param array<int|string, mixed> $labels The chart labels, matched to the values by position.
      *
-     * @return array
+     * @return array<int|string, mixed>
      */
-    protected function getValues(array $labels)
+    protected function getValues(array $labels): array
     {
         if (in_array(strtolower($this->type), $this->specialDatasets)) {
             return Collection::make($this->values)

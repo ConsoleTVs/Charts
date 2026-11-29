@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Commands;
 
 use Illuminate\Console\GeneratorCommand;
@@ -56,7 +58,7 @@ class ChartsCommand extends GeneratorCommand
      *
      * @return string Absolute path of the stub file.
      */
-    protected function getStub()
+    protected function getStub(): string
     {
         return __DIR__.'/stubs/chart.stub';
     }
@@ -82,12 +84,12 @@ class ChartsCommand extends GeneratorCommand
      * @return int Command::SUCCESS, or Command::FAILURE for an unknown
      *             library or when the chart already exists.
      */
-    public function handle() // @phpstan-ignore method.childReturnType
+    public function handle(): int // @phpstan-ignore method.childReturnType
     {
         $this->line('[Charts] Creating chart...');
 
         if ($this->resolveLibrary() === null) {
-            $this->error('Unknown library "'.($this->argument('library') ?: config('charts.default_library')).'". '
+            $this->error('Unknown library "'.$this->requestedLibrary().'". '
                 .'Available libraries: '.implode(', ', $this->libraries()).'.');
 
             return self::FAILURE;
@@ -116,20 +118,34 @@ class ChartsCommand extends GeneratorCommand
      *
      * @return string The PHP source of the new chart class.
      */
-    protected function buildClass($name)
+    protected function buildClass($name): string
     {
-        return str_replace('Library', $this->resolveLibrary(), parent::buildClass($name));
+        return str_replace('Library', (string) $this->resolveLibrary(), parent::buildClass($name));
     }
 
     /**
      * Lists the available libraries: the folder names inside `src/Classes`,
      * which are also the namespace segments of the chart classes.
      *
-     * @return array<int, string> For example `['C3', 'Chartjs', ...]`.
+     * @return array<int, string> For example `['Chartjs', 'Echarts', ...]`.
      */
     protected function libraries(): array
     {
-        return array_map('basename', glob(__DIR__.'/../Classes/*', GLOB_ONLYDIR));
+        return array_map('basename', glob(__DIR__.'/../Classes/*', GLOB_ONLYDIR) ?: []);
+    }
+
+    /**
+     * Returns the library the user asked for: the `library` argument, or the
+     * `charts.default_library` config value when it is omitted. The value is
+     * not validated here, see [resolveLibrary()].
+     *
+     * @return string The raw requested name; empty when neither is a string.
+     */
+    protected function requestedLibrary(): string
+    {
+        $library = $this->argument('library') ?: config('charts.default_library');
+
+        return is_string($library) ? $library : '';
     }
 
     /**
@@ -142,7 +158,7 @@ class ChartsCommand extends GeneratorCommand
      */
     protected function resolveLibrary(): ?string
     {
-        $library = strtolower((string) ($this->argument('library') ?: config('charts.default_library')));
+        $library = strtolower($this->requestedLibrary());
 
         foreach ($this->libraries() as $name) {
             if (strtolower($name) === $library) {
@@ -162,7 +178,7 @@ class ChartsCommand extends GeneratorCommand
      *
      * @return string
      */
-    protected function getDefaultNamespace($rootNamespace)
+    protected function getDefaultNamespace($rootNamespace): string
     {
         return $rootNamespace.'\Charts';
     }
@@ -171,9 +187,9 @@ class ChartsCommand extends GeneratorCommand
      * Declares the command arguments: the required class `name` and the
      * optional `library`, which falls back to `charts.default_library`.
      *
-     * @return array Symfony argument definitions, `[name, mode, description]`.
+     * @return array<int, array{0: string, 1: int, 2: string}> Symfony argument definitions, `[name, mode, description]`.
      */
-    protected function getArguments()
+    protected function getArguments(): array
     {
         return [
             ['name', InputArgument::REQUIRED, 'The name of the chart file'],

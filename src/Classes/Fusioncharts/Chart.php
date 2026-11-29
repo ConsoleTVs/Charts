@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Classes\Fusioncharts;
 
 use ConsoleTVs\Charts\Classes\BaseChart;
 use ConsoleTVs\Charts\Features\Fusioncharts\Chart as ChartFeatures;
-use Illuminate\Support\Collection;
+use ConsoleTVs\Charts\Support\Json;
 
 /**
  * Chart rendered with FusionCharts (`new FusionCharts({...}).render()`).
@@ -40,7 +42,7 @@ class Chart extends BaseChart
      *
      * @var class-string<\ConsoleTVs\Charts\Classes\DatasetClass>
      */
-    public $dataset = Dataset::class;
+    public string $dataset = Dataset::class;
 
     /**
      * Chart types that are used as the FusionCharts chart type as they are.
@@ -53,7 +55,7 @@ class Chart extends BaseChart
      *
      * @var array<int, string>
      */
-    public $keepType = ['pie2d', 'doughnut2d'];
+    public array $keepType = ['pie2d', 'doughnut2d'];
 
     /**
      * The FusionCharts multi series chart type used when the chart type is
@@ -66,15 +68,12 @@ class Chart extends BaseChart
      *
      * @var string
      */
-    public $comboType = 'mscombi2d';
+    public string $comboType = 'mscombi2d';
 
     /**
      * Creates a FusionCharts chart wired to the `charts::fusioncharts.container`
      * and `charts::fusioncharts.script` views, with a plain white, borderless,
      * flat look as default options.
-     *
-     * The constructor returns the result of `options()`, which PHP ignores for
-     * constructors; it is kept to avoid touching behavior.
      *
      * Example:
      *
@@ -88,7 +87,7 @@ class Chart extends BaseChart
         $this->container = 'charts::fusioncharts.container';
         $this->script = 'charts::fusioncharts.script';
 
-        return $this->options([
+        $this->options([
             'bgColor'                 => '#ffffff',
             'borderAlpha'             => 0,
             'canvasBorderAlpha'       => 0,
@@ -113,8 +112,9 @@ class Chart extends BaseChart
     /**
      * Formats the labels as FusionCharts categories: `[{"label": "Jan"}, ...]`.
      *
-     * Unlike [BaseChart::formatLabels()] this uses `Collection::toJson()`
-     * with default flags, so it does not apply the script safe escaping.
+     * Like [BaseChart::formatLabels()] it encodes with [Json::encode()] and
+     * the script safe flags, so `<`, `>`, `&` and quotes in a label are
+     * written as `\uXXXX` escapes and cannot close the `<script>` element.
      *
      * Example:
      *
@@ -123,12 +123,11 @@ class Chart extends BaseChart
      *
      * @return string
      */
-    public function formatLabels()
+    public function formatLabels(): string
     {
-        return Collection::make($this->labels)
-            ->map(function ($label) {
-                return ['label' => $label];
-            })
-            ->toJson();
+        return Json::encode(
+            array_map(fn ($label) => ['label' => $label], $this->labels),
+            self::SCRIPT_JSON_FLAGS
+        );
     }
 }

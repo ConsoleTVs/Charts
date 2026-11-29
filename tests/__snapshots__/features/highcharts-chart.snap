@@ -45,13 +45,13 @@
             "text": null
         },
         "legend": {
-            "enabled": true
+            "enabled": false
         },
         "xAxis": {
-            "visible": true
+            "visible": false
         },
         "yAxis": {
-            "visible": true
+            "visible": false
         }
     },
     "minimalist#on": {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Classes;
 
 use Illuminate\Support\Collection;
@@ -36,7 +38,7 @@ class DatasetClass
      *
      * @var string
      */
-    public $name = 'Undefined';
+    public string $name = 'Undefined';
 
     /**
      * The series type as the JavaScript library names it, for example `line`,
@@ -50,7 +52,7 @@ class DatasetClass
      *
      * @var string
      */
-    public $type = '';
+    public string $type = '';
 
     /**
      * The series values, one per chart label.
@@ -63,9 +65,9 @@ class DatasetClass
      *     $dataset->values([1, 2, 3]);
      *     $dataset->values; // [1, 2, 3]
      *
-     * @var array
+     * @var array<int|string, mixed>
      */
-    public $values = [];
+    public array $values = [];
 
     /**
      * Library specific series options, merged into the formatted dataset.
@@ -79,9 +81,9 @@ class DatasetClass
      *     $dataset->options(['borderWidth' => 3]);
      *     $dataset->options; // ['borderWidth' => 3]
      *
-     * @var array
+     * @var array<string, mixed>
      */
-    public $options = [];
+    public array $options = [];
 
     /**
      * Color used for pie like points (Fusioncharts, Highcharts) that have no
@@ -93,14 +95,12 @@ class DatasetClass
      *
      * @var string
      */
-    public $undefinedColor = '#22292F';
+    public string $undefinedColor = '#22292F';
 
     /**
      * Creates a dataset with the given name, type and values.
      *
-     * The constructor ends with `return $this`, which PHP ignores for
-     * constructors; it is kept so existing subclasses that copy the pattern
-     * keep working. Subclasses seed their default options here.
+     * Subclasses seed their default options here.
      *
      * Example:
      *
@@ -108,15 +108,13 @@ class DatasetClass
      *
      * @param string $name   Series name.
      * @param string $type   Series type, e.g. `line`.
-     * @param array  $values One value per label.
+     * @param array<int|string, mixed>  $values One value per label.
      */
     public function __construct(string $name, string $type, array $values)
     {
         $this->name = $name;
         $this->type = $type;
         $this->values = $values;
-
-        return $this;
     }
 
     /**
@@ -130,7 +128,7 @@ class DatasetClass
      *
      * @return static
      */
-    public function type(string $type)
+    public function type(string $type): static
     {
         $this->type = $type;
 
@@ -146,11 +144,11 @@ class DatasetClass
      *
      *     $dataset->values(collect([4, 5, 6]));
      *
-     * @param array|Collection $values One value per label.
+     * @param array<int|string, mixed>|Collection<int|string, mixed> $values One value per label.
      *
      * @return static
      */
-    public function values($values)
+    public function values(array|Collection $values): static
     {
         if ($values instanceof Collection) {
             $values = $values->toArray();
@@ -174,12 +172,12 @@ class DatasetClass
      *     $dataset->options(['borderDash' => [5, 5]]);
      *     $dataset->options(['borderWidth' => 1], true); // replaces everything
      *
-     * @param array|Collection $options   Options in the JavaScript library's naming.
+     * @param array<string, mixed>|Collection<string, mixed> $options   Options in the JavaScript library's naming.
      * @param bool             $overwrite Replace the options instead of merging into them.
      *
      * @return static
      */
-    public function options($options, bool $overwrite = false)
+    public function options(array|Collection $options, bool $overwrite = false): static
     {
         if ($options instanceof Collection) {
             $options = $options->toArray();
@@ -198,9 +196,10 @@ class DatasetClass
      * Pads the values with zeros up to the given count, and optionally cuts
      * them down to it.
      *
-     * [BaseChart::formatDatasets()] calls it with the number of labels, so a
-     * dataset shorter than the labels still renders. It mutates [$values]. By
-     * default longer datasets are left alone; `$strict` truncates them.
+     * [BaseChart::formatDatasets()] calls it, on a copy of the dataset, with
+     * the number of labels, so a dataset shorter than the labels still
+     * renders. It mutates [$values] of the dataset it is called on. By default
+     * longer datasets are left alone; `$strict` truncates them.
      *
      * Example:
      *
@@ -213,7 +212,7 @@ class DatasetClass
      *
      * @return void
      */
-    public function matchValues(int $values, bool $strict = false)
+    public function matchValues(int $values, bool $strict = false): void
     {
         while (count($this->values) < $values) {
             array_push($this->values, 0);
@@ -222,5 +221,33 @@ class DatasetClass
         if ($strict) {
             $this->values = array_slice($this->values, 0, $values);
         }
+    }
+
+    /**
+     * Converts the dataset to the array the JavaScript library expects.
+     *
+     * The base implementation is a neutral shape (`data`, `name`, `type`
+     * written after the options); every library dataset overrides it with its
+     * own keys. [BaseChart::formatDatasets()] calls it once per dataset with
+     * the chart labels and JSON encodes the result, so values may be [Raw]
+     * objects. It must not modify the dataset, so repeated calls give the
+     * same array.
+     *
+     * Example:
+     *
+     *     (new DatasetClass('Users', 'line', [1, 2]))->format();
+     *     // ['data' => [1, 2], 'name' => 'Users', 'type' => 'line']
+     *
+     * @param array<int|string, mixed> $labels The chart labels, for the types that pair values with them.
+     *
+     * @return array<string, mixed> The formatted dataset, ready for `json_encode()`.
+     */
+    public function format(array $labels = []): array
+    {
+        return array_merge($this->options, [
+            'data' => $this->values,
+            'name' => $this->name,
+            'type' => $this->type,
+        ]);
     }
 }

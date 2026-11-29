@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Classes\Highcharts;
 
 use ConsoleTVs\Charts\Classes\DatasetClass;
 use ConsoleTVs\Charts\Features\Highcharts\Dataset as DatasetFeatures;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
@@ -36,7 +39,7 @@ class Dataset extends DatasetClass
      *
      * @var array<int, string>
      */
-    public $specialDatasets = ['pie'];
+    public array $specialDatasets = ['pie'];
 
     /**
      * Creates a Highcharts dataset. It only forwards to the parent
@@ -48,7 +51,7 @@ class Dataset extends DatasetClass
      *
      * @param string $name   Series name, printed as `name`.
      * @param string $type   Highcharts series type, e.g. `line`, `column`, `pie`; case is ignored.
-     * @param array  $values One value per label.
+     * @param array<int|string, mixed>  $values One value per label.
      */
     public function __construct(string $name, string $type, array $values)
     {
@@ -66,11 +69,11 @@ class Dataset extends DatasetClass
      *     (new Dataset('Users', 'Column', [1, 2]))->format(['a', 'b']);
      *     // ['data' => [1, 2], 'name' => 'Users', 'type' => 'column']
      *
-     * @param array $labels The chart labels, used by `pie` series.
+     * @param array<int|string, mixed> $labels The chart labels, used by `pie` series.
      *
-     * @return array
+     * @return array<string, mixed>
      */
-    public function format(array $labels = [])
+    public function format(array $labels = []): array
     {
         return array_merge($this->options, [
             'data' => $this->formatValues($labels),
@@ -91,11 +94,11 @@ class Dataset extends DatasetClass
      *     // 'pie' with [70, 30] and labels ['Chrome', 'Firefox']
      *     // => [['name' => 'Chrome', 'y' => 70, 'color' => '#22292F'], ['name' => 'Firefox', 'y' => 30, 'color' => '#22292F']]
      *
-     * @param array $labels The chart labels, matched to the values by position.
+     * @param array<int|string, mixed> $labels The chart labels, matched to the values by position.
      *
-     * @return array
+     * @return array<int|string, mixed>
      */
-    protected function formatValues(array $labels)
+    protected function formatValues(array $labels): array
     {
         if (in_array(strtolower($this->type), $this->specialDatasets)) {
             $colors = $this->getColors($labels);
@@ -129,13 +132,13 @@ class Dataset extends DatasetClass
      *     // color option ['#E3342F'], two labels
      *     // getColors(['a', 'b'])->all() => ['#E3342F', '#22292F']
      *
-     * @param array $labels The chart labels; their count is the number of colors returned.
+     * @param array<int|string, mixed> $labels The chart labels; their count is the number of colors returned.
      *
-     * @return Collection
+     * @return Collection<int|string, mixed>
      */
-    protected function getColors(array $labels)
+    protected function getColors(array $labels): Collection
     {
-        $colors = Collection::make(array_key_exists('color', $this->options) ? $this->options['color'] : []);
+        $colors = Collection::make(Arr::wrap($this->options['color'] ?? []));
 
         while ($colors->count() < count($labels)) {
             $colors->push($this->undefinedColor);

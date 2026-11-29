@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Classes\Chartjs;
 
 use ConsoleTVs\Charts\Classes\DatasetClass;
@@ -35,7 +37,7 @@ class Dataset extends DatasetClass
      *
      * @param string $name   Series name, printed as `label`.
      * @param string $type   Chart.js type, e.g. `line`, `bar`, `pie`.
-     * @param array  $values One value per label.
+     * @param array<int|string, mixed>  $values One value per label.
      */
     public function __construct(string $name, string $type, array $values)
     {
@@ -50,20 +52,28 @@ class Dataset extends DatasetClass
      * Formats the dataset as a Chart.js dataset object.
      *
      * The dataset options come first and `data`, `label` and `type` are
-     * written last, so an option named like one of them cannot override it.
+     * written after them, so an option named `data` or `type` cannot override
+     * them. The exception is `label`: an explicit `label` option (set with
+     * `label()` or `options(['label' => ...])`) wins over the dataset name,
+     * which is only the fallback.
      *
      * Example:
      *
      *     (new Dataset('Users', 'line', [1, 2]))->format();
      *     // ['borderWidth' => 2, 'data' => [1, 2], 'label' => 'Users', 'type' => 'line']
      *
-     * @return array
+     *     (new Dataset('Users', 'line', [1, 2]))->label('Active users')->format()['label'];
+     *     // "Active users"
+     *
+     * @param array<int|string, mixed> $labels Unused: Chart.js takes the labels from the chart, not the dataset.
+     *
+     * @return array<string, mixed>
      */
-    public function format()
+    public function format(array $labels = []): array
     {
         return array_merge($this->options, [
             'data'  => $this->values,
-            'label' => $this->name,
+            'label' => $this->options['label'] ?? $this->name,
             'type'  => $this->type,
         ]);
     }

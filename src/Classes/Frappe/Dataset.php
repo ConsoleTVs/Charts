@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Classes\Frappe;
 
 use ConsoleTVs\Charts\Classes\DatasetClass;
@@ -33,7 +35,7 @@ class Dataset extends DatasetClass
      *
      * @param string $name   Series name, printed as `name`.
      * @param string $type   Frappe chart type, e.g. `line`, `bar`, `pie`, `percentage`.
-     * @param array  $values One value per label.
+     * @param array<int|string, mixed>  $values One value per label.
      */
     public function __construct(string $name, string $type, array $values)
     {
@@ -51,9 +53,11 @@ class Dataset extends DatasetClass
      *     (new Dataset('Users', 'bar', [1, 2]))->format();
      *     // ['values' => [1, 2], 'name' => 'Users', 'chartType' => 'bar']
      *
-     * @return array
+     * @param array<int|string, mixed> $labels Unused: Frappe takes the labels from the chart, not the dataset.
+     *
+     * @return array<string, mixed>
      */
-    public function format()
+    public function format(array $labels = []): array
     {
         return array_merge(array_diff_key($this->options, ['color' => true]), [
             'values'     => $this->values,

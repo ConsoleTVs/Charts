@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Charts\Features\Highcharts;
 
 /**
@@ -30,7 +32,7 @@ trait Chart
      *
      * @return static
      */
-    public function displayAxes(bool $axes)
+    public function displayAxes(bool $axes): static
     {
         return $this->options([
             'xAxis' => [
@@ -54,7 +56,7 @@ trait Chart
      *
      * @return static
      */
-    public function displayLegend(bool $legend)
+    public function displayLegend(bool $legend): static
     {
         return $this->options([
             'legend' => [
@@ -75,7 +77,7 @@ trait Chart
      *
      * @return static
      */
-    public function labelsRotation(float $angle)
+    public function labelsRotation(float $angle): static
     {
         return $this->options([
             'xAxis' => [
@@ -89,20 +91,20 @@ trait Chart
     /**
      * Hides or restores the legend and the axes at once.
      *
-     * Note the inverted meaning and the default: `true` hides them, and the
-     * default `false` shows them, so a bare `minimalist()` call changes
-     * nothing visible. It calls [displayLegend()] and [displayAxes()] with
-     * the opposite value.
+     * Note the inverted meaning of the argument, the same in every library:
+     * `true` (the default) hides them, `false` shows them. It calls
+     * [displayLegend()] and [displayAxes()] with the opposite value.
      *
      * Example:
      *
-     *     $chart->minimalist(true); // no legend, no axes
+     *     $chart->minimalist();      // no legend, no axes
+     *     $chart->minimalist(false); // legend and axes visible again
      *
      * @param bool $display True to hide the legend and axes, false to show them.
      *
      * @return static
      */
-    public function minimalist(bool $display = false)
+    public function minimalist(bool $display = true): static
     {
         $this->displayLegend(!$display);
 
@@ -121,7 +123,7 @@ trait Chart
      *
      * @return static
      */
-    public function label(string $label)
+    public function label(string $label): static
     {
         return $this->options([
             'yAxis' => [
@@ -144,7 +146,7 @@ trait Chart
      *
      * @return static
      */
-    public function title(string $title)
+    public function title(string $title): static
     {
         return $this->options([
             'title' => [
@@ -166,7 +168,7 @@ trait Chart
      *
      * @return static
      */
-    public function doughnut(int $size = 50)
+    public function doughnut(int $size = 50): static
     {
         return $this->options([
             'plotOptions' => [
