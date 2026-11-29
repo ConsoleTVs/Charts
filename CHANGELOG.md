@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- The documentation website in `docs/` (Astro Starlight): 8.x and 6.x with a version selector, one page per library with
+  helper tables generated from `src/Features`, guides, the Livewire, Inertia, Turbo and View Transitions integrations,
+  the upgrade guide, `llms.txt`, a raw markdown version of every page, search, SEO metadata, and CI checks for internal
+  links and accessibility. It is not part of the Composer archive (`export-ignore`).
+
 ## [8.0.0] - 2026-11-29
 
 8.0.0 is a major release. Every breaking change below, with the migration, is in [UPGRADE.md](UPGRADE.md). The number 7

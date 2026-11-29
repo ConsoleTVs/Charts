@@ -1,0 +1,64 @@
+---
+title: Charts 6.x
+description: Documentation of the 6.x maintenance line of the Charts Laravel package - PHP 8.2+, Laravel 11 to 13, Chart.js (v2 layout), ECharts, Highcharts, Frappe, FusionCharts and C3.
+template: splash
+hero:
+  tagline: The maintenance line of Charts for Laravel. It receives security and bug fixes only; new projects should use 8.x.
+  image:
+    file: ../../../assets/logo.svg
+  actions:
+    - text: Get started with 6.x
+      link: /v6/getting-started/introduction/
+      icon: right-arrow
+    - text: Use 8.x instead
+      link: /getting-started/introduction/
+      variant: minimal
+    - text: Upgrade to 8.0
+      link: /upgrading/6x-to-8/
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Quick start
+
+```bash
+composer require consoletvs/charts:^6.0
+php artisan make:chart SalesChart chartjs
+```
+
+```php
+$chart = new \App\Charts\SalesChart;
+$chart->labels(['Jan', 'Feb', 'Mar'])->dataset('Users', 'line', [10, 20, 15]);
+
+return view('dashboard', ['chart' => $chart]);
+```
+
+```blade
+<script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+{!! $chart->container() !!}
+{!! $chart->script() !!}
+```
+
+6.x needs PHP 8.2 or newer and Laravel 11, 12 or 13.
+
+## What 6.x has
+
+<CardGrid>
+  <Card title="Six libraries" icon="bars">
+    Chart.js (the v2 option layout), ECharts, Highcharts, Frappe Charts, FusionCharts and C3 (deprecated).
+  </Card>
+  <Card title="AJAX loading" icon="random">
+    `load()`, `api()` and `apiWithLabels()` with a loading animation and `<id>_refresh()`.
+  </Card>
+  <Card title="Presets" icon="setting">
+    Fluent helpers for each library, and `options()` for anything the library supports.
+  </Card>
+</CardGrid>
+
+<CardGrid>
+  <LinkCard title="Libraries in 6.x" href="/v6/libraries/overview/" description="Versions, CDN tags and helpers." />
+  <LinkCard title="Upgrade to 8.0" href="/upgrading/6x-to-8/" description="Every breaking change, with the change you need to make." />
+</CardGrid>
+
+Which version should you use? See [Versions and support](/project/versions/).

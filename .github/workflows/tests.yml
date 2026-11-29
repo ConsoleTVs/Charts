@@ -222,12 +222,94 @@ jobs:
             tests/js/e2e-results
           retention-days: 7
 
+  # The documentation site (docs/, Astro Starlight): generated files are up to date, type check, production build
+  # (which also runs the internal link validator, strict) and an axe accessibility pass over every built page.
+  docs-build:
+    name: Docs (build, links, a11y)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # "Last updated" dates come from the git history of every page.
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: docs/.nvmrc
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Library helper tables, the Inertia helper, the changelog, security and upgrade pages are generated from the
+      # PHP source and the repository documents; a stale committed copy fails here (fix: `npm run generate`).
+      - name: Check generated pages are up to date
+        run: npm run generate:check
+
+      - name: Type check
+        run: npm run check
+
+      - name: Build (includes the strict internal link validator)
+        run: npm run build
+        env:
+          DOCS_SITE_URL: https://charts.erik.cat
+
+      - name: Install Chromium for the accessibility check
+        run: npx playwright install --with-deps chromium
+
+      - name: Accessibility check (axe) and no external requests
+        run: npm run a11y
+
+      - name: Upload the built site for the external link check
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-dist
+          path: docs/dist
+          retention-days: 3
+
+  # External links of the built site. Report only (not in ci-passed): third party sites rate limit, time out and
+  # change, and a flaky check must not block merges. Rate limited answers (429) are accepted and failures are retried;
+  # internal links are already validated strictly in docs-build.
+  docs-links-external:
+    name: Docs (external links, report only)
+    needs: docs-build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: docs-dist
+          path: docs/dist
+
+      - name: Restore the link check cache
+        uses: actions/cache@v6
+        with:
+          path: .lycheecache
+          key: lychee-${{ github.run_id }}
+          restore-keys: lychee-
+
+      - name: Check external links
+        uses: lycheeverse/lychee-action@v2
+        continue-on-error: true
+        with:
+          args: --config docs/lychee.toml --cache --max-cache-age 1d 'docs/dist/**/*.html'
+          fail: true
+
   # Single stable check name for branch protection: it fails when any job
-  # above failed, was cancelled or was skipped.
+  # above failed, was cancelled or was skipped. The external link report is
+  # deliberately not part of it.
   ci-passed:
     name: ci-passed
     if: always()
-    needs: [tests, phpstan, pint, e2e]
+    needs: [tests, phpstan, pint, e2e, docs-build]
     runs-on: ubuntu-latest
 
     steps:

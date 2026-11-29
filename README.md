@@ -49,12 +49,18 @@ return view('dashboard', ['chart' => $chart]);
 ```
 
 Livewire live updates (`$this->dispatch('charts:update', ...$chart->updatePayload())`) and Inertia props are covered in
-"Blade component, Livewire and Inertia" of [UPGRADE.md](UPGRADE.md).
+the [Livewire](https://charts.erik.cat/integrations/livewire/) and [Inertia](https://charts.erik.cat/integrations/inertia/)
+guides.
 
 ## Documentation
 
-The full documentation for 8.x is coming and will be linked here. Until then, the docblocks of the classes in `src/`
-and the `README.md` of each folder are the reference. The documentation of 6.x is at [charts.erik.cat](https://charts.erik.cat).
+The documentation for 8.x and 6.x is at [charts.erik.cat](https://charts.erik.cat) (a version selector is in the header).
+Its source is the [`docs/`](docs/) folder (Astro Starlight; see [`docs/README.md`](docs/README.md) to run it). Every
+public method in `src/` also has a docblock with an example, and each folder under `src/` has a `README.md`.
+
+- [Getting started](https://charts.erik.cat/getting-started/introduction/) and the [libraries](https://charts.erik.cat/libraries/overview/)
+- [Upgrading from 6.x](https://charts.erik.cat/upgrading/6x-to-8/) ([UPGRADE.md](UPGRADE.md))
+- For AI agents: [`/llms.txt`](https://charts.erik.cat/llms.txt) and [`/llms-full.txt`](https://charts.erik.cat/llms-full.txt)
 
 ## License
 

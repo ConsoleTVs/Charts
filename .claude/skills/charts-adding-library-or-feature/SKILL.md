@@ -27,6 +27,10 @@ Read `charts-architecture` first. Additions must be backward compatible (see AGE
    `tests/Unit/LibraryFeaturesTest.php` (use `'name#variant'` keys for extra argument sets), run
    `UPDATE_SNAPSHOTS=1 composer test`, and review `tests/__snapshots__/features/<lib>-chart.snap`.
 4. If it changes rendering (e.g. a new view variable), also update the affected `tests/__snapshots__/render/*` and explain why.
+5. Docs: the helper tables of `docs/src/content/docs/libraries/<lib>.md` are generated from the docblocks, so a good
+   docblock (first sentence plus an `Example:` whose first line calls the method) IS the documentation. Run
+   `npm run generate --prefix docs` and commit the changed page (CI runs `npm run generate:check`). Add a note to the
+   page only for behavior the table cannot say.
 
 ## B. New chart library `Foo`
 
@@ -61,10 +65,19 @@ Folder and namespace segment is `Foo` (capitalized like the others); view folder
    resolved options, and that `<id>_refresh()` replaces data and labels). Also add it to the end-to-end suite: `Demo` in `workbench/app/Support/Demo.php`, `LIBRARIES` and the label reader in `tests/js/e2e/fixtures.js`. `RealLibraryTest` also dispatches a `charts:update` event per library (add the library to `$classes`); add its CDN URL to `BaseChart::LIBRARY_CDN` and, if its labels are not a plain list, override `exportLabels()`.
 8. `UPDATE_SNAPSHOTS=1 composer test`; review every new snapshot under `tests/__snapshots__/render/foo-*` and `features/foo-*`
    (container, script inline, script API, script API without datasets, custom container).
-9. `composer test && composer analyse && composer lint`. Mention the library in `README.md` only if the maintainer asks.
+9. Docs (required, `docs/README.md` explains the site): copy `docs/src/content/docs/libraries/chartjs.md` to
+   `libraries/foo.md` (title, `sidebar.order`, the facts table with the `make:chart` key, class and supported major, the
+   CDN tag, an example, dataset types, license or attribution notes, and the two `<!-- generated:helpers -->` markers),
+   add the library to the tables of `libraries/overview.md`, `getting-started/configuration.md` (accepted
+   `default_library` values), `getting-started/introduction.md`, `guides/creating-charts.md` (the `Library` argument),
+   `integrations/inertia.md` (the `library` row) and the home page cards (`index.mdx`), and to `src/pages/llms.txt.ts`
+   if it names the libraries. Run `npm run generate --prefix docs`, then `npm run build --prefix docs` (strict link
+   validation). The 6.x docs are frozen: never add a library there.
+10. `composer test && composer analyse && composer lint`. Mention the library in `README.md` only if the maintainer asks.
 
 ## Checklist
 
 - Public names (`<id>_create`, `window.<id>`, `<id>_refresh`, `<id>_loader`) follow the contract.
 - No new required `composer.json` dependency without discussion.
+- A new library has a docs page and a changed helper has its docblock regenerated into the docs (see steps 5 and 9).
 - New public properties are snake_case or camelCase to match their neighbours, documented with `@var`.

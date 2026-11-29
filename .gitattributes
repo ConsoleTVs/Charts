@@ -14,3 +14,5 @@
 /phpstan.neon.dist export-ignore
 /phpunit.xml.dist export-ignore
 /pint.json export-ignore
+/docs export-ignore
+/docs-snippets export-ignore

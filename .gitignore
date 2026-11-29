@@ -8,3 +8,7 @@ composer.lock
 /tests/js/node_modules
 /tests/js/e2e-report
 /tests/js/e2e-results
+
+/docs/node_modules
+/docs/dist
+/docs/.astro

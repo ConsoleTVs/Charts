@@ -1,0 +1,9 @@
+{
+  "sidebar": [
+    { "label": "Getting started", "items": [{ "autogenerate": { "directory": "getting-started" } }] },
+    { "label": "Guides", "items": [{ "autogenerate": { "directory": "guides" } }] },
+    { "label": "Libraries", "items": [{ "autogenerate": { "directory": "libraries" } }] },
+    { "label": "Project", "items": [{ "autogenerate": { "directory": "project" } }] }
+  ],
+  "excluded": []
+}
