@@ -2,14 +2,34 @@
 
 namespace ConsoleTVs\Charts\Features\Frappe;
 
+/**
+ * Fluent Frappe Charts helpers for [\ConsoleTVs\Charts\Classes\Frappe\Chart].
+ *
+ * Each method writes one Frappe Charts constructor option (`title`,
+ * `barOptions`, `lineOptions`, ...) through `options()` and returns the
+ * chart. The trait relies on the host class providing `options()`
+ * ([\ConsoleTVs\Charts\Classes\BaseChart]).
+ *
+ * Example:
+ *
+ *     $chart = new \ConsoleTVs\Charts\Classes\Frappe\Chart;
+ *     $chart->title('Sales')->stacked(true)->valuesOverPoints(true);
+ *
+ * @see \ConsoleTVs\Charts\Classes\Frappe\Chart
+ */
 trait Chart
 {
     /**
-     * Add a title to the Chart.
+     * Sets the title printed above the chart (Frappe `title`), replacing
+     * any previous one.
      *
-     * @param string $title
+     * Example:
      *
-     * @return void
+     *     $chart->title('Sales');
+     *
+     * @param string $title The title text.
+     *
+     * @return static
      */
     public function title(string $title)
     {
@@ -19,11 +39,16 @@ trait Chart
     }
 
     /**
-     * Determines the spaceRatio of the bars.
+     * Sets how much empty space separates the bars of an axis chart (Frappe
+     * `barOptions.spaceRatio`).
      *
-     * @param float $space
+     * Example:
      *
-     * @return self
+     *     $chart->spaceRatio(0.5);
+     *
+     * @param float $space Fraction of the bar width left empty; the library default here is 0.75.
+     *
+     * @return static
      */
     public function spaceRatio(float $space = 0.75)
     {
@@ -35,11 +60,16 @@ trait Chart
     }
 
     /**
-     * Determines if the bars are stacked.
+     * Stacks the bars of the datasets on top of each other (Frappe
+     * `barOptions.stacked`).
      *
-     * @param bool $stacked
+     * Example:
      *
-     * @return self
+     *     $chart->stacked(true);
+     *
+     * @param bool $stacked True to stack the bars.
+     *
+     * @return static
      */
     public function stacked(bool $stacked)
     {
@@ -51,11 +81,16 @@ trait Chart
     }
 
     /**
-     * Makes the chart interactive with arrow keys and highlights the current active data point.
+     * Makes the chart navigable with the arrow keys, highlighting the active
+     * data point (Frappe `isNavigable`).
      *
-     * @param bool $stacked
+     * Example:
      *
-     * @return self
+     *     $chart->isNavigable(true);
+     *
+     * @param bool $value True to enable keyboard navigation.
+     *
+     * @return static
      */
     public function isNavigable(bool $value)
     {
@@ -65,11 +100,16 @@ trait Chart
     }
 
     /**
-     * To display data values over bars or dots in an axis graph.
+     * Prints the data values above the bars or dots of an axis chart (Frappe
+     * `valuesOverPoints`).
      *
-     * @param bool $stacked
+     * Example:
      *
-     * @return self
+     *     $chart->valuesOverPoints(true);
+     *
+     * @param bool $value True to show the values.
+     *
+     * @return static
      */
     public function valuesOverPoints(bool $value)
     {
@@ -79,11 +119,16 @@ trait Chart
     }
 
     /**
-     * Determines if the lines will show a dot.
+     * Hides the dots drawn on every point of a line chart (Frappe
+     * `lineOptions.hideDots`).
      *
-     * @param bool $value
+     * Example:
      *
-     * @return self
+     *     $chart->hideDots(true);
+     *
+     * @param bool $value True to hide the dots.
+     *
+     * @return static
      */
     public function hideDots(bool $value)
     {
@@ -95,11 +140,16 @@ trait Chart
     }
 
     /**
-     * Determines if the line will be hidden.
+     * Intended to hide the line of line charts, but it currently writes
+     * `lineOptions.hideDots`, exactly like [hideDots()], and not `hideLine`.
      *
-     * @param bool $value
+     * Example:
      *
-     * @return self
+     *     $chart->hideLine(true); // same options as $chart->hideDots(true)
+     *
+     * @param bool $value True to hide.
+     *
+     * @return static
      */
     public function hideLine(bool $value)
     {
@@ -111,11 +161,16 @@ trait Chart
     }
 
     /**
-     * Determines if the line will be a heatline.
+     * Colors the line with a gradient following the values (Frappe
+     * `lineOptions.heatline`).
      *
-     * @param bool $value
+     * Example:
      *
-     * @return self
+     *     $chart->heatline(true);
+     *
+     * @param bool $value True to enable the heatline.
+     *
+     * @return static
      */
     public function heatline(bool $value)
     {

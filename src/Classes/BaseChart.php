@@ -7,12 +7,39 @@ use ConsoleTVs\Charts\Support\Raw;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\View;
 
+/**
+ * Library independent chart: holds all the state and the fluent setters, and
+ * renders the `charts::<lib>.container` / `charts::<lib>.script` views.
+ *
+ * You normally extend a library subclass (for example
+ * [\ConsoleTVs\Charts\Classes\Chartjs\Chart]) rather than this class. The
+ * subclass picks the view names, the dataset class and the default options;
+ * this class does everything else: it stores the labels, datasets, options and
+ * loading settings in public properties, and its `format*()` methods turn that
+ * state into the JavaScript fragments the Blade views print.
+ *
+ * Every setter returns the chart, so calls chain. The only exceptions are
+ * [dataset()], which returns the new dataset, and [container()] / [script()],
+ * which return the rendered view when called without arguments.
+ *
+ * Example:
+ *
+ *     $chart = new \ConsoleTVs\Charts\Classes\Chartjs\Chart;
+ *     $chart->labels(['Jan', 'Feb', 'Mar'])->height(300);
+ *     $chart->dataset('Users', 'line', [10, 20, 30])->color('#3490DC');
+ *
+ *     {!! $chart->container() !!}
+ *     {!! $chart->script() !!}
+ *
+ * @see DatasetClass
+ * @see \ConsoleTVs\Charts\Classes\Chartjs\Chart
+ */
 class BaseChart
 {
     /**
      * JSON encoding flags used for every value printed inside a `<script>`.
      *
-     * `JSON_HEX_TAG` turns `<` and `>` into `\u003C`/`\u003E`, so a label such as
+     * `JSON_HEX_TAG` turns `<` and `>` into `<`/`>`, so a label such as
      * `</script><script>alert(1)</script>` or `<!--` can never close or confuse
      * the surrounding script element. The quote, apostrophe and ampersand flags
      * additionally keep the output safe if it is ever moved into an HTML
@@ -24,128 +51,272 @@ class BaseChart
     protected const SCRIPT_JSON_FLAGS = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 
     /**
-     * Stores the chart ID.
+     * The chart id, a random string of 25 distinct lowercase letters.
+     *
+     * It is assigned by the constructor and prefixes every JavaScript
+     * identifier the views declare (`<id>_create`, `window.<id>`, ...) and the
+     * HTML ids of the container and loader, so several charts can share one
+     * page. A letters only id is always a valid identifier. You may overwrite
+     * it with your own id (tests do, to get stable snapshots); it must then
+     * contain only letters, digits and underscores and not start with a digit,
+     * because it is printed unescaped inside JavaScript names.
+     *
+     * Example:
+     *
+     *     $chart = new \ConsoleTVs\Charts\Classes\Chartjs\Chart;
+     *     $chart->id; // e.g. "qwhxtzmbnrkeyoasvdplcjgui"
+     *     $chart->id = 'sales_chart';
+     *     // the script now defines function sales_chart_create(data, labels)
      *
      * @var string
      */
     public $id;
 
     /**
-     * Stores the chart datasets.
+     * The datasets added with [dataset()], in insertion order.
+     *
+     * Each entry is an instance of the library dataset class (see
+     * [$dataset]; every one of them has a `format()` method, which the base
+     * [DatasetClass] lacks). [script()] refuses to render while this is empty, unless the
+     * chart is loaded over API.
+     *
+     * Example:
+     *
+     *     $chart->dataset('Users', 'line', [1, 2, 3]);
+     *     count($chart->datasets); // 1
+     *     $chart->datasets[0]->name; // "Users"
      *
      * @var array
      */
     public $datasets = [];
 
     /**
-     * Stores the dataset class to be used.
+     * The class [dataset()] instantiates, as a class name.
      *
-     * @var object
+     * Each library subclass redeclares it (publicly) with its own `Dataset`
+     * class, so `dataset()` hands back an object with that library's fluent
+     * helpers such as `color()`.
+     *
+     * @var class-string<DatasetClass>
      */
     protected $dataset = DatasetClass::class;
 
     /**
-     * Stores the chart labels.
+     * The labels shared by all datasets (the x axis categories).
+     *
+     * Set it with [labels()]. Datasets shorter than the labels are padded with
+     * zeros when formatted, see [DatasetClass::matchValues()].
+     *
+     * Example:
+     *
+     *     $chart->labels(['Jan', 'Feb']);
+     *     $chart->labels; // ['Jan', 'Feb']
      *
      * @var array
      */
     public $labels = [];
 
     /**
-     * Stores the chart container.
+     * Name of the Blade view that renders the HTML container.
+     *
+     * Empty on the base class; library subclasses set it to
+     * `charts::<lib>.container` in their constructor. Change it with
+     * [container()] to render the chart with your own (for example published)
+     * view.
+     *
+     * Example:
+     *
+     *     $chart->container = 'charts::chartjs.container';
+     *     $chart->container('my-charts.container'); // same effect, fluent
      *
      * @var string
      */
     public $container = '';
 
     /**
-     * Stores the chart options.
+     * The library options that end up in the chart constructor.
+     *
+     * Merged recursively by [options()], so library subclasses can ship
+     * defaults that your own calls refine. Values may be [Raw] objects (see
+     * [rawObject()]) to print JavaScript verbatim.
+     *
+     * Example:
+     *
+     *     $chart->options(['maintainAspectRatio' => false]);
+     *     $chart->options['maintainAspectRatio']; // false
      *
      * @var array
      */
     public $options = [];
 
     /**
-     * Stores the plugins options.
+     * Names of the Chart.js plugins to register.
      *
-     * @var array
+     * Every name must also be a key of [$pluginsViews], whose view defines the
+     * JavaScript variable with that name. Only the Chart.js script view reads
+     * it.
+     *
+     * Example:
+     *
+     *     $chart->plugins(['myPlugin']);
+     *     $chart->plugins; // ['myPlugin']
+     *
+     * @var array<int, string>
      */
     public $plugins = [];
 
     /**
-     * Stores the plugin views.
+     * Maps a plugin name to the Blade view that declares it.
      *
-     * @var array
+     * The Chart.js script view includes `$pluginsViews[$name]` once for every
+     * entry of [$plugins]; a plugin without a view makes rendering fail.
+     *
+     * Example:
+     *
+     *     $chart->pluginsViews['myPlugin'] = 'charts.plugins.my-plugin';
+     *     $chart->plugins(['myPlugin']);
+     *
+     * @var array<string, string>
      */
     public $pluginsViews = [];
 
     /**
-     * Stores the chart script.
+     * Name of the Blade view that renders the `<script>` block.
+     *
+     * Empty on the base class; library subclasses set it to
+     * `charts::<lib>.script` in their constructor. Change it with [script()].
+     *
+     * Example:
+     *
+     *     $chart->script = 'charts::chartjs.script';
+     *     $chart->script('my-charts.script'); // same effect, fluent
      *
      * @var string
      */
     public $script = '';
 
     /**
-     * Stores the chart type.
+     * Chart type used for the whole chart, for example `bar` or `pie`.
+     *
+     * When empty, [formatType()] and the views fall back to the type of the
+     * first dataset. Set it with [type()].
+     *
+     * Example:
+     *
+     *     $chart->type('doughnut');
+     *     $chart->type; // "doughnut"
      *
      * @var string
      */
     public $type = '';
 
     /**
-     * Stores the API url if the chart is loaded over API.
+     * URL the chart data is fetched from, or an empty string for inline data.
+     *
+     * Set by [load()]. A non empty value switches the views to API mode: the
+     * datasets are not embedded, they are fetched in the browser instead.
+     *
+     * Example:
+     *
+     *     $chart->load('/charts/sales');
+     *     $chart->api_url; // "/charts/sales"
      *
      * @var string
      */
     public $api_url = '';
 
     /**
-     * Determines if the loader is show.
+     * Whether the loading spinner is visible until the chart is drawn.
+     *
+     * The spinner element is always rendered; when this is false it only gets
+     * `opacity: 0`. Set it with [loader()].
+     *
+     * Example:
+     *
+     *     $chart->loader(false);
+     *     $chart->loader; // false
      *
      * @var bool
      */
     public $loader = true;
 
     /**
-     * Determines if the loader color.
+     * CSS color of the loading spinner.
+     *
+     * Printed into the `charts::loader` view. Set it with [loaderColor()].
+     *
+     * Example:
+     *
+     *     $chart->loaderColor('#3490DC');
+     *     $chart->loaderColor; // "#3490DC"
      *
      * @var string
      */
     public $loaderColor = '#22292F';
 
     /**
-     * Stores the height of the chart.
+     * Height of the chart container: an integer number of pixels, or a CSS
+     * size string such as `50vh`. Zero or null prints no height.
      *
-     * @var int
+     * Example:
+     *
+     *     $chart->height(250);
+     *     $chart->height; // 250
+     *
+     * @var int|string|null
      */
     public $height = 400;
 
     /**
-     * Stores the width of the chart.
+     * Width of the chart container: an integer number of pixels, or a CSS
+     * size string such as `100%`. Null (the default) lets the browser decide.
      *
-     * @var int
+     * Example:
+     *
+     *     $chart->width(600);
+     *     $chart->width; // 600
+     *
+     * @var int|string|null
      */
     public $width = null;
 
     /**
-     * Stores the available chart letters to create the ID.
+     * HTML attributes of the generated `<script>` tag, name => value.
      *
-     * @var array
+     * Rendered by [displayScriptAttributes()]. Use [setScriptAttribute()] to
+     * add one, for example a CSP `nonce`.
+     *
+     * Example:
+     *
+     *     $chart->scriptAttributes; // ['type' => 'text/javascript']
+     *     $chart->setScriptAttribute('nonce', $nonce);
+     *
+     * @var array<string, string>
      */
     public $scriptAttributes = [
         'type' => 'text/javascript',
     ];
 
     /**
-     * Stores the available chart letters to create the ID.
+     * Alphabet the constructor draws the chart id from: the 26 lowercase
+     * letters, so every id is a valid JavaScript identifier.
      *
      * @var string
      */
     private $chartLetters = 'abcdefghijklmnopqrstuvwxyz';
 
     /**
-     * Chart constructor.
+     * Creates an empty chart with a fresh random [$id].
+     *
+     * The id is 25 distinct letters taken from a shuffled alphabet, which is
+     * unique enough to keep charts on one page apart (it is not a security
+     * token). Library subclasses extend this constructor to set their view
+     * names and default options.
+     *
+     * Example:
+     *
+     *     $chart = new \ConsoleTVs\Charts\Classes\Chartjs\Chart;
+     *     strlen($chart->id); // 25
      */
     public function __construct()
     {
@@ -153,10 +324,23 @@ class BaseChart
     }
 
     /**
-     * Adds a new dataset to the chart.
+     * Adds a dataset to the chart and returns it, so library specific helpers
+     * can be chained on the dataset instead of on the chart.
      *
-     * @param string           $name
-     * @param array|Collection $data
+     * The dataset is an instance of the library dataset class (see
+     * [$dataset]). A Collection of values is converted to a plain array first.
+     * Datasets keep the order they were added in; there is no limit.
+     *
+     * Example:
+     *
+     *     $chart->dataset('Users', 'line', [10, 20, 30])->color('#3490DC')->fill(false);
+     *     $chart->dataset('Orders', 'bar', collect([3, 2, 1]));
+     *
+     * @param string           $name The series name (legend entry).
+     * @param string           $type The series type as the JS library names it, e.g. `line`, `bar`, `pie`.
+     * @param array|Collection $data One value per label.
+     *
+     * @return DatasetClass The new dataset (a library subclass), not the chart.
      */
     public function dataset(string $name, string $type, $data)
     {
@@ -172,11 +356,19 @@ class BaseChart
     }
 
     /**
-     * Set the chart labels.
+     * Sets the labels shared by every dataset, replacing any previous ones.
+     *
+     * A Collection is converted to a plain array. No validation is done: pass
+     * one label per value.
+     *
+     * Example:
+     *
+     *     $chart->labels(['Jan', 'Feb', 'Mar']);
+     *     $chart->labels($months->pluck('name'));
      *
      * @param array|Collection $labels
      *
-     * @return self
+     * @return static
      */
     public function labels($labels)
     {
@@ -190,12 +382,31 @@ class BaseChart
     }
 
     /**
-     * Set the chart options.
+     * Sets the library options, merging them into the existing ones.
      *
-     * @param array|Collection $options
-     * @param bool             $overwrite
+     * By default the new options are merged with `array_replace_recursive()`,
+     * so nested keys are refined one by one and the defaults the library
+     * subclass ships survive. Lists are merged by index: a shorter list does
+     * not remove the trailing entries of a longer one. Pass `$overwrite = true`
+     * to replace everything instead (see also [reset()]).
      *
-     * @return self
+     * A string `plugins` key is treated as JavaScript: its whitespace is
+     * collapsed and it is wrapped in a [Raw], so it is printed unquoted. Never
+     * put untrusted input there. A Collection is converted to an array.
+     *
+     * Example:
+     *
+     *     $chart->options(['responsive' => true, 'scales' => ['yAxes' => [['stacked' => true]]]]);
+     *     $chart->options(['onClick' => $chart->rawObject('function (e) { go(e); }')]);
+     *     $chart->options([], true); // drop every option
+     *
+     * @param array|Collection $options   Library specific options, in that library's own naming.
+     * @param bool             $overwrite Replace the options instead of merging into them.
+     *
+     * @return static
+     *
+     * @see rawObject()
+     * @see reset()
      */
     public function options($options, bool $overwrite = false)
     {
@@ -216,12 +427,21 @@ class BaseChart
     }
 
     /**
-     * Set the plugins options.
+     * Sets the Chart.js plugins to register.
      *
-     * @param array|Collection $options
-     * @param bool             $overwrite
+     * Unlike [options()] the default is to replace the current list; pass
+     * `$overwrite = false` to merge into it. Each name needs a matching entry
+     * in [$pluginsViews]. Only the Chart.js views use plugins.
      *
-     * @return self
+     * Example:
+     *
+     *     $chart->pluginsViews['labels'] = 'charts.plugins.labels';
+     *     $chart->plugins(['labels']);
+     *
+     * @param array|Collection $plugins   Plugin names, i.e. JavaScript variable names.
+     * @param bool             $overwrite Replace the list (true, the default) or merge into it.
+     *
+     * @return static
      */
     public function plugins($plugins, bool $overwrite = true)
     {
@@ -238,12 +458,23 @@ class BaseChart
     }
 
     /**
-     * Set the chart container.
+     * Renders the HTML container, or sets the view that renders it.
      *
-     * @param string|null $container
+     * Called without an argument (or with an empty string) it renders the
+     * current [$container] view with the chart as `$chart` and returns the
+     * View object, which prints itself when echoed. With a view name it only
+     * stores it and returns the chart. Print it unescaped.
      *
-     * @return \Illuminate\Contracts\View\View|self The rendered view when called
-     *                                               without arguments, the chart otherwise.
+     * Example:
+     *
+     *     {!! $chart->container() !!}
+     *
+     *     $chart->container('my-charts.container'); // use your own view
+     *
+     * @param string|null $container Blade view name, or null to render.
+     *
+     * @return \Illuminate\Contracts\View\View|static The rendered view when called
+     *                                                without arguments, the chart otherwise.
      */
     public function container(?string $container = null)
     {
@@ -257,12 +488,24 @@ class BaseChart
     }
 
     /**
-     * Set the chart script.
+     * Renders the `<script>` block, or sets the view that renders it.
      *
-     * @param string|null $script
+     * Called without an argument (or with an empty string) it renders the
+     * current [$script] view with the chart as `$chart` and returns the View
+     * object. With a view name it stores it and returns the chart. Print it
+     * unescaped, after the library's own JavaScript is loaded.
      *
-     * @return \Illuminate\Contracts\View\View|self The rendered view when called
-     *                                               without arguments, the chart otherwise.
+     * The guard runs before anything else, so even the setter form throws on a
+     * chart that has neither datasets nor an [$api_url].
+     *
+     * Example:
+     *
+     *     {!! $chart->script() !!}
+     *
+     * @param string|null $script Blade view name, or null to render.
+     *
+     * @return \Illuminate\Contracts\View\View|static The rendered view when called
+     *                                                without arguments, the chart otherwise.
      *
      * @throws \Exception When there are no datasets and the chart is not loaded over API.
      */
@@ -282,11 +525,18 @@ class BaseChart
     }
 
     /**
-     * Set the chart type.
+     * Sets the type of the whole chart, overriding the dataset types.
+     *
+     * Without it, [formatType()] and the views use the type of the first
+     * dataset. The accepted names depend on the JavaScript library.
+     *
+     * Example:
+     *
+     *     $chart->type('doughnut');
      *
      * @param string $type
      *
-     * @return self
+     * @return static
      */
     public function type(string $type)
     {
@@ -296,11 +546,18 @@ class BaseChart
     }
 
     /**
-     * Set the chart height.
+     * Sets the height of the chart container.
      *
-     * @param int $height
+     * The type hint only accepts integers (pixels). To use a CSS size such as
+     * `50vh`, assign the public [$height] property directly.
      *
-     * @return self
+     * Example:
+     *
+     *     $chart->height(300);
+     *
+     * @param int $height Pixels; 0 prints no height.
+     *
+     * @return static
      */
     public function height(int $height)
     {
@@ -310,11 +567,18 @@ class BaseChart
     }
 
     /**
-     * Set the chart width.
+     * Sets the width of the chart container.
      *
-     * @param int $width
+     * The type hint only accepts integers (pixels). To use a CSS size such as
+     * `100%`, assign the public [$width] property directly.
      *
-     * @return self
+     * Example:
+     *
+     *     $chart->width(600);
+     *
+     * @param int $width Pixels; 0 prints no width.
+     *
+     * @return static
      */
     public function width(int $width)
     {
@@ -324,7 +588,17 @@ class BaseChart
     }
 
     /**
-     * Formats the type to be a correct output.
+     * Returns the chart type: [$type] if set, otherwise the type of the first
+     * dataset.
+     *
+     * Fails (PHP warning turned into an exception by Laravel) when no type is
+     * set and there are no datasets, so call it only on a populated chart.
+     *
+     * Example:
+     *
+     *     $chart->dataset('Users', 'line', [1]);
+     *     $chart->formatType(); // "line"
+     *     $chart->type('bar')->formatType(); // "bar"
      *
      * @return string
      */
@@ -334,7 +608,16 @@ class BaseChart
     }
 
     /**
-     * Formats the labels to be a correct output.
+     * Returns the labels as a script safe JSON array.
+     *
+     * Library subclasses may change the shape (Fusioncharts wraps each label
+     * in an object). Uses [Json::encode()] with the script safe flags, so `<`,
+     * `>`, `&` and quotes are written as `\uXXXX` escapes.
+     *
+     * Example:
+     *
+     *     $chart->labels(['Jan', 'Feb']);
+     *     $chart->formatLabels(); // ["Jan","Feb"]
      *
      * @return string
      */
@@ -344,9 +627,25 @@ class BaseChart
     }
 
     /**
-     * Formats the chart options.
+     * Returns the options as a script safe JSON object.
      *
-     * @param bool $strict
+     * With `$strict = false` an empty option list gives an empty string, which
+     * lets views omit the whole key; with `$strict = true` it gives `[]`. With
+     * `$noBraces` the outermost brackets are cut off, so the result can be
+     * spliced into an object literal next to other keys. Raw values are printed
+     * verbatim.
+     *
+     * Some libraries override this to add computed options first (Echarts,
+     * Frappe and Highcharts do, and store them in [$options]).
+     *
+     * Example:
+     *
+     *     $chart->options(['responsive' => true]);
+     *     $chart->formatOptions();        // {"responsive":true}
+     *     $chart->formatOptions(false, true); // "responsive":true
+     *
+     * @param bool $strict   Print `[]` instead of an empty string when there are no options.
+     * @param bool $noBraces Strip the first and last character (the braces).
      *
      * @return string
      */
@@ -362,13 +661,20 @@ class BaseChart
     }
 
     /**
-     * Formats the plugins options.
+     * Returns the plugin list as JavaScript source such as `[myPlugin]`.
      *
      * Every `"` is stripped from the encoded output on purpose: plugin entries
      * are JavaScript identifiers (e.g. `['myPlugin']` becomes `[myPlugin]`),
-     * not strings. Never pass untrusted input as a plugin entry.
+     * not strings. Never pass untrusted input as a plugin entry. The `$strict`
+     * and `$noBraces` flags behave as in [formatOptions()].
      *
-     * @param bool $strict
+     * Example:
+     *
+     *     $chart->plugins(['myPlugin', 'other']);
+     *     $chart->formatPlugins(); // [myPlugin,other]
+     *
+     * @param bool $strict   Print `[]` instead of an empty string when there are no plugins.
+     * @param bool $noBraces Strip the first and last character.
      *
      * @return string
      */
@@ -384,12 +690,22 @@ class BaseChart
     }
 
     /**
-     * Use this to pass values to json without any modification
-     * Useful for defining callbacks.
+     * Wraps a string so it is printed as JavaScript instead of as a JSON
+     * string. Useful for callbacks inside [options()] and dataset options.
      *
-     * @param string $value
+     * The value is never escaped: never build it from untrusted input.
+     *
+     * Example:
+     *
+     *     $chart->options([
+     *         'onClick' => $chart->rawObject('function (e, items) { console.log(items); }'),
+     *     ]);
+     *
+     * @param string $value JavaScript source, emitted verbatim.
      *
      * @return Raw
+     *
+     * @see Raw
      */
     public function rawObject(string $value)
     {
@@ -397,9 +713,18 @@ class BaseChart
     }
 
     /**
-     * Reset the chart options.
+     * Removes every option, including the defaults the library set in its
+     * constructor.
      *
-     * @return self
+     * Equivalent to `options([], true)`. Labels, datasets and the other
+     * settings are untouched.
+     *
+     * Example:
+     *
+     *     $chart->reset();
+     *     $chart->options; // []
+     *
+     * @return static
      */
     public function reset()
     {
@@ -407,7 +732,18 @@ class BaseChart
     }
 
     /**
-     * Formats the datasets for the output.
+     * Returns every dataset as a script safe JSON array.
+     *
+     * Each dataset is first padded with zeros to the number of labels (this
+     * mutates the dataset, see [DatasetClass::matchValues()]) and then
+     * converted by its own `format()`. C3 overrides this to return its `data`
+     * object. This is also what [api()] returns.
+     *
+     * Example:
+     *
+     *     $chart->labels(['a', 'b'])->dataset('U', 'line', [1]);
+     *     $chart->formatDatasets();
+     *     // [{"borderWidth":2,"data":[1,0],"label":"U","type":"line"}] (Chart.js)
      *
      * @return string
      */
@@ -438,7 +774,7 @@ class BaseChart
      *
      * Example:
      *
-     *     $chart->jsonEncodeForScript('</script>'); // "\u003C/script\u003E"
+     *     $chart->jsonEncodeForScript('</script>'); // "</script>"
      *     $chart->jsonEncodeForScript(['a' => 1]);  // {"a":1}
      *
      * @param mixed $value Scalar, null, array or Raw value to encode.
@@ -451,11 +787,21 @@ class BaseChart
     }
 
     /**
-     * Indicates that the chart information will be loaded over API.
+     * Switches the chart to API mode: the browser fetches its data from the
+     * given URL instead of receiving it inline.
      *
-     * @param string $api_url
+     * The endpoint must return [api()] (datasets only) or [apiWithLabels()].
+     * In this mode the chart may have no datasets at all, and the script
+     * defines `<id>_refresh(url?)` to reload it later. The URL is printed as a
+     * script safe JS string.
      *
-     * @return self
+     * Example:
+     *
+     *     $chart->load(route('charts.sales'));
+     *
+     * @param string $api_url Absolute or relative URL returning JSON.
+     *
+     * @return static
      */
     public function load(string $api_url)
     {
@@ -465,11 +811,18 @@ class BaseChart
     }
 
     /**
-     * Determines if the chart should show a loader.
+     * Shows or hides the loading spinner shown until the chart is drawn.
+     *
+     * Hiding only sets the spinner's opacity to 0, so the layout (the space it
+     * takes) does not jump when the chart appears.
+     *
+     * Example:
+     *
+     *     $chart->loader(false);
      *
      * @param bool $loader
      *
-     * @return self
+     * @return static
      */
     public function loader(bool $loader)
     {
@@ -479,11 +832,17 @@ class BaseChart
     }
 
     /**
-     * Determines the loader color.
+     * Sets the color of the loading spinner.
+     *
+     * Any CSS color is accepted; it is HTML escaped when printed.
+     *
+     * Example:
+     *
+     *     $chart->loaderColor('#3490DC');
      *
      * @param string $color
      *
-     * @return self
+     * @return static
      */
     public function loaderColor(string $color)
     {
@@ -493,9 +852,17 @@ class BaseChart
     }
 
     /**
-     * Alias for the formatDatasets() method.
+     * Returns the datasets JSON for an API endpoint; an alias of
+     * [formatDatasets()].
      *
-     * @return string
+     * Use it as the response of the URL passed to [load()]. See
+     * [apiWithLabels()] to refresh the labels too.
+     *
+     * Example:
+     *
+     *     return response($chart->api(), 200, ['Content-Type' => 'application/json']);
+     *
+     * @return string The JSON text.
      */
     public function api()
     {
@@ -523,12 +890,22 @@ class BaseChart
     }
 
     /**
-     * Sets an HTML attribute the the script tag of the chart.
+     * Sets an HTML attribute on the chart's `<script>` tag, replacing the
+     * attribute of the same name.
      *
-     * @param string $key
-     * @param string $value
+     * The typical use is a Content Security Policy nonce. Names and values are
+     * escaped by [displayScriptAttributes()], so they may come from untrusted
+     * input.
      *
-     * @return self
+     * Example:
+     *
+     *     $chart->setScriptAttribute('nonce', $nonce);
+     *     $chart->setScriptAttribute('defer', 'defer');
+     *
+     * @param string $key   Attribute name.
+     * @param string $value Attribute value.
+     *
+     * @return static
      */
     public function setScriptAttribute(string $key, string $value)
     {
@@ -562,16 +939,25 @@ class BaseChart
     }
 
     /**
-     * Formats the container options.
+     * Formats the container size for the three places the views need it.
      *
-     * Integer sizes are printed as numbers (`px` in css). String sizes such as
-     * `100%` or `50vh` are accepted, but are escaped for their context because
-     * the public `height` and `width` properties can be assigned anything:
-     * HTML escaped for css and html output (css also drops `;`, `{`, `}` and
-     * `\`), and a script safe JS string for js output.
+     * `css` returns a ` style='height: 400px !important;' ` attribute, `html`
+     * returns ` height='400' ` attributes, and `js` returns `height: 400, `
+     * object keys. A zero or null size is left out. Integer sizes are printed
+     * as numbers (`px` in css). String sizes such as `100%` or `50vh` are
+     * accepted, but are escaped for their context because the public `height`
+     * and `width` properties can be assigned anything: HTML escaped for css and
+     * html output (css also drops `;`, `{`, `}` and `\`), and a script safe JS
+     * string for js output.
      *
-     * @param string $type
-     * @param bool   $maxIfNull
+     * Example:
+     *
+     *     $chart->height(300)->width(600);
+     *     $chart->formatContainerOptions('css'); // " style='height: 300px !important;width: 600px !important;' "
+     *     $chart->formatContainerOptions('js');  // "height: 300, width: 600, "
+     *
+     * @param string $type       `css`, `js`, or anything else for html attributes.
+     * @param bool   $maxIfNull  Use `100%` for an empty height or width instead of leaving it out.
      *
      * @return string
      */

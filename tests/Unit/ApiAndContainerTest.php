@@ -4,6 +4,9 @@ use ConsoleTVs\Charts\Classes\BaseChart;
 use ConsoleTVs\Charts\Classes\C3;
 use ConsoleTVs\Charts\Classes\Chartjs;
 
+// Covers the API payloads (apiWithLabels() next to api()), the escaping of
+// string container sizes and the Chart.js legendPosition() helper.
+
 describe('apiWithLabels()', function () {
     it('wraps labels and the same datasets api() returns', function () {
         $chart = makeChart(Chartjs\Chart::class);

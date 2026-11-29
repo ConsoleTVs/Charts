@@ -6,23 +6,49 @@ use ConsoleTVs\Charts\Classes\DatasetClass;
 use ConsoleTVs\Charts\Features\Highcharts\Dataset as DatasetFeatures;
 use Illuminate\Support\Collection;
 
+/**
+ * One Highcharts `series` entry. Options are Highcharts series options
+ * printed next to `data`, `name` and `type`.
+ *
+ * `pie` series get `{name, y, color}` points built from the labels, see
+ * [$specialDatasets]. The `color()` helper comes from the
+ * [\ConsoleTVs\Charts\Features\Highcharts\Dataset] trait.
+ *
+ * Example:
+ *
+ *     $chart->labels(['Chrome', 'Firefox'])
+ *         ->dataset('Browsers', 'pie', [70, 30]);
+ *
+ * @see Chart
+ * @see \ConsoleTVs\Charts\Features\Highcharts\Dataset
+ */
 class Dataset extends DatasetClass
 {
     use DatasetFeatures;
 
     /**
-     * Store the private datasets that contains a special formating.
+     * Lowercase series types whose values are formatted as `{name, y, color}`
+     * points using the chart labels instead of as a plain list.
      *
-     * @var array
+     * Example:
+     *
+     *     $dataset->specialDatasets[] = 'funnel';
+     *
+     * @var array<int, string>
      */
     public $specialDatasets = ['pie'];
 
     /**
-     * Creates a new dataset with the given values.
+     * Creates a Highcharts dataset. It only forwards to the parent
+     * constructor and sets no default options.
      *
-     * @param string $name
-     * @param string $type
-     * @param array  $values
+     * Example:
+     *
+     *     $dataset = new \ConsoleTVs\Charts\Classes\Highcharts\Dataset('Users', 'column', [1, 2]);
+     *
+     * @param string $name   Series name, printed as `name`.
+     * @param string $type   Highcharts series type, e.g. `line`, `column`, `pie`; case is ignored.
+     * @param array  $values One value per label.
      */
     public function __construct(string $name, string $type, array $values)
     {
@@ -30,9 +56,19 @@ class Dataset extends DatasetClass
     }
 
     /**
-     * Dataset representation.
+     * Formats the dataset as a Highcharts series object.
      *
-     * @var array
+     * The options come first and `data`, `name` and `type` (lowercased) are
+     * written last.
+     *
+     * Example:
+     *
+     *     (new Dataset('Users', 'Column', [1, 2]))->format(['a', 'b']);
+     *     // ['data' => [1, 2], 'name' => 'Users', 'type' => 'column']
+     *
+     * @param array $labels The chart labels, used by `pie` series.
+     *
+     * @return array
      */
     public function format(array $labels = [])
     {
@@ -44,9 +80,18 @@ class Dataset extends DatasetClass
     }
 
     /**
-     * Formats the values.
+     * Returns the values in the shape Highcharts expects for this series type.
      *
-     * @param array $labels
+     * Types in [$specialDatasets] give `{name, y}` points (a missing label
+     * gives a null name) plus a `color` from [getColors()] when there are
+     * colors. Other types keep the plain list.
+     *
+     * Example:
+     *
+     *     // 'pie' with [70, 30] and labels ['Chrome', 'Firefox']
+     *     // => [['name' => 'Chrome', 'y' => 70, 'color' => '#22292F'], ['name' => 'Firefox', 'y' => 30, 'color' => '#22292F']]
+     *
+     * @param array $labels The chart labels, matched to the values by position.
      *
      * @return array
      */
@@ -74,9 +119,17 @@ class Dataset extends DatasetClass
     }
 
     /**
-     * Get the dataset colors;.
+     * Returns one color per label for pie series.
      *
-     * @param array $labels
+     * Starts from the `color` option (a list set with `color()`), then fills
+     * every missing position with [$undefinedColor].
+     *
+     * Example:
+     *
+     *     // color option ['#E3342F'], two labels
+     *     // getColors(['a', 'b'])->all() => ['#E3342F', '#22292F']
+     *
+     * @param array $labels The chart labels; their count is the number of colors returned.
      *
      * @return Collection
      */

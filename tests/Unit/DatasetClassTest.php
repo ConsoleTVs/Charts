@@ -2,6 +2,9 @@
 
 use ConsoleTVs\Charts\Classes\DatasetClass;
 
+// Covers DatasetClass: constructor state, the fluent setters, option merging
+// and matchValues() padding and truncation.
+
 it('stores name, type and values from the constructor', function () {
     $dataset = new DatasetClass('Users', 'line', [1, 2]);
 

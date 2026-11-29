@@ -5,6 +5,9 @@ use ConsoleTVs\Charts\Commands\ChartsCommand;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\ServiceProvider;
 
+// Covers ChartsServiceProvider: config merging, the charts:: view namespace,
+// the publish tags and the registration of the make:chart command.
+
 it('merges the default configuration', function () {
     expect(config('charts'))->toBe(['default_library' => 'Chartjs']);
 });

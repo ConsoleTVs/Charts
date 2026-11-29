@@ -6,23 +6,48 @@ use ConsoleTVs\Charts\Classes\DatasetClass;
 use ConsoleTVs\Charts\Features\Echarts\Dataset as DatasetFeatures;
 use Illuminate\Support\Collection;
 
+/**
+ * One ECharts `series` entry. Options are ECharts series options (`color`,
+ * `smooth`, `stack`, ...) printed next to `data`, `name` and `type`.
+ *
+ * `pie` series get a special value format (`{name, value}` pairs built from
+ * the labels), see [$specialDatasets].
+ *
+ * Example:
+ *
+ *     $chart->labels(['Chrome', 'Firefox'])
+ *         ->dataset('Browsers', 'pie', [70, 30]);
+ *
+ * @see Chart
+ * @see \ConsoleTVs\Charts\Features\Echarts\Dataset
+ */
 class Dataset extends DatasetClass
 {
     use DatasetFeatures;
 
     /**
-     * Store the private datasets that contains a special formating.
+     * Lowercase series types whose values are formatted as `{name, value}`
+     * pairs using the chart labels instead of as a plain list.
      *
-     * @var array
+     * Example:
+     *
+     *     $dataset->specialDatasets[] = 'funnel'; // treat funnel series like pie
+     *
+     * @var array<int, string>
      */
     public $specialDatasets = ['pie'];
 
     /**
-     * Creates a new dataset with the given values.
+     * Creates an ECharts dataset. It only forwards to the parent constructor
+     * and sets no default options.
      *
-     * @param string $name
-     * @param string $type
-     * @param array  $values
+     * Example:
+     *
+     *     $dataset = new \ConsoleTVs\Charts\Classes\Echarts\Dataset('Users', 'bar', [1, 2]);
+     *
+     * @param string $name   Series name, printed as `name`.
+     * @param string $type   ECharts series type, e.g. `line`, `bar`, `pie`; case is ignored.
+     * @param array  $values One value per label.
      */
     public function __construct(string $name, string $type, array $values)
     {
@@ -30,7 +55,17 @@ class Dataset extends DatasetClass
     }
 
     /**
-     * Formats the dataset for chartjs.
+     * Formats the dataset as an ECharts series object.
+     *
+     * The options come first and `data`, `name` and `type` (lowercased) are
+     * written last, so they cannot be overridden by an option.
+     *
+     * Example:
+     *
+     *     (new Dataset('Users', 'Bar', [1, 2]))->format(['a', 'b']);
+     *     // ['data' => [1, 2], 'name' => 'Users', 'type' => 'bar']
+     *
+     * @param array $labels The chart labels, used by `pie` series.
      *
      * @return array
      */
@@ -44,9 +79,19 @@ class Dataset extends DatasetClass
     }
 
     /**
-     * Get the formated values.
+     * Returns the values in the shape ECharts expects for this series type.
      *
-     * @param array $labels
+     * Types listed in [$specialDatasets] become `[['name' => label, 'value'
+     * => value], ...]`; a missing label gives a null name. Other types keep
+     * the plain list.
+     *
+     * Example:
+     *
+     *     // for a 'pie' dataset with values [70, 30]
+     *     // getValues(['Chrome', 'Firefox'])
+     *     // => [['name' => 'Chrome', 'value' => 70], ['name' => 'Firefox', 'value' => 30]]
+     *
+     * @param array $labels The chart labels, matched to the values by position.
      *
      * @return array
      */

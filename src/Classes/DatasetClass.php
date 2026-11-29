@@ -4,49 +4,111 @@ namespace ConsoleTVs\Charts\Classes;
 
 use Illuminate\Support\Collection;
 
+/**
+ * One data series of a chart: a name, a type and one value per label.
+ *
+ * You rarely instantiate it yourself; [BaseChart::dataset()] creates the
+ * library specific subclass (`<Lib>\Dataset`) and returns it. The subclass
+ * adds fluent helpers such as `color()` and implements `format()`, which
+ * converts the dataset to the array the JavaScript library expects.
+ *
+ * Library specific settings live in the free form [$options] array, which
+ * `format()` merges into the output. Every setter returns the dataset.
+ *
+ * Example:
+ *
+ *     $chart->dataset('Users', 'line', [10, 20, 30])
+ *         ->color('#3490DC')
+ *         ->options(['borderWidth' => 3]);
+ *
+ * @see BaseChart::dataset()
+ */
 class DatasetClass
 {
     /**
-     * Defines the name of the dataset.
+     * The series name, shown in legends and tooltips. It is the first
+     * constructor argument and defaults to `Undefined`.
+     *
+     * Example:
+     *
+     *     $dataset = new DatasetClass('Users', 'line', [1, 2]);
+     *     $dataset->name; // "Users"
      *
      * @var string
      */
     public $name = 'Undefined';
 
     /**
-     * Defines the dataset type.
+     * The series type as the JavaScript library names it, for example `line`,
+     * `bar` or `pie`. Library subclasses lowercase it when formatting where
+     * the library is case sensitive.
+     *
+     * Example:
+     *
+     *     $dataset->type('bar');
+     *     $dataset->type; // "bar"
      *
      * @var string
      */
     public $type = '';
 
     /**
-     * Stores the dataset values.
+     * The series values, one per chart label.
+     *
+     * Values shorter than the labels are padded with zeros by
+     * [matchValues()] when the chart is formatted.
+     *
+     * Example:
+     *
+     *     $dataset->values([1, 2, 3]);
+     *     $dataset->values; // [1, 2, 3]
      *
      * @var array
      */
     public $values = [];
 
     /**
-     * Stores the dataset options.
+     * Library specific series options, merged into the formatted dataset.
+     *
+     * Use [options()] to change it; the library helpers (`color()`, `fill()`,
+     * ...) are thin wrappers around it. The keys must be the option names of
+     * the JavaScript library.
+     *
+     * Example:
+     *
+     *     $dataset->options(['borderWidth' => 3]);
+     *     $dataset->options; // ['borderWidth' => 3]
      *
      * @var array
      */
     public $options = [];
 
     /**
-     * Defines the undefined color.
+     * Color used for pie like points (Fusioncharts, Highcharts) that have no
+     * explicit color, a dark grey by default.
+     *
+     * Example:
+     *
+     *     $dataset->undefinedColor = '#CCCCCC';
      *
      * @var string
      */
     public $undefinedColor = '#22292F';
 
     /**
-     * Creates a new dataset with the given values.
+     * Creates a dataset with the given name, type and values.
      *
-     * @param string $name
-     * @param string $type
-     * @param array  $values
+     * The constructor ends with `return $this`, which PHP ignores for
+     * constructors; it is kept so existing subclasses that copy the pattern
+     * keep working. Subclasses seed their default options here.
+     *
+     * Example:
+     *
+     *     $dataset = new DatasetClass('Users', 'line', [10, 20, 30]);
+     *
+     * @param string $name   Series name.
+     * @param string $type   Series type, e.g. `line`.
+     * @param array  $values One value per label.
      */
     public function __construct(string $name, string $type, array $values)
     {
@@ -58,11 +120,15 @@ class DatasetClass
     }
 
     /**
-     * Set the dataset type.
+     * Sets the series type, replacing the one given to the constructor.
      *
-     * @param string $type
+     * Example:
      *
-     * @return self
+     *     $dataset->type('bar');
+     *
+     * @param string $type Series type as the JavaScript library names it.
+     *
+     * @return static
      */
     public function type(string $type)
     {
@@ -72,11 +138,17 @@ class DatasetClass
     }
 
     /**
-     * Set the dataset values.
+     * Replaces the series values.
      *
-     * @param array|Collection $values
+     * A Collection is converted to a plain array.
      *
-     * @return self
+     * Example:
+     *
+     *     $dataset->values(collect([4, 5, 6]));
+     *
+     * @param array|Collection $values One value per label.
+     *
+     * @return static
      */
     public function values($values)
     {
@@ -90,12 +162,22 @@ class DatasetClass
     }
 
     /**
-     * Set the dataset options.
+     * Sets library specific options on the series.
      *
-     * @param array|Collection $options
-     * @param bool             $overwrite
+     * The new options are merged recursively into the current ones; pass
+     * `$overwrite = true` to replace them. Lists are merged by index, so a
+     * shorter list does not remove trailing entries of a longer one. Values
+     * may be [Raw] objects to print JavaScript verbatim.
      *
-     * @return self
+     * Example:
+     *
+     *     $dataset->options(['borderDash' => [5, 5]]);
+     *     $dataset->options(['borderWidth' => 1], true); // replaces everything
+     *
+     * @param array|Collection $options   Options in the JavaScript library's naming.
+     * @param bool             $overwrite Replace the options instead of merging into them.
+     *
+     * @return static
      */
     public function options($options, bool $overwrite = false)
     {
@@ -113,10 +195,21 @@ class DatasetClass
     }
 
     /**
-     * Matches the values of the dataset with the given number.
+     * Pads the values with zeros up to the given count, and optionally cuts
+     * them down to it.
      *
-     * @param int  $values
-     * @param bool $strict
+     * [BaseChart::formatDatasets()] calls it with the number of labels, so a
+     * dataset shorter than the labels still renders. It mutates [$values]. By
+     * default longer datasets are left alone; `$strict` truncates them.
+     *
+     * Example:
+     *
+     *     $dataset = new DatasetClass('Users', 'line', [1, 2]);
+     *     $dataset->matchValues(4);       // values: [1, 2, 0, 0]
+     *     $dataset->matchValues(3, true); // values: [1, 2, 0]
+     *
+     * @param int  $values Target number of values, normally `count($labels)`.
+     * @param bool $strict Also truncate values beyond the target.
      *
      * @return void
      */

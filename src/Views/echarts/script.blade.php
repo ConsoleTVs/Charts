@@ -1,3 +1,15 @@
+{{--
+    ECharts script.
+
+    Variables: $chart, the chart object (an instance of the ECharts Chart class).
+    Output: a <script> that defines `function <id>_create(data, labels)`, which
+    builds the chart with echarts.init(), assigns it to `window.<id>`, sets
+    `<id>_rendered` and hides the loader; in API mode (`$chart->api_url`) also
+    `var <id>_refresh = function (url)`. It ends with `charts::init`, which
+    defines `<id>_rendered`, `<id>_api_url`, `<id>_unpack` and `<id>_load` and
+    triggers the first render. The ECharts library itself must already be loaded
+    on the page.
+--}}
 <script {!! $chart->displayScriptAttributes() !!}>
     function {{ $chart->id }}_create(data, labels) {
         {{ $chart->id }}_rendered = true;

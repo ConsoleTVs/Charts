@@ -4,14 +4,33 @@ namespace ConsoleTVs\Charts\Features\Echarts;
 
 use Illuminate\Support\Collection;
 
+/**
+ * Fluent ECharts dataset helpers for
+ * [\ConsoleTVs\Charts\Classes\Echarts\Dataset]. The only helper is `color()`,
+ * which writes one series option through `options()`. The trait relies on the
+ * host class providing `options()` ([\ConsoleTVs\Charts\Classes\DatasetClass]).
+ *
+ * Example:
+ *
+ *     $chart->dataset('Users', 'bar', [1, 2, 3])->color('#3490DC');
+ *
+ * @see \ConsoleTVs\Charts\Classes\Echarts\Dataset
+ */
 trait Dataset
 {
     /**
-     * Set the dataset color.
+     * Sets the series color (ECharts series `color`).
      *
-     * @param string|array|Collection $color
+     * A Collection is converted to an array. The dataset is returned so calls
+     * chain.
      *
-     * @return void
+     * Example:
+     *
+     *     $dataset->color('#3490DC');
+     *
+     * @param string|array|Collection $color A CSS color, or a list of colors.
+     *
+     * @return static
      */
     public function color($color)
     {

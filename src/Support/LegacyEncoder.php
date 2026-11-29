@@ -19,6 +19,9 @@ final class LegacyEncoder
      *
      *     \Balping\JsonRaw\Encoder::encode(['cb' => new \Balping\JsonRaw\Raw('function () {}')]);
      *
+     * @param mixed $value   The value to encode, see [Json::encode()].
+     * @param mixed ...$args The optional `$flags` and `$depth` of [Json::encode()], in that order.
+     *
      * @deprecated Use [Json::encode()]. Will be removed in 8.0.0.
      */
     public static function encode(mixed $value, mixed ...$args): string

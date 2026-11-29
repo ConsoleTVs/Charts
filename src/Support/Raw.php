@@ -35,10 +35,22 @@ class Raw implements JsonSerializable
     private readonly string $id;
 
     /**
-     * @param string $value The literal to print verbatim.
+     * Creates a Raw and gives it a fresh random placeholder id.
+     *
+     * Example:
+     *
+     *     $callback = new Raw('function (value) { return value + "%"; }');
+     *
+     * @param string $value The literal to print verbatim. It is never escaped
+     *                      or validated; never build it from untrusted input.
      */
-    public function __construct(private readonly string $value)
-    {
+    public function __construct(
+        /**
+         * The literal that replaces the placeholder, exactly as given.
+         * Never escaped or validated, so it must never contain untrusted input.
+         */
+        private readonly string $value
+    ) {
         $this->id = '__charts_raw_'.bin2hex(random_bytes(16));
     }
 
@@ -47,6 +59,11 @@ class Raw implements JsonSerializable
      * registers this Raw with it. That catches Raw values that only come into
      * existence inside another object's `jsonSerialize()`, which a walk of the
      * input could never see.
+     *
+     * Example:
+     *
+     *     json_encode(new Raw('1 + 1')); // "__charts_raw_..." (the placeholder, not the value)
+     *     Json::encode(new Raw('1 + 1')); // 1 + 1
      *
      * @return string The placeholder written by `json_encode()`.
      */
@@ -58,6 +75,14 @@ class Raw implements JsonSerializable
     }
 
     /**
+     * Returns the placeholder id that stands for this Raw during encoding.
+     * [Json::encode()] uses it to find and replace the quoted placeholder.
+     *
+     * Example:
+     *
+     *     $raw = new Raw('x');
+     *     $raw->getId() === $raw->jsonSerialize(); // true
+     *
      * @return string The placeholder id; unique per instance.
      */
     public function getId(): string
@@ -66,6 +91,12 @@ class Raw implements JsonSerializable
     }
 
     /**
+     * Returns the literal that replaces the placeholder in the encoded JSON.
+     *
+     * Example:
+     *
+     *     (new Raw('function () {}'))->getValue(); // "function () {}"
+     *
      * @return string The literal that replaces the placeholder.
      */
     public function getValue(): string

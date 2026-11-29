@@ -2,14 +2,34 @@
 
 namespace ConsoleTVs\Charts\Features\Fusioncharts;
 
+/**
+ * Fluent FusionCharts helpers for
+ * [\ConsoleTVs\Charts\Classes\Fusioncharts\Chart].
+ *
+ * Each method writes FusionCharts chart attributes (`caption`,
+ * `subCaption`, `yAxisName`, `exportenabled`, ...) through `options()` and
+ * returns the chart. The trait relies on the host class providing
+ * `options()` ([\ConsoleTVs\Charts\Classes\BaseChart]).
+ *
+ * Example:
+ *
+ *     $chart = new \ConsoleTVs\Charts\Classes\Fusioncharts\Chart;
+ *     $chart->title('Sales')->subtitle('2024')->label('Revenue')->export(true);
+ *
+ * @see \ConsoleTVs\Charts\Classes\Fusioncharts\Chart
+ */
 trait Chart
 {
     /**
-     * Set the chart label.
+     * Sets the text printed next to the y axis (FusionCharts `yAxisName`).
      *
-     * @param string $label
+     * Example:
      *
-     * @return self
+     *     $chart->label('Revenue');
+     *
+     * @param string $label The axis name.
+     *
+     * @return static
      */
     public function label(string $label)
     {
@@ -19,15 +39,21 @@ trait Chart
     }
 
     /**
-     * Set the chart title.
+     * Sets the chart title and its font (FusionCharts `caption` and the
+     * `captionFont*` attributes).
      *
-     * @param string $title
-     * @param int    $font_size
-     * @param string $color
-     * @param bool   $bold
-     * @param string $font_family
+     * Example:
      *
-     * @return self
+     *     $chart->title('Sales');
+     *     $chart->title('Sales', 20, '#000000', false, 'Arial');
+     *
+     * @param string $title       The title text.
+     * @param int    $font_size   Font size in pixels.
+     * @param string $color       CSS font color.
+     * @param bool   $bold        True for a bold title.
+     * @param string $font_family CSS font family list.
+     *
+     * @return static
      */
     public function title(
         string $title,
@@ -46,15 +72,20 @@ trait Chart
     }
 
     /**
-     * Set the chart subtitle.
+     * Sets the chart subtitle and its font (FusionCharts `subCaption` and
+     * the `subCaptionFont*` attributes).
      *
-     * @param string $subtitle
-     * @param int    $font_size
-     * @param string $color
-     * @param bool   $bold
-     * @param string $font_family
+     * Example:
      *
-     * @return self
+     *     $chart->subtitle('2024');
+     *
+     * @param string $subtitle    The subtitle text.
+     * @param int    $font_size   Font size in pixels.
+     * @param string $color       CSS font color.
+     * @param bool   $bold        True for a bold subtitle.
+     * @param string $font_family CSS font family list.
+     *
+     * @return static
      */
     public function subtitle(
         string $subtitle,
@@ -73,12 +104,18 @@ trait Chart
     }
 
     /**
-     * Determines if the chart should show the export button.
+     * Shows or hides the FusionCharts export menu (`exportenabled`) and
+     * chooses where the export is generated (`exportatclient`).
      *
-     * @param bool $export
-     * @param bool $client
+     * Example:
      *
-     * @return self
+     *     $chart->export(true);        // export in the browser
+     *     $chart->export(true, false); // export on the FusionCharts server
+     *
+     * @param bool $export True to enable the export menu.
+     * @param bool $client True to render the export in the browser instead of on a server.
+     *
+     * @return static
      */
     public function export(bool $export, bool $client = true)
     {
