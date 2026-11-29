@@ -47,7 +47,7 @@ jobs:
           tools: composer:v2
 
       - name: Setup Node (rendered scripts run against the real JavaScript libraries)
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: npm
