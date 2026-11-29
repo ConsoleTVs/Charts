@@ -6,8 +6,10 @@ namespace ConsoleTVs\Charts\Classes;
 
 use ConsoleTVs\Charts\Support\Json;
 use ConsoleTVs\Charts\Support\Raw;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\View;
+use JsonSerializable;
 
 /**
  * Library independent chart: holds all the state and the fluent setters, and
@@ -35,10 +37,17 @@ use Illuminate\Support\Facades\View;
  *     {!! $chart->container() !!}
  *     {!! $chart->script() !!}
  *
+ * A chart is also plain data: [toArray()] (and therefore `json_encode($chart)`
+ * and Inertia props) gives the library, id, type, labels, datasets and
+ * resolved options, and [updatePayload()] gives the labels and datasets for
+ * a live update of an already rendered chart.
+ *
+ * @implements Arrayable<string, mixed>
+ *
  * @see DatasetClass
  * @see \ConsoleTVs\Charts\Classes\Chartjs\Chart
  */
-class BaseChart
+class BaseChart implements Arrayable, JsonSerializable
 {
     /**
      * JSON encoding flags used for every value printed inside a `<script>`.
@@ -164,7 +173,7 @@ class BaseChart
      *     $chart->plugins(['myPlugin']);
      *     $chart->plugins; // ['myPlugin']
      *
-     * @var array<int, mixed>
+     * @var array<int|string, mixed>
      */
     public array $plugins = [];
 
@@ -301,6 +310,23 @@ class BaseChart
     ];
 
     /**
+     * Pinned CDN script of every library, keyed by the lower case library name
+     * [toArray()] reports. The major matches the one the views are written for,
+     * so a front end that loads the URL gets a compatible build. Informational:
+     * apps normally bundle the library themselves.
+     */
+    private const LIBRARY_CDN = [
+        'apexcharts' => 'https://cdn.jsdelivr.net/npm/apexcharts@8/dist/apexcharts.min.js',
+        'billboard' => 'https://cdn.jsdelivr.net/npm/billboard.js@4/dist/billboard.pkgd.min.js',
+        'chartjs' => 'https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js',
+        'echarts' => 'https://cdn.jsdelivr.net/npm/echarts@6/dist/echarts.min.js',
+        'frappe' => 'https://cdn.jsdelivr.net/npm/frappe-charts@2/dist/frappe-charts.umd.js',
+        'fusioncharts' => 'https://cdn.jsdelivr.net/npm/fusioncharts@4/fusioncharts.js',
+        'highcharts' => 'https://cdn.jsdelivr.net/npm/highcharts@13/highcharts.js',
+        'lightweightcharts' => 'https://cdn.jsdelivr.net/npm/lightweight-charts@5/dist/lightweight-charts.standalone.production.js',
+    ];
+
+    /**
      * Alphabet the constructor draws the chart id from: the 26 lowercase
      * letters, so every id is a valid JavaScript identifier.
      */
@@ -322,6 +348,43 @@ class BaseChart
     public function __construct()
     {
         $this->id = substr(str_shuffle(self::CHART_LETTERS), 1, 25);
+    }
+
+    /**
+     * Sets the chart id, the value used for the container element id and for
+     * every JavaScript global the script defines (`<id>_create`, `<id>_update`,
+     * `window.<id>`, ...).
+     *
+     * The constructor draws a random id, so every `new` chart (for example on
+     * each Livewire re-render) gets a different one. Set a fixed id whenever
+     * something outside the rendered page must find the chart again: a
+     * Livewire `charts:update` event addresses the chart by id, and an Inertia
+     * prop keeps the same id across visits. The id is printed into JavaScript
+     * identifiers, so it must be one: letters, digits, `_` and `$`, not
+     * starting with a digit. Two charts on one page need different ids.
+     *
+     * Example:
+     *
+     *     $chart->id('sales_chart');
+     *     $chart->id; // "sales_chart"
+     *
+     * @param string $id A valid JavaScript identifier, stable between renders.
+     *
+     * @return static
+     *
+     * @throws \InvalidArgumentException When the id is empty or not a valid JavaScript identifier.
+     */
+    public function id(string $id): static
+    {
+        if (preg_match('/^[A-Za-z_$][A-Za-z0-9_$]*$/', $id) !== 1) {
+            throw new \InvalidArgumentException(
+                "Invalid chart id \"{$id}\": use letters, digits, \"_\" and \"$\", and do not start with a digit."
+            );
+        }
+
+        $this->id = $id;
+
+        return $this;
     }
 
     /**
@@ -641,7 +704,23 @@ class BaseChart
      */
     public function formatLabels(): string
     {
-        return Json::encode($this->labels, self::SCRIPT_JSON_FLAGS);
+        return Json::encode($this->exportLabels(), self::SCRIPT_JSON_FLAGS);
+    }
+
+    /**
+     * Returns the labels in the shape the JavaScript library wants them, as
+     * PHP data: [formatLabels()] encodes it for scripts and [updatePayload()]
+     * and [toArray()] hand it out as plain data.
+     *
+     * The base implementation returns [$labels] as they are. A library whose
+     * labels are not a plain list (FusionCharts wraps each in an object)
+     * overrides this method, not [formatLabels()], so both outputs agree.
+     *
+     * @return array<int|string, mixed>
+     */
+    protected function exportLabels(): array
+    {
+        return $this->labels;
     }
 
     /**
@@ -794,15 +873,170 @@ class BaseChart
      */
     public function formatDatasets(): string
     {
-        $formatted = array_map(function (DatasetClass $dataset) {
+        return Json::encode($this->formattedDatasets(), self::SCRIPT_JSON_FLAGS);
+    }
+
+    /**
+     * Returns every dataset as the PHP arrays [formatDatasets()] encodes.
+     *
+     * Each dataset is padded on a copy (the datasets you hold are never
+     * modified) and converted by its own `format()`, so the values may still
+     * contain [Raw] objects. It is the single source for [formatDatasets()]
+     * (script output) and for [toArray()] / [updatePayload()] (plain data).
+     *
+     * @return array<int, array<string, mixed>> One formatted array per dataset, in insertion order.
+     */
+    protected function formattedDatasets(): array
+    {
+        return array_map(function (DatasetClass $dataset) {
             // Pad a copy so formatting never changes the dataset the caller holds.
             $copy = clone $dataset;
             $copy->matchValues(count($this->labels));
 
             return $copy->format($this->labels);
         }, $this->datasets);
+    }
 
-        return Json::encode($formatted, self::SCRIPT_JSON_FLAGS);
+    /**
+     * Returns the data a rendered chart needs to update itself in place: the
+     * chart id, the labels and the library formatted datasets, as plain
+     * decoded arrays.
+     *
+     * The labels and datasets match [apiWithLabels()] and the payload of the
+     * `<id>_update(payload)` JavaScript function, so they can be sent to the
+     * browser without re-rendering the chart. In a Livewire component:
+     * `$this->dispatch('charts:update', ...$chart->updatePayload())`.
+     * The script of every chart listens for the window `charts:update` event
+     * and updates the chart whose id matches `detail.id`, which is why the
+     * chart needs a stable [id()]. Datasets are padded to the number of
+     * labels like in [formatDatasets()].
+     *
+     * Example:
+     *
+     *     $chart->id('sales')->labels(['Jan', 'Feb'])->dataset('Users', 'line', [1, 2]);
+     *     $chart->updatePayload();
+     *     // ['id' => 'sales', 'labels' => ['Jan', 'Feb'], 'datasets' => [['data' => [1, 2], 'label' => 'Users', ...]]]
+     *
+     * @return array{id: string, labels: array<int|string, mixed>, datasets: array<int, array<string, mixed>>}
+     *
+     * @throws \LogicException When a dataset contains a [Raw] value (JavaScript cannot travel as data).
+     *
+     * @see toArray()
+     */
+    public function updatePayload(): array
+    {
+        $labels = $this->exportLabels();
+        $datasets = $this->formattedDatasets();
+        $this->rejectRaw($labels, 'labels');
+        $this->rejectRaw($datasets, 'datasets');
+
+        return ['id' => $this->id, 'labels' => $labels, 'datasets' => $datasets];
+    }
+
+    /**
+     * Returns the chart as plain data, for Inertia props, JSON APIs and any
+     * front end that draws the chart itself.
+     *
+     * Keys: `library` (lower case library name, e.g. `chartjs`), `type` (the
+     * chart type, or the first dataset's type when none is set, or `''`), then
+     * the three of [updatePayload()]: `id`, `labels` (as the library wants
+     * them) and `datasets` (library formatted), then `options` (resolved:
+     * what the script passes to the library, including computed ones such as
+     * the ECharts `xAxis.data`), `height`, `width` (as set, `null` when
+     * unset) and `cdn` (a pinned URL of the library script). The API mode URL, the Chart.js `plugins` and the
+     * ECharts `theme` are not part of it.
+     *
+     * [Raw] JavaScript (`rawObject()` callbacks, the string form of the
+     * `plugins` option) cannot survive JSON, so it is rejected instead of
+     * being silently dropped or turned into code the browser would have to
+     * evaluate: a `LogicException` names the path of the first one. Set such
+     * options in the front end component. An empty `options` encodes as `[]`
+     * in JSON; treat it as `{}`.
+     *
+     * Example:
+     *
+     *     $chart = (new \ConsoleTVs\Charts\Classes\Chartjs\Chart)->id('sales');
+     *     $chart->labels(['Jan'])->dataset('Users', 'line', [1]);
+     *     $chart->toArray()['library']; // "chartjs"
+     *     return Inertia::render('Dashboard', ['chart' => $chart]); // Arrayable
+     *
+     * @return array{library: string, type: string, id: string, labels: array<int|string, mixed>, datasets: array<int, array<string, mixed>>, options: array<array-key, mixed>, height: int|string|null, width: int|string|null, cdn: string}
+     *
+     * @throws \LogicException When the options or a dataset contain a [Raw] value.
+     */
+    public function toArray(): array
+    {
+        $library = '';
+        // The library is the namespace segment of the first built-in `<Lib>\Chart` class in the hierarchy,
+        // so an app class extending it (App\Charts\Sales) still reports its library.
+        foreach ([static::class, ...class_parents($this)] as $class) {
+            if (str_starts_with($class, __NAMESPACE__.'\\') && str_ends_with($class, '\\Chart')) {
+                $library = strtolower(substr($class, strlen(__NAMESPACE__) + 1, -strlen('\\Chart')));
+                break;
+            }
+        }
+
+        $options = $this->resolveOptions();
+        $this->rejectRaw($options, 'options');
+
+        return [
+            'library' => $library,
+            'type' => $this->type !== '' ? $this->type : ($this->datasets[0]->type ?? ''),
+            ...$this->updatePayload(),
+            'options' => $options,
+            'height' => $this->height,
+            'width' => $this->width,
+            'cdn' => self::LIBRARY_CDN[$library] ?? '',
+        ];
+    }
+
+    /**
+     * Returns [toArray()], so `json_encode($chart)` and `response()->json($chart)`
+     * give the same plain structure.
+     *
+     * Before 8.0.0 `json_encode($chart)` dumped the public properties; see
+     * `UPGRADE.md`.
+     *
+     * Example:
+     *
+     *     json_encode($chart); // {"library":"chartjs","id":"sales",...}
+     *
+     * @return array<string, mixed>
+     *
+     * @throws \LogicException When the options or a dataset contain a [Raw] value.
+     */
+    public function jsonSerialize(): array
+    {
+        return $this->toArray();
+    }
+
+    /**
+     * Throws when the data contains [Raw] JavaScript at any depth.
+     *
+     * Raw values are source code, not data: in a Livewire event or an Inertia
+     * prop they would reach the browser as a meaningless placeholder string,
+     * so [toArray()] and [updatePayload()] refuse them instead.
+     *
+     * @param array<array-key, mixed> $data The labels, datasets or options to check.
+     * @param string                  $path Where `$data` sits (`options`, `datasets.0`, ...), used to name the offender.
+     *
+     * @return void
+     *
+     * @throws \LogicException With the dotted path of the first [Raw] value found.
+     */
+    private function rejectRaw(array $data, string $path): void
+    {
+        foreach ($data as $key => $value) {
+            if ($value instanceof Raw) {
+                throw new \LogicException(
+                    "The value at \"{$path}.{$key}\" is raw JavaScript, which cannot be sent as data. "
+                    .'Remove it from the PHP chart and set it in the front end component instead.'
+                );
+            }
+            if (is_array($value)) {
+                $this->rejectRaw($value, "{$path}.{$key}");
+            }
+        }
     }
 
     /**

@@ -75,7 +75,9 @@ and calls `<id>_create(json)` instead of inlining data. The endpoint returns `$c
 `labels` and a `datasets` key as the new shape and anything else as the old one, so old payloads (plain arrays) behave as before. Refresh updates labels per library: Chart.js `data.labels`, Highcharts `xAxis[0].setCategories`,
 Echarts `xAxis.data`, Frappe `update({labels})`, Fusioncharts `categories`, Billboard `load({categories})`, Apexcharts `updateOptions({xaxis: {categories}})` (or `labels` for circular types). Lightweight Charts has no label argument: the labels are the `time` of each point inside the datasets already. `<id>_create(data, labels?)`
 takes the optional second argument on the same libraries.
-Each script view also defines `<id>_refresh(url?)` only when `$api_url` is set.
+Each script view also defines `<id>_update(payload)` (always; `payload = {labels?, datasets}`, the single library specific update, also used by the window `charts:update` listener in `init.blade.php`) and `<id>_refresh(url?)` only when `$api_url` is set, which fetches and calls `<id>_update(<id>_unpack(data))`.
+
+`BaseChart` also exposes plain data: `toArray()`/`jsonSerialize()` (library, type, id, labels, datasets, options, height, width, cdn; throws `LogicException` on Raw) and `updatePayload()` (`{id, labels, datasets}`); `id($id)` sets a validated stable id. `<x-charts::chart>` (`src/Components/Chart.php`) wraps container and script in `<div wire:ignore>`.
 
 ## Views
 
@@ -86,7 +88,7 @@ via `resources/views/vendor/charts` (publish tag: `charts_views`).
 
 ## JS globals contract
 
-`window.<id>`, `<id>_create`, `<id>_load`, `<id>_rendered`, `<id>_api_url`, `<id>_refresh`, elements `<id>` and
+`window.<id>`, `<id>_create`, `<id>_update`, `<id>_load`, `<id>_onupdate`, `<id>_rendered`, `<id>_api_url`, `<id>_refresh`, elements `<id>` and
 `<id>_loader`, plus `<id>_unpack`. User code depends on these names; never change them. Declarations are `var` so the
 script can run twice; `<id>_load` runs at once if `document.readyState === 'complete'`, else on `window` `load`, and on
 `turbolinks:load`, `turbo:load`, `livewire:navigated`.

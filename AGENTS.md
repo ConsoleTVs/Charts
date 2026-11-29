@@ -1,7 +1,7 @@
 # AGENTS.md
 
 `consoletvs/charts` is a Laravel package (~4.4M installs) that renders charts from PHP. You build a chart object
-(`labels()`, `dataset()`, `options()`, ...) and echo `$chart->container()` and `$chart->script()` in Blade. It supports
+(`labels()`, `dataset()`, `options()`, ...) and echo `$chart->container()` and `$chart->script()` in Blade (or use `<x-charts::chart :chart="$chart" />`). It also works with Livewire (live updates) and Inertia (`toArray()` props). It supports
 eight JS libraries, each at its latest major: Apexcharts (ApexCharts 8), Billboard (Billboard.js 4, the C3 replacement), Chartjs (Chart.js 4), Echarts (6), Frappe (2), Fusioncharts (4), Highcharts (13), Lightweightcharts (TradingView Lightweight Charts 5) (C3 was removed in 8.0.0). Licenses to respect: ApexCharts is dual licensed (free under USD 2M revenue, else commercial), Highcharts and FusionCharts are commercial, and Lightweight Charts requires TradingView attribution, so `layout.attributionLogo` stays ON by default and never gets a helper that turns it off. Upgrading a library means updating `tests/js/package.json` and the assertions in `tests/js/real.js` too. Requires PHP ^8.2 and Laravel 11-13. The JS libraries themselves are NOT bundled;
 the host app loads them.
 
@@ -15,6 +15,8 @@ the host app loads them.
 | `src/Views/<lib>/{container,script}.blade.php` | Per-library HTML container and JS. Namespace `charts::<lib>.container` / `.script`. |
 | `src/Views/init.blade.php`, `src/Views/loader.blade.php` | Shared partials: data loading/fetch bootstrap, and spinner. |
 | `src/Commands/ChartsCommand.php`, `src/Commands/stubs/chart.stub` | `php artisan make:chart Name [library]` generator (writes to `App\Charts`). |
+| `src/Components/Chart.php`, `src/Views/components/chart.blade.php` | The `<x-charts::chart>` Blade component: `<div wire:ignore>` around `container()` and `script()`. Registered by `Blade::componentNamespace()` in the provider. |
+| `docs-snippets/` | `render-chart.mjs` (`renderChart()` for Inertia props, tested in `tests/js/render-chart.js`) and the React 19, Vue 3, Svelte 5 snippets in its README. Docs only, never published as a package. |
 | `src/Support/{Raw,Json}.php` | `Raw` marks verbatim JS (callbacks); `Json::encode()` is the only JSON encoder to use. |
 | `src/Config/charts.php` | `default_library` (used by `make:chart`). |
 | `src/ChartsServiceProvider.php` | Merges config, registers the `charts` view namespace, registers the command, publishes config and views. |
@@ -43,13 +45,37 @@ the host app loads them.
    `$chart->api()` (alias of `formatDatasets()`) or, to also refresh labels, `$chart->apiWithLabels()`
    (`{"labels": [...], "datasets": ...}`; `<id>_unpack()` accepts both shapes).
 
-JS globals contract (public, user JS depends on it): `window.<id>` (chart instance), `<id>_create`, `<id>_load`,
-`<id>_rendered`, `<id>_api_url`, `<id>_unpack`, `<id>_refresh(url?)` (all `var`, so they are also window properties), element ids `<id>` and `<id>_loader`.
+JS globals contract (public, user JS depends on it): `window.<id>` (chart instance), `<id>_create`, `<id>_update(payload)`, `<id>_load`,
+`<id>_onupdate`, `<id>_rendered`, `<id>_api_url`, `<id>_unpack`, `<id>_refresh(url?)` (all `var`, so they are also window properties), element ids `<id>` and `<id>_loader`.
+
+## Blade component, Livewire and Inertia
+
+- **Component**: `<x-charts::chart :chart="$chart" class="..." />` renders `charts::components.chart`: a
+  `<div wire:ignore {{ $attributes }}>` around `container()` and `script()`. `container()`/`script()` stay unchanged.
+  There is no `@chart` directive on purpose (a second way to do the same one-liner).
+- **Live updates**: every script view defines `function <id>_update(payload)` (`payload = {labels?, datasets}`, the one
+  library specific update path; `<id>_refresh()` fetches and calls it). `init.blade.php` adds a `window` listener for
+  `charts:update` (`<id>_onupdate`, replaced on a script re-run) that calls `<id>_update(event.detail)` when
+  `detail.id === <id>`. Livewire's `$this->dispatch('charts:update', ...$chart->updatePayload())` emits that event on
+  `window` (verified in Livewire 4's JS: `dispatchEvent(window, name, params)`; a document listener would miss it), plain
+  JS can `window.dispatchEvent(new CustomEvent('charts:update', {detail}))`. A new library must define `<id>_update`.
+- **Stable ids**: a Livewire re-render builds a new chart object, so use `$chart->id('name')` (validated as a JS
+  identifier, `InvalidArgumentException` otherwise). The chart must not be a public Livewire property.
+- **`toArray()` contract** (`BaseChart` is `Arrayable` and `JsonSerializable`, so `json_encode($chart)` changed in 8.0):
+  `library` (lower case, from the `<Lib>\Chart` class in the hierarchy), `type`, `id`, `labels` (`exportLabels()`, library
+  shape), `datasets` (`formattedDatasets()`, what `formatDatasets()` encodes), `options` (`resolveOptions()`), `height`,
+  `width`, `cdn` (pinned jsDelivr URL of the library major; update `LIBRARY_CDN` when a library major changes). No API URL,
+  plugins or theme. `updatePayload()` is `{id, labels, datasets}`. **Raw values throw a `LogicException` with the path**
+  (they are code, not data; the `{"__raw"}` marker alternative would need an `eval` in the front end). An empty
+  `options` is `[]` in JSON.
+- Tests: `tests/Feature/ComponentTest.php`, `LivewireTest.php` (Livewire is require-dev only), `InertiaPayloadTest.php`
+  (PHP writes `toArray()` JSON, `tests/js/render-chart.js` draws it with real Chart.js and ECharts), and the live
+  `charts:update` scenarios in `RealLibraryTest.php` / `tests/js/real.js`.
 
 ## Commands
 
 ```bash
-composer install              # dev deps (Pest, Testbench, Larastan, Pint)
+composer install              # dev deps (Pest, Testbench, Larastan, Pint, Livewire)
 composer test                 # Pest
 UPDATE_SNAPSHOTS=1 composer test   # rewrite tests/__snapshots__/*.snap; then REVIEW git diff
 composer analyse              # PHPStan level 9 via Larastan, no baseline

@@ -14,6 +14,17 @@ The [documentation for laravel-charts v6](https://charts.erik.cat) can be found 
 
 <p align="center"><a href="https://charts.erik.cat"><img height="250" src="https://i.imgur.com/F0PDyYE.png"></a></p>
 
+## Blade, Livewire and Inertia
+
+```blade
+<x-charts::chart :chart="$chart" class="rounded border p-4" />
+```
+
+Livewire: give the chart a stable `->id('sales')` and push new data with
+`$this->dispatch('charts:update', ...$chart->updatePayload())`. Inertia: pass the chart as a prop (it is `Arrayable`)
+and draw it with the React, Vue or Svelte snippets in [docs-snippets](docs-snippets/README.md). Details are in the
+"Blade component, Livewire and Inertia" section of [UPGRADE.md](UPGRADE.md).
+
 ## Example screenshot
 
 A sample screenshot of a chartjs chart created using Charts.

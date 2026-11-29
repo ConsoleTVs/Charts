@@ -6,7 +6,6 @@ namespace ConsoleTVs\Charts\Classes\Fusioncharts;
 
 use ConsoleTVs\Charts\Classes\BaseChart;
 use ConsoleTVs\Charts\Features\Fusioncharts\Chart as ChartFeatures;
-use ConsoleTVs\Charts\Support\Json;
 
 /**
  * Chart rendered with FusionCharts 4 (`new FusionCharts({...}).render()`).
@@ -118,24 +117,18 @@ class Chart extends BaseChart
     }
 
     /**
-     * Formats the labels as FusionCharts categories: `[{"label": "Jan"}, ...]`.
+     * Returns the labels as FusionCharts categories: `[{"label": "Jan"}, ...]`.
      *
-     * Like [BaseChart::formatLabels()] it encodes with [Json::encode()] and
+     * [BaseChart::formatLabels()] encodes this shape with `Json::encode()` and
      * the script safe flags, so `<`, `>`, `&` and quotes in a label are
-     * written as `\uXXXX` escapes and cannot close the `<script>` element.
+     * written as `\uXXXX` escapes and cannot close the `<script>` element;
+     * [BaseChart::updatePayload()] hands the same shape to a live update, which
+     * is what `<id>_update` expects for this library.
      *
-     * Example:
-     *
-     *     $chart->labels(['Jan', 'Feb']);
-     *     $chart->formatLabels(); // [{"label":"Jan"},{"label":"Feb"}]
-     *
-     * @return string
+     * @return array<int|string, array{label: mixed}>
      */
-    public function formatLabels(): string
+    protected function exportLabels(): array
     {
-        return Json::encode(
-            array_map(fn ($label) => ['label' => $label], $this->labels),
-            self::SCRIPT_JSON_FLAGS
-        );
+        return array_map(fn ($label) => ['label' => $label], $this->labels);
     }
 }

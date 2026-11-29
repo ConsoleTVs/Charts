@@ -24,6 +24,10 @@ Libraries: `Apexcharts`, `Billboard`, `Chartjs`, `Echarts`, `Frappe`, `Fusioncha
   callbacks with `rawObject()` so they are printed as JavaScript instead of strings.
 - **Rendering**: `container()` and `script()` render the Blade views under `src/Views`. The chart is passed to them
   as `$chart`, and the views call the `format*()` methods.
+- **Plain data**: `toArray()` (also `json_encode($chart)` and Inertia props) gives `library`, `type`, `id`, `labels`,
+  `datasets`, resolved `options`, `height`, `width` and `cdn`; `updatePayload()` gives `id`, `labels` and `datasets` for a
+  live update (Livewire `dispatch('charts:update', ...)`). Both throw a `LogicException` when a Raw value is present.
+  `id('stable_id')` sets a validated, stable id.
 - **Inline or API mode**: inline charts embed their data in the page. `load($url)` makes the browser fetch it from an
   endpoint that returns `api()` (datasets) or `apiWithLabels()` (labels and datasets).
 
@@ -65,6 +69,9 @@ Generate a chart class of your own with `php artisan make:chart SalesChart highc
 - Echarts, Frappe and Highcharts add computed options (labels, colors) through `resolveOptions()`, on a copy: formatting never changes `$options`.
 - `formatType()` throws a `LogicException` when there is no chart type and no dataset.
 - `script()` only checks for datasets when rendering; `container('')` and `script('')` set an empty view name instead of rendering.
+- `toArray()` and `updatePayload()` refuse `rawObject()` values: JavaScript cannot travel as data. `toArray()` leaves out
+  the API URL, the Chart.js `plugins` and the ECharts `theme`; an empty `options` encodes as `[]`.
+- `json_encode($chart)` returns `toArray()`, not the public properties (changed in 8.0.0).
 - Never put untrusted input into `rawObject()` or a `Raw`: it is printed verbatim inside a `<script>`.
 - Where the libraries differ (option names, accepted types) the library's own documentation is the reference.
 

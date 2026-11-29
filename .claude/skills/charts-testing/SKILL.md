@@ -18,6 +18,10 @@ tests/Feature/              RenderTest (HTML snapshots), ChartsCommandTest, Serv
 tests/Arch/                 DocumentationTest: reflects over src/ and fails on missing/short docblocks, missing Example:, wrong @param; plus the no dd()/dump() arch rule. Its failure message lists every offender.
 tests/Feature/JavaScriptSyntaxTest.php  runs every rendered script twice with Node (tests/Support/run-script.js); skipped without node, CI has it
 tests/Feature/RealLibraryTest.php       runs rendered scripts in jsdom against the REAL Chart.js 4, ECharts 6, Frappe 2, FusionCharts 4, Highcharts 13, Billboard.js 4, ApexCharts 8, Lightweight Charts 5 (tests/js: package.json, lockfile, real.js with the assertions); `npm ci --prefix tests/js` first; skips locally without node_modules, CI sets CHARTS_REQUIRE_JS=1 to fail instead
+tests/Feature/ComponentTest.php, LivewireTest.php   <x-charts::chart> output and a real Livewire render (Livewire is require-dev; TestCase registers its provider and an app key)
+tests/Feature/InertiaPayloadTest.php    PHP json_encode($chart) -> tests/js/render-chart.js draws it with real Chart.js/ECharts via docs-snippets/render-chart.mjs
+tests/Unit/ToArrayTest.php              id(), updatePayload(), toArray(), Raw refusal
+tests/js/env.js                         jsdom helpers shared by real.js and render-chart.js
 tests/__snapshots__/        <area>/<name>.snap  (render/, features/, format/, command/)
 ```
 

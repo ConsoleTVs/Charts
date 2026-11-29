@@ -7,8 +7,10 @@ const vm = require('vm');
 
 const listeners = [];
 const addEventListener = (type, fn) => listeners.push([type, fn]);
+const removeEventListener = () => {};
 const context = vm.createContext({
     addEventListener,
+    removeEventListener,
     document: {
         readyState: process.argv[3] || 'loading',
         getElementById: () => null,
@@ -22,4 +24,4 @@ const code = fs.readFileSync(process.argv[2], 'utf8');
 new vm.Script(code, { filename: process.argv[2] });
 vm.runInContext(code, context);
 vm.runInContext(code, context);
-listeners.forEach(([, fn]) => fn());
+listeners.forEach(([, fn]) => fn({}));
