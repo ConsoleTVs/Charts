@@ -1,0 +1,23 @@
+name: Question
+description: Ask how to use the package
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please read the [documentation](https://charts.erik.cat) first; the FAQ and the page of your library cover most
+        questions.
+  - type: input
+    id: package-version
+    attributes:
+      label: Charts version
+      placeholder: "8.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Say what you want to achieve, what you tried and which chart library you use. Include code when you can.
+    validations:
+      required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://charts.erik.cat
+    about: Guides, one page per library, the upgrade guide from 6.x and the FAQ. Please check it before opening an issue.
+  - name: Report a security vulnerability
+    url: https://github.com/ConsoleTVs/Charts/security/advisories/new
+    about: Please do not open a public issue for a vulnerability. Report it privately here (see SECURITY.md).

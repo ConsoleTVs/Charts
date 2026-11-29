@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   helper tables generated from `src/Features`, guides, the Livewire, Inertia, Turbo and View Transitions integrations,
   the upgrade guide, `llms.txt`, a raw markdown version of every page, search, SEO metadata, and CI checks for internal
   links and accessibility. It is not part of the Composer archive (`export-ignore`).
+- `composer.json` metadata for Packagist (description, keywords, homepage and support links), a rewritten README,
+  `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, a pull request template and issue forms.
 
 ## [8.0.0] - 2026-11-29
 
