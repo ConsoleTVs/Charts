@@ -72,6 +72,8 @@ export default defineConfig({
       lastUpdated: true,
       pagination: true,
       credits: false,
+      // Wrap long code lines: a horizontally scrollable block is a keyboard accessibility problem (axe) and awkward on phones.
+      expressiveCode: { defaultProps: { wrap: true } },
       disable404Route: true, // src/pages/404.astro is the custom 404 page
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
       customCss: ['./src/styles/fonts.css', './src/styles/theme.css'],
