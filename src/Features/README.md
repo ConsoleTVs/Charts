@@ -39,8 +39,8 @@ accepted values, an `Example:`), and cover it in `tests/Unit/LibraryFeaturesTest
 ## Caveats
 
 - Some helpers have non obvious behavior, which their docblocks state: `minimalist()` has an inverted argument,
-  `Frappe\Chart::hideLine()` writes `hideDots`, `Echarts\Chart::export()` ignores its first argument, and
-  `Chartjs\Dataset::label()` is overridden by the dataset name.
+  `Frappe\Chart::hideDots()` writes the inverted `showDots` (Frappe Charts 2) and `Chartjs\Dataset::lineTension()`
+  writes `tension` (Chart.js 3 and later).
 - `Echarts\Chart::theme()` is the one helper that does not touch `options()`; it sets the `$theme` property.
 
 ## Related

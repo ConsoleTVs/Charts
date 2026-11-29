@@ -45,5 +45,5 @@ describe('formatContainerOptions() escaping', function () {
 it('sets the Chart.js legend position', function () {
     $chart = (new Chartjs\Chart)->legendPosition('bottom');
 
-    expect($chart->options['legend']['position'])->toBe('bottom');
+    expect($chart->options['plugins']['legend']['position'])->toBe('bottom');
 });

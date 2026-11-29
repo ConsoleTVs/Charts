@@ -2,152 +2,155 @@
     "minimalist": {
         "maintainAspectRatio": false,
         "scales": {
-            "xAxes": [
-                {
-                    "display": false
-                }
-            ],
-            "yAxes": [
-                {
-                    "ticks": {
-                        "beginAtZero": true
-                    },
-                    "display": false
-                }
-            ]
+            "y": {
+                "beginAtZero": true,
+                "display": false
+            },
+            "x": {
+                "display": false
+            }
         },
-        "legend": {
-            "display": false
+        "plugins": {
+            "legend": {
+                "display": false
+            }
         }
     },
     "minimalist#off": {
         "maintainAspectRatio": false,
         "scales": {
-            "xAxes": [
-                {
-                    "display": true
-                }
-            ],
-            "yAxes": [
-                {
-                    "ticks": {
-                        "beginAtZero": true
-                    },
-                    "display": true
-                }
-            ]
+            "y": {
+                "beginAtZero": true,
+                "display": true
+            },
+            "x": {
+                "display": true
+            }
         },
-        "legend": {
-            "display": true
+        "plugins": {
+            "legend": {
+                "display": true
+            }
         }
     },
     "displayLegend": {
         "maintainAspectRatio": false,
         "scales": {
-            "xAxes": [],
-            "yAxes": [
-                {
-                    "ticks": {
-                        "beginAtZero": true
-                    }
-                }
-            ]
+            "y": {
+                "beginAtZero": true
+            }
         },
-        "legend": {
-            "display": false
+        "plugins": {
+            "legend": {
+                "display": false
+            }
         }
     },
     "displayAxes": {
         "maintainAspectRatio": false,
         "scales": {
-            "xAxes": [
-                {
-                    "display": false
-                }
-            ],
-            "yAxes": [
-                {
-                    "ticks": {
-                        "beginAtZero": true
-                    },
-                    "display": false
-                }
-            ]
+            "y": {
+                "beginAtZero": true,
+                "display": false
+            },
+            "x": {
+                "display": false
+            }
         }
     },
     "displayAxes#strict": {
         "maintainAspectRatio": false,
         "scales": {
-            "xAxes": [],
-            "yAxes": [
-                {
-                    "ticks": {
-                        "beginAtZero": true
-                    }
-                }
-            ]
-        },
-        "scale": {
-            "display": false
+            "y": {
+                "beginAtZero": true
+            },
+            "r": {
+                "display": false
+            }
         }
     },
     "barWidth": {
         "maintainAspectRatio": false,
         "scales": {
-            "xAxes": [
-                {
-                    "barPercentage": 0.5
-                }
-            ],
-            "yAxes": [
-                {
-                    "ticks": {
-                        "beginAtZero": true
-                    }
-                }
-            ]
+            "y": {
+                "beginAtZero": true
+            }
+        },
+        "datasets": {
+            "bar": {
+                "barPercentage": 0.5
+            }
+        }
+    },
+    "horizontal": {
+        "maintainAspectRatio": false,
+        "scales": {
+            "y": {
+                "beginAtZero": true
+            }
+        },
+        "indexAxis": "y"
+    },
+    "horizontal#off": {
+        "maintainAspectRatio": false,
+        "scales": {
+            "y": {
+                "beginAtZero": true
+            }
+        },
+        "indexAxis": "x"
+    },
+    "legendPosition": {
+        "maintainAspectRatio": false,
+        "scales": {
+            "y": {
+                "beginAtZero": true
+            }
+        },
+        "plugins": {
+            "legend": {
+                "position": "bottom"
+            }
         }
     },
     "title": {
         "maintainAspectRatio": false,
         "scales": {
-            "xAxes": [],
-            "yAxes": [
-                {
-                    "ticks": {
-                        "beginAtZero": true
-                    }
-                }
-            ]
+            "y": {
+                "beginAtZero": true
+            }
         },
-        "title": {
-            "display": true,
-            "fontFamily": "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif",
-            "fontSize": 14,
-            "fontColor": "#666",
-            "fontStyle": "bold",
-            "text": "My title"
+        "plugins": {
+            "title": {
+                "display": true,
+                "text": "My title",
+                "color": "#666",
+                "font": {
+                    "family": "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif",
+                    "size": 14,
+                    "weight": "bold"
+                }
+            }
         }
     },
     "title#custom": {
         "maintainAspectRatio": false,
         "scales": {
-            "xAxes": [],
-            "yAxes": [
-                {
-                    "ticks": {
-                        "beginAtZero": true
-                    }
-                }
-            ]
+            "y": {
+                "beginAtZero": true
+            }
         },
-        "title": {
-            "display": true,
-            "fontFamily": "Arial",
-            "fontSize": 20,
-            "fontColor": "#000",
-            "fontStyle": "normal",
-            "text": "My title"
+        "plugins": {
+            "title": {
+                "display": true,
+                "text": "My title",
+                "color": "#000",
+                "font": {
+                    "family": "Arial",
+                    "size": 20,
+                    "weight": "normal"
+                }
+            }
         }
     }
 }

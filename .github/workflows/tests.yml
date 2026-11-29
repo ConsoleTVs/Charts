@@ -46,10 +46,15 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - name: Setup Node (JavaScript smoke test of the rendered scripts)
+      - name: Setup Node (rendered scripts run against the real JavaScript libraries)
         uses: actions/setup-node@v6
         with:
           node-version: lts/*
+          cache: npm
+          cache-dependency-path: tests/js/package-lock.json
+
+      - name: Install the JavaScript libraries
+        run: npm ci --prefix tests/js
 
       - name: Get Composer cache directory
         id: composer-cache
@@ -80,6 +85,10 @@ jobs:
           composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-progress
 
       - name: Run tests
+        # CHARTS_REQUIRE_JS makes the real-library tests fail, instead of skip,
+        # when Node or tests/js/node_modules is missing.
+        env:
+          CHARTS_REQUIRE_JS: '1'
         run: composer test
 
   phpstan:

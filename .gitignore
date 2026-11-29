@@ -5,3 +5,4 @@ composer.lock
 .phpunit.result.cache
 .phpunit.cache
 .phpstan.cache
+/tests/js/node_modules

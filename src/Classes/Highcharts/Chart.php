@@ -8,7 +8,13 @@ use ConsoleTVs\Charts\Classes\BaseChart;
 use ConsoleTVs\Charts\Features\Highcharts\Chart as ChartFeatures;
 
 /**
- * Chart rendered with Highcharts (`new Highcharts.Chart(id, options)`).
+ * Chart rendered with Highcharts 13 (`new Highcharts.Chart(id, options)`).
+ *
+ * Supported major: Highcharts 13. Include it before the script, for example
+ * `<script src="https://code.highcharts.com/13/highcharts.js"></script>`.
+ * Highcharts is commercial software: it is free for non-commercial use only,
+ * and every other use needs your own license from highcharts.com. This package
+ * neither bundles nor licenses it.
  *
  * Datasets become the `series` option and the labels become
  * `xAxis.categories` (added by [formatOptions()]). The fluent helpers

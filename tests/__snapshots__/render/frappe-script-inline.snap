@@ -13,7 +13,7 @@
     function testchartidabcdefghijklm_create(data, labels) {
         testchartidabcdefghijklm_rendered = true;
         document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
-        window.testchartidabcdefghijklm = new frappe.Chart("#testchartidabcdefghijklm", {
+        window.testchartidabcdefghijklm = new window['frappe-charts'].Chart("#testchartidabcdefghijklm", {
             height: 400, 
             labels: labels || ["Jan","Feb","Mar"],
             type: testchartidabcdefghijklm_getType(data),

@@ -7,13 +7,16 @@
     `<id>_rendered` and hides the loader; in API mode (`$chart->api_url`) also
     `var <id>_refresh = function (url)`. It ends with `charts::init`, which
     defines `<id>_rendered`, `<id>_api_url`, `<id>_unpack` and `<id>_load` and
-    triggers the first render. The Highcharts library itself must already be loaded
-    on the page.
+    triggers the first render. The Highcharts 13 library itself must already be loaded
+    on the page. A chart left by an earlier run of the script is destroyed first.
 --}}
 <script {!! $chart->displayScriptAttributes() !!}>
     function {{ $chart->id }}_create(data, labels) {
         {{ $chart->id }}_rendered = true;
         document.getElementById("{{ $chart->id }}_loader").style.display = 'none';
+        if (window.{{ $chart->id }} && window.{{ $chart->id }}.destroy) {
+            window.{{ $chart->id }}.destroy();
+        }
         window.{{ $chart->id }} = new Highcharts.Chart("{{ $chart->id }}", {
             series: data,
             {!! $chart->formatOptions(false, true) !!}
@@ -38,7 +41,8 @@
                 if (payload.labels) {
                     {{ $chart->id }}.xAxis[0].setCategories(payload.labels, false);
                 }
-                {{ $chart->id }}.update({series: payload.datasets});
+                // oneToOne: a refresh with fewer datasets must remove the old extra series.
+                {{ $chart->id }}.update({series: payload.datasets}, true, true);
             });
     };
     @endif

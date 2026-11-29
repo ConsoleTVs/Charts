@@ -3,13 +3,18 @@
         testchartidabcdefghijklm_rendered = true;
         document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
         document.getElementById("testchartidabcdefghijklm").style.display = 'block';
-        window.testchartidabcdefghijklm = new Chart(document.getElementById("testchartidabcdefghijklm").getContext("2d"), {
+        var canvas = document.getElementById("testchartidabcdefghijklm");
+        var existing = Chart.getChart(canvas);
+        if (existing) {
+            existing.destroy();
+        }
+        window.testchartidabcdefghijklm = new Chart(canvas.getContext("2d"), {
             type: data[0].type,
             data: {
                 labels: labels || ["Jan","Feb","Mar"],
                 datasets: data
             },
-            options: {"maintainAspectRatio":false,"scales":{"xAxes":[],"yAxes":[{"ticks":{"beginAtZero":true}}]}},
+            options: {"maintainAspectRatio":false,"scales":{"y":{"beginAtZero":true}}},
             plugins: []
         });
     }

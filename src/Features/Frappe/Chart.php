@@ -121,12 +121,16 @@ trait Chart
     }
 
     /**
-     * Hides the dots drawn on every point of a line chart (Frappe
-     * `lineOptions.hideDots`).
+     * Hides the dots drawn on every point of a line chart.
+     *
+     * Frappe Charts 2 replaced `lineOptions.hideDots` with the inverted
+     * `lineOptions.showDots` (and hides the dots by default), so this writes
+     * `showDots` with the opposite value: `hideDots(false)` makes the dots
+     * visible.
      *
      * Example:
      *
-     *     $chart->hideDots(true);
+     *     $chart->hideDots(true); // options: ['lineOptions' => ['showDots' => false]]
      *
      * @param bool $value True to hide the dots.
      *
@@ -136,7 +140,7 @@ trait Chart
     {
         return $this->options([
             'lineOptions' => [
-                'hideDots' => $value,
+                'showDots' => !$value,
             ],
         ]);
     }

@@ -2,8 +2,13 @@
     function testchartidabcdefghijklm_create(data, labels) {
         testchartidabcdefghijklm_rendered = true;
         document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
-        window.testchartidabcdefghijklm = echarts.init(document.getElementById("testchartidabcdefghijklm"),"default");
-		window.testchartidabcdefghijklm.setOption({
+        var element = document.getElementById("testchartidabcdefghijklm");
+        var existing = echarts.getInstanceByDom(element);
+        if (existing) {
+            existing.dispose();
+        }
+        window.testchartidabcdefghijklm = echarts.init(element, "default");
+        window.testchartidabcdefghijklm.setOption({
             series: data,
             "legend":{"show":true},"tooltip":{"show":true},"xAxis":{"show":true,"data":["Jan","Feb","Mar"]},"yAxis":{"show":true}
         });

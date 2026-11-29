@@ -7,8 +7,9 @@
     `<id>_rendered` and hides the loader; in API mode (`$chart->api_url`) also
     `var <id>_refresh = function (url)`. It ends with `charts::init`, which
     defines `<id>_rendered`, `<id>_api_url`, `<id>_unpack` and `<id>_load` and
-    triggers the first render. The FusionCharts library itself must already be loaded
-    on the page.
+    triggers the first render. The FusionCharts 4 library (core and charts module) must
+    already be loaded on the page. A chart left by an earlier run of the script is
+    disposed before the new one is created.
 --}}
 <script {!! $chart->displayScriptAttributes() !!}>
     function {{ $chart->id }}_create(data, labels) {
@@ -23,6 +24,9 @@
             {{ $chart->id }}_type = {!! $chart->jsonEncodeForScript($chart->comboType) !!}
         }
         FusionCharts.ready(function () {
+            if (window.{{ $chart->id }} && window.{{ $chart->id }}.dispose) {
+                window.{{ $chart->id }}.dispose();
+            }
             window.{{ $chart->id }} = new FusionCharts({
                 type: {{ $chart->id }}_type,
                 renderAt: "{{ $chart->id }}",

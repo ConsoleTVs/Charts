@@ -7,15 +7,21 @@
     `<id>_rendered` and hides the loader; in API mode (`$chart->api_url`) also
     `var <id>_refresh = function (url)`. It ends with `charts::init`, which
     defines `<id>_rendered`, `<id>_api_url`, `<id>_unpack` and `<id>_load` and
-    triggers the first render. The ECharts library itself must already be loaded
-    on the page.
+    triggers the first render. The ECharts 6 library itself must already be loaded
+    on the page. An ECharts instance already bound to the element is disposed
+    first, because `echarts.init()` warns about a second one.
 --}}
 <script {!! $chart->displayScriptAttributes() !!}>
     function {{ $chart->id }}_create(data, labels) {
         {{ $chart->id }}_rendered = true;
         document.getElementById("{{ $chart->id }}_loader").style.display = 'none';
-        window.{{ $chart->id }} = echarts.init(document.getElementById("{{ $chart->id }}"),{!! $chart->jsonEncodeForScript($chart->theme) !!});
-		window.{{ $chart->id }}.setOption({
+        var element = document.getElementById("{{ $chart->id }}");
+        var existing = echarts.getInstanceByDom(element);
+        if (existing) {
+            existing.dispose();
+        }
+        window.{{ $chart->id }} = echarts.init(element, {!! $chart->jsonEncodeForScript($chart->theme) !!});
+        window.{{ $chart->id }}.setOption({
             series: data,
             {!! $chart->formatOptions(false, true) !!}
         });
@@ -41,7 +47,8 @@
                 if (payload.labels) {
                     option.xAxis = {data: payload.labels};
                 }
-                {{ $chart->id }}.setOption(option);
+                // replaceMerge: a refresh with fewer datasets must drop the old extra series.
+                {{ $chart->id }}.setOption(option, {replaceMerge: ['series']});
             });
     };
     @endif

@@ -32,7 +32,7 @@
     },
     "lineTension": {
         "borderWidth": 2,
-        "lineTension": 0.2
+        "tension": 0.2
     },
     "dashed": {
         "borderWidth": 2,

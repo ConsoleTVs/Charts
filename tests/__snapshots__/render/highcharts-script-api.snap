@@ -2,6 +2,9 @@
     function testchartidabcdefghijklm_create(data, labels) {
         testchartidabcdefghijklm_rendered = true;
         document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
+        if (window.testchartidabcdefghijklm && window.testchartidabcdefghijklm.destroy) {
+            window.testchartidabcdefghijklm.destroy();
+        }
         window.testchartidabcdefghijklm = new Highcharts.Chart("testchartidabcdefghijklm", {
             series: data,
             "credits":{"enabled":false},"title":{"text":null},"xAxis":{"categories":["Jan","Feb","Mar"]}
@@ -25,7 +28,8 @@
                 if (payload.labels) {
                     testchartidabcdefghijklm.xAxis[0].setCategories(payload.labels, false);
                 }
-                testchartidabcdefghijklm.update({series: payload.datasets});
+                // oneToOne: a refresh with fewer datasets must remove the old extra series.
+                testchartidabcdefghijklm.update({series: payload.datasets}, true, true);
             });
     };
         var testchartidabcdefghijklm_rendered = window.testchartidabcdefghijklm_rendered || false;
