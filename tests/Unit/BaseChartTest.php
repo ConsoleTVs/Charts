@@ -5,6 +5,9 @@ use ConsoleTVs\Charts\Classes\DatasetClass;
 use ConsoleTVs\Charts\Support\Json;
 use ConsoleTVs\Charts\Support\Raw;
 
+// Covers BaseChart: id generation, the fluent setters, option and plugin merging,
+// the format*() methods, jsonEncodeForScript() and the escaping flags.
+
 it('generates a 25 letter lowercase id', function () {
     expect((new BaseChart)->id)->toMatch('/^[a-z]{25}$/');
 });

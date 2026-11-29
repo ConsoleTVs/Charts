@@ -1,3 +1,12 @@
+{{--
+    Loading spinner.
+
+    Variables: $chart, the chart object. Uses $chart->id, ->loader (initial
+    opacity), ->loaderColor, ->height and ->width.
+    Output: a flex <div id="<id>_loader"> holding an animated SVG. The chart
+    script hides it (style.display = 'none') once the chart is created, and
+    <id>_refresh shows it again while it fetches.
+--}}
 <div id="{{ $chart->id }}_loader" style="
     display: flex;
     justify-content: center;

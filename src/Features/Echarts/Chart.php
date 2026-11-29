@@ -2,14 +2,35 @@
 
 namespace ConsoleTVs\Charts\Features\Echarts;
 
+/**
+ * Fluent ECharts helpers for [\ConsoleTVs\Charts\Classes\Echarts\Chart].
+ *
+ * Each method writes ECharts options (`legend`, `tooltip`, `xAxis`,
+ * `title`, `toolbox`, ...) through `options()` and returns the chart. The
+ * trait relies on the host class providing `options()`
+ * ([\ConsoleTVs\Charts\Classes\BaseChart]) and, for [theme()], the `$theme`
+ * property of the Echarts chart.
+ *
+ * Example:
+ *
+ *     $chart = new \ConsoleTVs\Charts\Classes\Echarts\Chart;
+ *     $chart->title('Sales')->label('Revenue')->tooltip(true)->export();
+ *
+ * @see \ConsoleTVs\Charts\Classes\Echarts\Chart
+ */
 trait Chart
 {
     /**
-     * Show or hide the chart legend.
+     * Shows or hides the legend, the list of series names (ECharts
+     * `legend.show`).
      *
-     * @param bool $legend
+     * Example:
      *
-     * @return self
+     *     $chart->displayLegend(false);
+     *
+     * @param bool $legend True to show the legend.
+     *
+     * @return static
      */
     public function displayLegend(bool $legend)
     {
@@ -21,11 +42,16 @@ trait Chart
     }
 
     /**
-     * Show or hide the tooltip.
+     * Shows or hides the tooltip that appears on hover (ECharts
+     * `tooltip.show`).
      *
-     * @param bool $tooltip
+     * Example:
      *
-     * @return self
+     *     $chart->tooltip(false);
+     *
+     * @param bool $tooltip True to show the tooltip.
+     *
+     * @return static
      */
     public function tooltip(bool $tooltip)
     {
@@ -37,11 +63,16 @@ trait Chart
     }
 
     /**
-     * Set the chart label.
+     * Names the y axis, with the name centered along the axis (ECharts
+     * `yAxis.name` and `yAxis.nameLocation`).
      *
-     * @param string $label
+     * Example:
      *
-     * @return self
+     *     $chart->label('Revenue');
+     *
+     * @param string $label The axis name.
+     *
+     * @return static
      */
     public function label(string $label)
     {
@@ -54,11 +85,21 @@ trait Chart
     }
 
     /**
-     * Show the minimalistic.
+     * Strips the chart down to the bare plot: hides axes, legend, axis
+     * labels and grid lines, or brings them back.
      *
-     * @param bool $minimalist
+     * It calls [displayAxes()] and [displayLegend()] and then sets
+     * `axisLabel.show` and `splitLine.show` on both axes, all to the opposite
+     * of the argument.
      *
-     * @return self
+     * Example:
+     *
+     *     $chart->minimalist();      // hide everything but the series
+     *     $chart->minimalist(false); // show it all again
+     *
+     * @param bool $minimalist True to hide the extras, false to show them.
+     *
+     * @return static
      */
     public function minimalist(bool $minimalist = true)
     {
@@ -86,11 +127,16 @@ trait Chart
     }
 
     /**
-     * Display the chart axes.
+     * Shows or hides both axes, with their lines and ticks (ECharts
+     * `show`, `axisLine.show` and `axisTick.show` on `xAxis` and `yAxis`).
      *
-     * @param bool $display
+     * Example:
      *
-     * @return self
+     *     $chart->displayAxes(false);
+     *
+     * @param bool $display True to show the axes.
+     *
+     * @return static
      */
     public function displayAxes(bool $display)
     {
@@ -117,9 +163,20 @@ trait Chart
     }
 
     /**
-     * ALlow to export the chart.
+     * Adds the ECharts toolbox with a "save as image" button.
      *
-     * @return self
+     * The `$export` argument is accepted but not read: the toolbox is always
+     * enabled, so `export(false)` does not remove it.
+     *
+     * Example:
+     *
+     *     $chart->export();
+     *     $chart->export(true, 'Download PNG');
+     *
+     * @param bool   $export Currently unused.
+     * @param string $title  Tooltip text of the save button.
+     *
+     * @return static
      */
     public function export(bool $export = true, string $title = ' ')
     {
@@ -136,15 +193,20 @@ trait Chart
     }
 
     /**
-     * Set the chart title.
+     * Sets the chart title and its text style (ECharts `title`).
      *
-     * @param string $title
-     * @param int    $font_size
-     * @param string $color
-     * @param bool   $bold
-     * @param string $font_family
+     * Example:
      *
-     * @return self
+     *     $chart->title('Sales');
+     *     $chart->title('Sales', 18, '#333', false, 'Arial, sans-serif');
+     *
+     * @param string $title       The title text.
+     * @param int    $font_size   Font size in pixels.
+     * @param string $color       CSS font color.
+     * @param bool   $bold        Written as `textStyle.fontWeight`, so `true` is sent as a boolean.
+     * @param string $font_family CSS font family list.
+     *
+     * @return static
      */
     public function title(
         string $title,
@@ -168,11 +230,20 @@ trait Chart
     }
 
     /**
-     * Set the chart theme.
+     * Sets the ECharts theme name passed to `echarts.init()`.
      *
-     * @param string $theme
+     * Unlike the other helpers it does not touch `options()`: it stores the
+     * name in the chart's public `$theme` property. The theme must be built
+     * in (`dark`) or registered in the page's JavaScript with
+     * `echarts.registerTheme()`.
      *
-     * @return self
+     * Example:
+     *
+     *     $chart->theme('dark');
+     *
+     * @param string $theme Theme name.
+     *
+     * @return static
      */
     public function theme(string $theme)
     {

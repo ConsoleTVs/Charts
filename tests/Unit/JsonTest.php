@@ -4,6 +4,9 @@ use ConsoleTVs\Charts\Support\Json;
 use ConsoleTVs\Charts\Support\Raw;
 use Illuminate\Support\Collection;
 
+// Covers Support\Json::encode() and Support\Raw: parity with json_encode(),
+// verbatim Raw values at any depth, error handling and the legacy Raw.
+
 describe('Json::encode', function () {
     it('encodes scalars and nested arrays like json_encode', function () {
         $value = ['a' => 1, 'b' => [true, null, 1.5, 'x'], 'c' => ['d' => []]];

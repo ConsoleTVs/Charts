@@ -5,33 +5,56 @@ namespace ConsoleTVs\Charts\Commands;
 use Illuminate\Console\GeneratorCommand;
 use Symfony\Component\Console\Input\InputArgument;
 
+/**
+ * The `make:chart` Artisan command: generates a chart class in `App\Charts`.
+ *
+ * It extends Laravel's [GeneratorCommand], so the name, namespace and file
+ * handling are the framework's. The package only supplies the stub
+ * (`stubs/chart.stub`), the default namespace and the `Library` placeholder
+ * replacement. The library comes from the optional second argument or from
+ * the `charts.default_library` config value, and is matched case
+ * insensitively against the folders of `src/Classes`.
+ *
+ * Example:
+ *
+ *     php artisan make:chart SalesChart            # uses config('charts.default_library')
+ *     php artisan make:chart SalesChart highcharts # app/Charts/SalesChart.php extending the Highcharts chart
+ *
+ * @see \ConsoleTVs\Charts\ChartsServiceProvider
+ */
 class ChartsCommand extends GeneratorCommand
 {
     /**
-     * The console command name.
+     * The console command name, as typed after `php artisan`.
+     *
+     * The two arguments (`name` and the optional `library`) are declared in
+     * [getArguments()]; Laravel builds the signature from the name and them.
      *
      * @var string
      */
     protected $name = 'make:chart';
 
     /**
-     * The console command description.
+     * The one line description shown by `php artisan list` and `--help`.
      *
      * @var string
      */
     protected $description = 'Creates a new chart';
 
     /**
-     * The type of class being generated.
+     * The kind of class being generated; the generator uses it in its
+     * messages, e.g. "Chart already exists." when the file is present.
      *
      * @var string
      */
     protected $type = 'Chart';
 
     /**
-     * Get the stub file for the generator.
+     * Returns the path of the stub the generator fills in: `stubs/chart.stub`
+     * next to this class. The stub contains the `DummyNamespace`, `DummyClass`
+     * and `Library` placeholders that Laravel and [buildClass()] replace.
      *
-     * @return string
+     * @return string Absolute path of the stub file.
      */
     protected function getStub()
     {
@@ -50,6 +73,11 @@ class ChartsCommand extends GeneratorCommand
      * `Illuminate\Console\Command::execute()` casts whatever `handle()` returns
      * to the process exit code, so returning an int is the supported way to
      * fail (`Command::fail()` does not exist in the oldest supported Laravel 11).
+     *
+     * Example:
+     *
+     *     Artisan::call('make:chart', ['name' => 'SalesChart', 'library' => 'Echarts']);
+     *     // creates app/Charts/SalesChart.php, exit code 0
      *
      * @return int Command::SUCCESS, or Command::FAILURE for an unknown
      *             library or when the chart already exists.
@@ -77,11 +105,16 @@ class ChartsCommand extends GeneratorCommand
     }
 
     /**
-     * Build the class with the given name.
+     * Builds the class source: the parent generator fills the namespace and
+     * class name, then the `Library` placeholder of the stub is replaced by
+     * the resolved library folder name (for example `Chartjs`).
      *
-     * @param string $name
+     * `Library` is replaced everywhere in the file, so a chart class name
+     * containing that word would be rewritten too.
      *
-     * @return string
+     * @param string $name Fully qualified class name being generated.
+     *
+     * @return string The PHP source of the new chart class.
      */
     protected function buildClass($name)
     {
@@ -121,9 +154,11 @@ class ChartsCommand extends GeneratorCommand
     }
 
     /**
-     * Get the default namespace for the class.
+     * Returns the namespace new charts are generated in: `Charts` below the
+     * application root namespace (`App\Charts`), so the file ends up in
+     * `app/Charts`.
      *
-     * @param string $rootNamespace
+     * @param string $rootNamespace The application root namespace, e.g. `App`.
      *
      * @return string
      */
@@ -133,9 +168,10 @@ class ChartsCommand extends GeneratorCommand
     }
 
     /**
-     * Get the console command arguments.
+     * Declares the command arguments: the required class `name` and the
+     * optional `library`, which falls back to `charts.default_library`.
      *
-     * @return array
+     * @return array Symfony argument definitions, `[name, mode, description]`.
      */
     protected function getArguments()
     {

@@ -18,7 +18,7 @@ the host app loads them.
 | `src/Support/{Raw,Json}.php` | `Raw` marks verbatim JS (callbacks); `Json::encode()` is the only JSON encoder to use. `compat.php`/`LegacyEncoder.php` alias the removed `Balping\JsonRaw` classes (deprecated, removed in 8.0.0). |
 | `src/Config/charts.php` | `default_library` (used by `make:chart`). |
 | `src/ChartsServiceProvider.php` | Merges config, registers the `charts` view namespace, registers the command, publishes config and views. |
-| `tests/` | Pest + Orchestra Testbench. Snapshots in `tests/__snapshots__/`. |
+| `tests/` | Pest + Orchestra Testbench. Snapshots in `tests/__snapshots__/`. `tests/Arch/DocumentationTest.php` enforces the documentation rules. |
 | `.claude/skills/` | Task-specific guides for agents (see bottom). |
 
 ## How a chart renders, end to end
@@ -79,6 +79,32 @@ This package is a dependency of many apps. Treat it as a stable public API.
   behavior. Known bugs are pinned by tests on purpose; fixing one means updating that test in the same PR and calling it out.
 - Never add a GPL dependency to `require`: the package is MIT. Never put untrusted input in a `Raw`/`rawObject()`.
 - Keep the `composer.json` `require` constraints as they are unless the PR is explicitly about supported versions.
+
+## Documentation rules
+
+Documentation is part of the change, not an afterthought. `tests/Arch/DocumentationTest.php` (part of `composer test`)
+fails CI on the mechanical rules below; the rest is review.
+
+- Every class, trait, method, property and constant in `src/` has a docblock, private and protected included.
+  Prose (the text before `Example:` or the first `@tag`) needs at least 20 words for a class or trait and 10 for a member.
+  Write what it does, why it exists, inputs and outputs (empty/null behavior, mutation), exceptions, edge cases and
+  pitfalls, and link related symbols with `[name()]` / `@see`. A sentence that restates the name is not documentation.
+- Every PUBLIC method and public property has an `Example:` section: the word on its own line, a blank line, then a
+  realistic snippet indented by four spaces. Examples must be correct, deterministic and use the library's real
+  option names. The test has an allow-list for truly trivial cases; it is empty, keep it that way.
+- `@param` names must match the real parameters, and every parameter needs one. Fluent methods are `@return static`;
+  class-name properties are `@var class-string<...>`, never `object`. Details and a good/bad pair:
+  `.claude/skills/charts-code-style/SKILL.md`.
+- Each folder under `src/` has a `README.md` (purpose, core concepts, usage, caveats). Update it when behavior
+  changes. Update the docs your change makes stale in the same PR.
+- Blade views start with a `{{-- --}}` comment listing `$chart` and the JS globals they define; snapshots must stay
+  byte identical.
+- Inline comments explain a non obvious *why*. No dead or commented-out code. No `dd`, `dump`, `var_dump`, `ray` in
+  `src/` (an arch test fails on them).
+- Documentation changes must not change behavior: public API, signatures, types and `tests/__snapshots__/` stay as
+  they are, unless the PR is about that.
+- Test helpers (`tests/Pest.php`, `tests/Support/`) are documented the same way, and every test file starts with a short
+  comment on what it covers.
 
 ## Skills
 

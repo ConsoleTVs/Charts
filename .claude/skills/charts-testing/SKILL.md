@@ -15,6 +15,7 @@ tests/Support/snapshot.php  assertMatchesSnapshot($actual, 'dir/name')
 tests/Support/helpers.php   TEST_CHART_ID, chartLibraries(), makeChart($class), pretty(), featureOptions()
 tests/Unit/                 BaseChartTest, DatasetClassTest, LibraryFormatTest, LibraryFeaturesTest
 tests/Feature/              RenderTest (HTML snapshots), ChartsCommandTest, ServiceProviderTest
+tests/Arch/                 DocumentationTest: reflects over src/ and fails on missing/short docblocks, missing Example:, wrong @param; plus the no dd()/dump() arch rule. Its failure message lists every offender.
 tests/Feature/JavaScriptSyntaxTest.php  runs every rendered script twice with Node (tests/Support/run-script.js); skipped without node, CI has it
 tests/__snapshots__/        <area>/<name>.snap  (render/, features/, format/, command/)
 ```

@@ -14,6 +14,20 @@ use Traversable;
  * technique: collect every Raw in the value, let `json_encode()` write each as
  * its quoted placeholder id, then replace `"<id>"` with the raw text in a
  * single `strtr` pass.
+ *
+ * Every JSON fragment the package prints into a page goes through
+ * [encode()], so use it (not `json_encode()`) whenever a value may contain a
+ * Raw. The class is final and only has static methods.
+ *
+ * Example:
+ *
+ *     use ConsoleTVs\Charts\Support\Json;
+ *     use ConsoleTVs\Charts\Support\Raw;
+ *
+ *     echo Json::encode(['onClick' => new Raw('function () { go(); }')]);
+ *     // {"onClick":function () { go(); }}
+ *
+ * @see Raw
  */
 final class Json
 {
@@ -26,7 +40,18 @@ final class Json
     private static ?array $registry = null;
 
     /**
-     * Called by [Raw::jsonSerialize()]; a no-op outside [encode()].
+     * Records a Raw seen by `json_encode()` so [encode()] can swap its
+     * placeholder for the real text.
+     *
+     * Called by [Raw::jsonSerialize()] only; a no-op outside [encode()], so a
+     * Raw serialized by a plain `json_encode()` just prints its placeholder.
+     *
+     * Example:
+     *
+     *     // Inside Raw::jsonSerialize(), while Json::encode() is running:
+     *     Json::register($this);
+     *
+     * @param Raw $raw The Raw being serialized.
      *
      * @internal
      */
@@ -94,7 +119,13 @@ final class Json
     /**
      * Collects `'"<id>"' => value` pairs for every Raw reachable from $value.
      *
-     * @param array<string, mixed> $raws  Accumulator, passed by reference.
+     * It walks arrays, [Arrayable], [JsonSerializable], [Traversable] and
+     * plain objects, the same containers `json_encode()` descends into. The
+     * walk is needed for the legacy balping Raw, which cannot register itself.
+     * The depth counter stops runaway recursion on cyclic structures.
+     *
+     * @param mixed                 $value Any value being encoded.
+     * @param array<string, mixed>  $raws  Accumulator, passed by reference.
      * @param int                   $depth Remaining levels to descend; guards against cycles.
      */
     private static function collect(mixed $value, array &$raws, int $depth): void

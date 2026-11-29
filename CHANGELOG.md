@@ -31,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The top-level JS declarations above are now `var`, so they are also properties of `window`. The names are unchanged.
 - `formatPlugins()` documents that it strips every `"` (plugins are JS identifiers). Behavior is unchanged.
 - Removed a dead commented-out block (Laravel < 5.4) from `BaseChart::formatDatasets()`.
+- Documented every class, method and property with examples; added per-folder guides; CI now enforces documentation.
 
 ### Deprecated
 

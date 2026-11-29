@@ -4,14 +4,40 @@ namespace ConsoleTVs\Charts\Features\Chartjs;
 
 use Illuminate\Support\Collection;
 
+/**
+ * Fluent Chart.js dataset helpers for
+ * [\ConsoleTVs\Charts\Classes\Chartjs\Dataset].
+ *
+ * Each method writes one Chart.js dataset option through `options()` and
+ * returns the dataset. The trait relies on the host class providing
+ * `options()` ([\ConsoleTVs\Charts\Classes\DatasetClass]).
+ *
+ * Example:
+ *
+ *     $chart->dataset('Users', 'line', [1, 2, 3])
+ *         ->color('#3490DC')
+ *         ->backgroundColor('rgba(52, 144, 220, 0.2)')
+ *         ->fill(true)
+ *         ->lineTension(0.3);
+ *
+ * @see \ConsoleTVs\Charts\Classes\Chartjs\Dataset
+ */
 trait Dataset
 {
     /**
-     * Set the dataset border color.
+     * Sets the line or border color (Chart.js `borderColor`).
      *
-     * @param string|array|Collection $color
+     * A list gives one color per point, which is what bar and pie datasets
+     * expect. A Collection is converted to an array.
      *
-     * @return self
+     * Example:
+     *
+     *     $dataset->color('#3490DC');
+     *     $dataset->color(['#E3342F', '#38C172']);
+     *
+     * @param string|array|Collection $color A CSS color, or a list of them.
+     *
+     * @return static
      */
     public function color($color)
     {
@@ -25,11 +51,19 @@ trait Dataset
     }
 
     /**
-     * Set the dataset background color.
+     * Sets the fill color (Chart.js `backgroundColor`): the area under a
+     * line, or the body of bars and pie slices.
      *
-     * @param string|array|Collection $color
+     * A Collection is converted to an array.
      *
-     * @return self
+     * Example:
+     *
+     *     $dataset->backgroundColor('rgba(52, 144, 220, 0.2)');
+     *     $dataset->backgroundColor(['#E3342F', '#38C172']);
+     *
+     * @param string|array|Collection $color A CSS color, or a list of them.
+     *
+     * @return static
      */
     public function backgroundColor($color)
     {
@@ -43,11 +77,15 @@ trait Dataset
     }
 
     /**
-     * Determines if the dataset is filled.
+     * Fills or empties the area below a line (Chart.js `fill`).
      *
-     * @param bool $filled
+     * Example:
      *
-     * @return self
+     *     $dataset->fill(false); // a plain line without an area
+     *
+     * @param bool $filled True to fill the area.
+     *
+     * @return static
      */
     public function fill(bool $filled)
     {
@@ -57,11 +95,17 @@ trait Dataset
     }
 
     /**
-     * Set the chart line tension.
+     * Sets how curved a line is between two points (Chart.js
+     * `lineTension`).
      *
-     * @param int $tension
+     * Example:
      *
-     * @return self
+     *     $dataset->lineTension(0);   // straight segments
+     *     $dataset->lineTension(0.4); // smooth curve
+     *
+     * @param float $tension Bezier curve tension, `0` for straight lines.
+     *
+     * @return static
      */
     public function lineTension(float $tension)
     {
@@ -71,11 +115,17 @@ trait Dataset
     }
 
     /**
-     * Set the line to a dashed line in the chart options.
+     * Draws the line dashed instead of solid, using the given dash and gap
+     * lengths (Chart.js `borderDash`).
      *
-     * @param array $dashed
+     * Example:
      *
-     * @return self
+     *     $dataset->dashed();        // dashes of 5 pixels
+     *     $dataset->dashed([10, 5]); // 10 pixels on, 5 off
+     *
+     * @param array $dashed Alternating dash and gap lengths in pixels.
+     *
+     * @return static
      */
     public function dashed(array $dashed = [5])
     {
@@ -85,11 +135,19 @@ trait Dataset
     }
 
     /**
-     * Set the label of the dataset.
+     * Sets the dataset label (Chart.js `label`).
      *
-     * @param $label string
+     * [\ConsoleTVs\Charts\Classes\Chartjs\Dataset::format()] writes the
+     * dataset name as `label` after the options, so the name wins and this
+     * option has no visible effect.
      *
-     * @return self
+     * Example:
+     *
+     *     $dataset->label('Active users');
+     *
+     * @param string $label
+     *
+     * @return static
      */
     public function label($label)
     {
