@@ -1,24 +1,41 @@
-> **Warning**
-> If you're wondering what happened to the v7 version please read this: https://github.com/ConsoleTVs/Charts/issues/1#issuecomment-1208550258
+# Charts 6.x (maintenance)
 
-## What is charts?
+[![Latest version on Packagist](https://img.shields.io/packagist/v/consoletvs/charts)](https://packagist.org/packages/consoletvs/charts)
 
-Charts is a PHP (Laravel) library to handle all the charts in your application. It supports multiple
-charting libraries and they allow to be loaded over AJAX with a nice loading animation.
+> **This is the `6.x` maintenance branch.** The current major is **8.x** (PHP 8.3+, Laravel 12 and 13), developed on
+> [`main`](https://github.com/ConsoleTVs/Charts). `6.x` only receives security and bug fixes, for applications that
+> still run PHP 8.2 or Laravel 11. New projects should use 8.x. There is no version 7: an old, pulled release used the
+> number (see [Versions and support](https://charts.erik.cat/project/versions/)).
 
-It uses a simple API to create all the JS logic for you. You just need to write a few PHP lines :)
+Charts is a Laravel package that renders charts from PHP. You describe a chart (labels, datasets, options) in a PHP
+class and print it in Blade; the package writes the HTML and JavaScript for the charting library you picked and can load
+the data over AJAX with a loading animation. 6.x supports Chart.js (v2 option layout), ECharts, Frappe Charts,
+FusionCharts, Highcharts and C3 (deprecated).
+
+## Requirements
+
+- PHP 8.2 or newer
+- Laravel 11, 12 or 13
+
+## Installation
+
+```bash
+composer require consoletvs/charts:^6.0
+```
 
 ## Documentation
 
-The [documentation for laravel-charts v6](https://charts.erik.cat) can be found here, by pressing the image below.
+- 6.x documentation: [charts.erik.cat/v6/](https://charts.erik.cat/v6/)
+- Current (8.x) documentation: [charts.erik.cat](https://charts.erik.cat)
+- Moving to 8.x: [upgrade guide](https://charts.erik.cat/upgrading/6x-to-8/) (the same text is in `UPGRADE.md` on
+  [`main`](https://github.com/ConsoleTVs/Charts/blob/main/UPGRADE.md))
 
-<p align="center"><a href="https://charts.erik.cat"><img height="250" src="https://i.imgur.com/F0PDyYE.png"></a></p>
+## Contributing and security
 
-## Example screenshot
-
-A sample screenshot of a chartjs chart created using Charts.
-
-<p align="center"><img src="https://image.prntscr.com/image/FDJCr7ywShKMUlFitEc_Ww.png"></p>
+Fixes for 6.x are pull requests against the `6.x` branch; features go to `main`. See
+[CONTRIBUTING.md](https://github.com/ConsoleTVs/Charts/blob/main/CONTRIBUTING.md). Report vulnerabilities privately as
+described in [SECURITY.md](SECURITY.md).
 
 ## License
-[![FOSSA Status](https://app.fossa.io/api/projects/git%2Bgithub.com%2FConsoleTVs%2FCharts.svg?type=large)](https://app.fossa.io/projects/git%2Bgithub.com%2FConsoleTVs%2FCharts?ref=badge_large)
+
+MIT. See [LICENSE](LICENSE).
