@@ -6,7 +6,7 @@
 // static, so it is deployed as an assets only Worker instead.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "charts-docs",
+  "name": "charts",
   "compatibility_date": "2026-11-29",
   "build": {
     "command": "npm run build"
