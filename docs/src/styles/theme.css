@@ -1,0 +1,66 @@
+/*
+ * Theme tweaks on top of Starlight's defaults: an indigo accent (light and dark, contrast checked against
+ * WCAG AA), a self hosted font stack and slightly softer code blocks, cards and asides. Only CSS custom
+ * properties and a few selectors; no component is replaced for styling.
+ */
+
+:root {
+  --sl-font: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --sl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --sl-text-body: 1rem;
+  --sl-line-height: 1.7;
+  --charts-radius: 0.6rem;
+}
+
+/* Dark theme (Starlight's default) */
+:root {
+  --sl-color-accent-low: #1e1b4b;
+  --sl-color-accent: #6366f1;
+  --sl-color-accent-high: #c7d2fe;
+  --sl-color-text-accent: #a5b4fc;
+}
+
+/* Light theme: #4338ca on white is 8.3:1, the accent as a button background carries white text at 6.3:1 */
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e0e7ff;
+  --sl-color-accent: #4f46e5;
+  --sl-color-accent-high: #3730a3;
+  --sl-color-text-accent: #4338ca;
+}
+
+/* Code blocks (Expressive Code) */
+:root {
+  --ec-brdRad: var(--charts-radius);
+  --ec-codeFontFml: var(--sl-font-mono);
+  --ec-codeFontSize: 0.85rem;
+}
+
+/* Cards on the landing page and inline code */
+.sl-markdown-content .card {
+  border-radius: var(--charts-radius);
+}
+
+.sl-markdown-content :not(pre) > code {
+  border-radius: 0.3rem;
+}
+
+.sl-markdown-content .starlight-aside {
+  border-radius: var(--charts-radius);
+}
+
+/* Long signatures in tables wrap instead of widening the page on phones (no scroll container to make focusable) */
+.sl-markdown-content table code {
+  overflow-wrap: anywhere;
+}
+
+/* The version selector (starlight-versions) truncates "8.x (latest)" at its default width */
+label:has(> select[value]) select {
+  width: 9.5rem !important;
+}
+
+/* Header title: a little tighter next to the logo */
+.site-title {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}

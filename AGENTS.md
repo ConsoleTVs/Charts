@@ -17,7 +17,8 @@ the host app loads them.
 | `workbench/`, `testbench.yaml` | The demo Laravel app (Testbench workbench) the Playwright e2e tests run against. Dev only, export-ignored. |
 | `src/Commands/ChartsCommand.php`, `src/Commands/stubs/chart.stub` | `php artisan make:chart Name [library]` generator (writes to `App\Charts`). |
 | `src/Components/Chart.php`, `src/Views/components/chart.blade.php` | The `<x-charts::chart>` Blade component: `<div wire:ignore>` around `container()` and `script()`. Registered by `Blade::componentNamespace()` in the provider. |
-| `docs-snippets/` | `render-chart.mjs` (`renderChart()` for Inertia props, tested in `tests/js/render-chart.js`) and the React 19, Vue 3, Svelte 5 snippets in its README. Docs only, never published as a package. |
+| `docs-snippets/` | `render-chart.mjs` (`renderChart()` for Inertia props, tested in `tests/js/render-chart.js`); its README points to the Inertia page of the docs site, which inlines this file. Never published as a package, export-ignored. |
+| `docs/` | The documentation website (Astro Starlight, its own `package.json`, Node pinned in `docs/.nvmrc`): 8.x at the root, 6.x under `docs/src/content/docs/v6`, version selector via `starlight-versions`. Export-ignored; not scanned by PHPUnit, PHPStan or Pint. See `docs/README.md` and "Documentation website" below. |
 | `src/Support/{Raw,Json}.php` | `Raw` marks verbatim JS (callbacks); `Json::encode()` is the only JSON encoder to use. |
 | `src/Config/charts.php` | `default_library` (used by `make:chart`). |
 | `src/ChartsServiceProvider.php` | Merges config, registers the `charts` view namespace, registers the command, publishes config and views. |
@@ -112,7 +113,7 @@ number stays unused. Never name a release or a `@deprecated` tag 7.0.
 
 ## CI
 
-`.github/workflows/tests.yml` runs `tests` (PHP 8.3-8.5 x Laravel 12-13, plus one prefer-lowest on 8.3 + Laravel 12), `phpstan`, `pint`, `e2e` (Playwright, one job per browser: Chromium, Firefox, WebKit; PHP 8.4, latest Laravel; uploads the report on failure) and
+`.github/workflows/tests.yml` runs `tests` (PHP 8.3-8.5 x Laravel 12-13, plus one prefer-lowest on 8.3 + Laravel 12), `phpstan`, `pint`, `e2e` (Playwright, one job per browser: Chromium, Firefox, WebKit; PHP 8.4, latest Laravel; uploads the report on failure), `docs-build` (generated pages up to date, `astro check`, build with strict internal link validation, axe accessibility pass), `docs-links-external` (lychee, report only, not required) and
 the aggregate `ci-passed` job. `ci-passed` must be green; it is the required check for branch protection. A PR is not done
 until it is.
 
@@ -160,6 +161,28 @@ fails CI on the mechanical rules below; the rest is review.
   they are, unless the PR is about that.
 - Test helpers (`tests/Pest.php`, `tests/Support/`) are documented the same way, and every test file starts with a short
   comment on what it covers.
+
+## Documentation website
+
+`docs/` is the public documentation (the maintainer hosts it; `DOCS_SITE_URL` defaults to `https://charts.erik.cat`).
+Keep it in step with the code in the same PR:
+
+- **New or changed library** (see the adding-library skill): add or update `docs/src/content/docs/libraries/<lib>.md` and
+  the library tables of the overview, configuration, introduction, creating charts, Inertia and home pages.
+- **New or changed fluent helper**: write the docblock well (first sentence, `Example:` whose first line calls the method).
+  The helper tables of the library pages are GENERATED from `src/Features` by `docs/scripts/generate.mjs`; run
+  `npm run generate --prefix docs` and commit the result. Never edit between the `generated:` markers by hand.
+- **Behavior, API or JS-global change**: update the hand written guides under `docs/src/content/docs/guides` and
+  `integrations`, and `CHANGELOG.md` / `UPGRADE.md` as always. The changelog, upgrade and security PAGES are generated from
+  those root files; do not edit the generated copies.
+- **Docs only for 8.x**. The 6.x tree (`docs/src/content/docs/v6`) is a frozen snapshot of the maintenance line: touch it
+  only to correct an error or when a 6.x release changes behavior (its helper tables are regenerated with
+  `CHARTS_6X_ROOT=<checkout of 6.x> npm run generate --prefix docs`).
+- Check locally: `cd docs && npm ci && npm run generate:check && npm run check && npm run build && npm run a11y`. The
+  build validates every internal link strictly. CI job `docs-build` runs the same and is part of `ci-passed`; the
+  `docs-links-external` job (lychee) is report only.
+- The docs mention the version rules (no 7.x, supported versions) on the Versions page and the security policy on the
+  Security page; update them with `SECURITY.md` / this file when the policy changes.
 
 ## Skills
 

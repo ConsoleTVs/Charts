@@ -1,0 +1,55 @@
+---
+// Replaces Starlight's "Edit page" link: keeps it and adds "View as Markdown" and "Copy page as Markdown", which
+// serve the raw markdown endpoint of the page (src/pages/[...slug].md.ts). No third party service is involved.
+import Default from '@astrojs/starlight/components/EditLink.astro';
+import { basePath, markdownPath } from '../lib/pages';
+
+const markdownUrl = `${basePath}/${markdownPath(Astro.locals.starlightRoute.entry.id)}`;
+---
+
+<div class="page-actions print:hidden">
+  <Default />
+  <a href={markdownUrl} class="action" rel="alternate" type="text/markdown">View as Markdown</a>
+  <button type="button" class="action" data-copy-markdown={markdownUrl}>Copy page as Markdown</button>
+  <span class="status" role="status" aria-live="polite"></span>
+</div>
+
+<style>
+  .page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+  }
+  .action {
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+  .action:hover {
+    color: var(--sl-color-white);
+  }
+  .status {
+    color: var(--sl-color-gray-3);
+  }
+</style>
+
+<script>
+  document.addEventListener('click', async (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-copy-markdown]');
+    if (!button) return;
+    const status = button.parentElement?.querySelector('.status');
+    try {
+      const response = await fetch(button.dataset.copyMarkdown!);
+      await navigator.clipboard.writeText(await response.text());
+      if (status) status.textContent = 'Copied';
+    } catch {
+      if (status) status.textContent = 'Copy failed';
+    }
+    setTimeout(() => status && (status.textContent = ''), 2500);
+  });
+</script>

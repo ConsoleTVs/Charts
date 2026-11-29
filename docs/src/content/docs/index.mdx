@@ -1,0 +1,77 @@
+---
+title: Charts for Laravel
+description: Charts is a Laravel package that renders charts from PHP. Write labels, datasets and options in a PHP class and get Chart.js, ECharts, Highcharts, ApexCharts and more, with Livewire live updates and Inertia support.
+template: splash
+hero:
+  tagline: Describe a chart in PHP, print it in Blade. Charts writes the HTML and JavaScript for eight charting libraries, loads data over AJAX, updates live from Livewire and hands props to Inertia.
+  image:
+    file: ../../assets/logo.svg
+  actions:
+    - text: Get started
+      link: /getting-started/introduction/
+      icon: right-arrow
+    - text: Quick start
+      link: /getting-started/quick-start/
+      variant: minimal
+    - text: View on GitHub
+      link: https://github.com/ConsoleTVs/Charts
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Quick start
+
+```bash
+composer require consoletvs/charts:^8.0
+php artisan make:chart SalesChart chartjs
+```
+
+```php
+$chart = new \App\Charts\SalesChart;
+$chart->labels(['Jan', 'Feb', 'Mar'])->dataset('Users', 'line', [10, 20, 15]);
+
+return view('dashboard', ['chart' => $chart]);
+```
+
+```blade
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<x-charts::chart :chart="$chart" />
+```
+
+Charts needs PHP 8.3 or newer and Laravel 12 or 13. The JavaScript libraries are not bundled: your page loads the one it uses.
+
+## Why Charts
+
+<CardGrid>
+  <Card title="PHP in, charts out" icon="laravel">
+    Labels, datasets and options live in a PHP class. Collections and Eloquent results go straight in.
+  </Card>
+  <Card title="Eight libraries" icon="bars">
+    Chart.js 4, ECharts 6, Highcharts 13, ApexCharts 8, Billboard.js 4, Frappe Charts 2, FusionCharts 4 and Lightweight Charts 5, each at its latest major.
+  </Card>
+  <Card title="Any option, plus helpers" icon="setting">
+    `options()` accepts the whole option API of the library. Fluent helpers such as `title()` and `color()` cover the common cases.
+  </Card>
+  <Card title="AJAX and live updates" icon="random">
+    Load data from an endpoint with a spinner, refresh it from JavaScript, or push new data from a Livewire component with `charts:update`.
+  </Card>
+  <Card title="Livewire and Inertia" icon="puzzle">
+    A `wire:ignore` Blade component and stable ids for Livewire 4. `toArray()` turns a chart into an Inertia prop for React, Vue or Svelte.
+  </Card>
+  <Card title="No lock-in" icon="open-book">
+    The chart instance is `window.<id>`, so you can still call the native library API. MIT licensed.
+  </Card>
+</CardGrid>
+
+## Where to go next
+
+<CardGrid>
+  <LinkCard title="Installation" href="/getting-started/installation/" description="Composer, the service provider, config and views." />
+  <LinkCard title="Creating charts" href="/guides/creating-charts/" description="make:chart, labels, datasets and options." />
+  <LinkCard title="Choose a library" href="/libraries/overview/" description="Versions, CDN scripts, licenses and helpers of each library." />
+  <LinkCard title="Upgrading from 6.x" href="/upgrading/6x-to-8/" description="Every breaking change, with the change you need to make." />
+</CardGrid>
+
+Using version 6? [Read the 6.x documentation](/v6/). Not sure which line to use? See [Versions and support](/project/versions/).

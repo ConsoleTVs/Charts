@@ -101,3 +101,9 @@ needs an entry in `Demo::CLASSES`/`Demo::ASSETS` (`workbench/app/Support/Demo.ph
 only there, check the compiled HTML for `<!--[if BLOCK]>` markers inside the JavaScript.
 
 CI also runs `composer analyse` (PHPStan, PHP 8.3) and `composer lint` (Pint); run them before pushing. The `e2e` job (a matrix over Chromium, Firefox and WebKit: PHP 8.4, latest Laravel, Node LTS; uploads the report on failure) is part of the aggregate check `ci-passed`.
+
+## Documentation site checks
+
+`docs/` has its own checks (CI job `docs-build`, part of `ci-passed`); they are not part of `composer test`:
+`npm run generate:check` (generated pages up to date), `npm run check` (astro check), `npm run build` (strict internal
+links) and `npm run a11y` (axe over every built page). Run them from `docs/` after `npm ci`.

@@ -1,0 +1,25 @@
+# External link check of the built site (run from the repository root: lychee --config docs/lychee.toml 'docs/dist/**/*.html').
+# Internal links are validated by starlight-links-validator during the build; this file only concerns what lives
+# on other hosts, so it favors "never flaky": retries, a generous timeout, rate limited answers accepted.
+
+# Root relative links (/guides/rendering/) resolve against the built site.
+root_dir = "docs/dist"
+
+max_concurrency = 8
+max_retries = 3
+retry_wait_time = 5
+timeout = 30
+accept = ["200..=299", "403", "429"]
+user_agent = "charts-docs-link-check"
+scheme = ["https", "http"]
+
+exclude = [
+  # The production host is not live until the maintainer deploys the site: canonical, og:url and sitemap point at it.
+  '^https://charts\.erik\.cat',
+  # Pages that need a GitHub login (edit links, advisories) answer with a redirect to the sign in page.
+  '^https://github\.com/ConsoleTVs/Charts/(edit|security/advisories/new)',
+  # Placeholders and local examples used in code samples.
+  '^https?://localhost',
+  '^https?://127\.0\.0\.1',
+  '^https?://example\.',
+]

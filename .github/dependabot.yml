@@ -10,6 +10,26 @@ updates:
     schedule:
       interval: weekly
 
+  # docs/ is the documentation site (Astro Starlight). Astro, Starlight and its plugins are released in lockstep
+  # (peer dependency ranges), so they are updated together in one pull request.
+  - package-ecosystem: npm
+    directory: /docs
+    schedule:
+      interval: weekly
+    groups:
+      astro:
+        patterns:
+          - astro
+          - '@astrojs/*'
+          - starlight-*
+      tooling:
+        patterns:
+          - '@axe-core/*'
+          - playwright
+          - typescript
+          - sharp
+          - '@fontsource*'
+
   # tests/js holds the real JavaScript libraries the rendered scripts are tested
   # against and the dev tooling (Playwright, jsdom). The chart library majors
   # are pinned in package.json: a new major is a deliberate upgrade of the

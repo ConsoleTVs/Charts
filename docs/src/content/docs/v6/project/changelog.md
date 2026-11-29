@@ -1,0 +1,106 @@
+---
+title: Changelog
+description: Every release of the Charts package, newest first, with what was added, changed, fixed and removed.
+editUrl: https://github.com/ConsoleTVs/Charts/edit/6.x/CHANGELOG.md
+sidebar:
+  order: 4
+---
+
+<!-- Generated from CHANGELOG.md (6.x branch) by scripts/generate.mjs. Edit that file, not this one. -->
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [6.11.0] - 2026-11-29
+
+### Added
+
+- `BaseChart::apiWithLabels()` returns `{"labels": [...], "datasets": ...}`. `<id>_refresh(url)` and the initial API
+  fetch accept it in addition to the existing payloads (`api()` is unchanged) and also update the labels for Chart.js,
+  Highcharts, Echarts, Frappe and Fusioncharts. C3 accepts the shape but ignores the labels.
+- `Chartjs\Chart::legendPosition()` (Chart.js v2 `legend.position`). Dataset colors already exist as `color()` and
+  `backgroundColor()` on the Chart.js dataset.
+- Charts also load on `turbo:load` (Hotwire Turbo) and `livewire:navigated` (Livewire 3), besides `turbolinks:load`.
+- A new global `<id>_unpack(data)` function, used to read both API payload shapes.
+
+### Fixed
+
+- Charts whose script runs after the window `load` event (injected by Livewire, AJAX or Turbo) were never rendered; they
+  now render immediately when `document.readyState` is `complete`.
+- Executing a chart script twice (Turbo, Livewire morphing) no longer throws `Identifier '<id>_rendered' has already been
+  declared`: `<id>_rendered`, `<id>_api_url`, `<id>_load` and `<id>_refresh` are declared with `var`.
+- String `height`/`width` values are escaped (css, js and html contexts) instead of being printed verbatim. Integers and
+  values such as `100%` render exactly as before.
+
+### Changed
+
+- The top-level JS declarations above are now `var`, so they are also properties of `window`. The names are unchanged.
+- `formatPlugins()` documents that it strips every `"` (plugins are JS identifiers). Behavior is unchanged.
+- Removed a dead commented-out block (Laravel < 5.4) from `BaseChart::formatDatasets()`.
+- Documented every class, method and property with examples; added per-folder guides; CI now enforces documentation.
+
+### Deprecated
+
+- C3 support is dropped in 8.0.0: `Classes\C3\*` and `Features\C3\*` are marked `@deprecated` (no runtime warning).
+- `Balping\JsonRaw\*` aliases are removed in 8.0.0 (already deprecated).
+
+## [6.10.0] - 2026-11-29
+
+### Removed
+
+- The `balping/json-raw-encoder` dependency. It is archived and licensed GPL-3.0-only, which is incompatible with this
+  package's MIT license. Replaced by an independent, clean-room implementation.
+
+### Added
+
+- `ConsoleTVs\Charts\Support\Raw` and `ConsoleTVs\Charts\Support\Json::encode()`. `rawObject()` now returns a
+  `Support\Raw`.
+
+### Deprecated
+
+- `Balping\JsonRaw\Raw` and `Balping\JsonRaw\Encoder` are kept as aliases of the new classes (only registered when the
+  real package is not installed) so existing code keeps working. They will be removed in 8.0.0. `Balping\JsonRaw\Replacer`
+  is not provided. Apps that install balping themselves and type-hint `\Balping\JsonRaw\Raw` on the return value of
+  `rawObject()` will no longer match, since it now returns `Support\Raw`.
+
+### Fixed
+
+- `Raw` values inside a `Collection` (or any `JsonSerializable`) are now emitted raw instead of as a placeholder-like string.
+
+## [6.9.1] - 2026-11-29
+
+### Security
+
+- Values printed inside the chart `<script>` are now JSON encoded safely: `api_url`, the Chart.js and Fusioncharts `type`,
+  the Echarts `theme`, the Fusioncharts `keepType` and `comboType`, and the Frappe special datasets can no longer break out
+  of their JavaScript string or close the script tag. New helper `BaseChart::jsonEncodeForScript()`.
+- Labels, dataset names, values and options are encoded with `JSON_HEX_TAG`, `JSON_HEX_APOS`, `JSON_HEX_QUOT` and
+  `JSON_HEX_AMP`, so text such as `</script>` or `<!--` cannot terminate the script. `rawObject()` values are still emitted
+  verbatim, as intended for callbacks.
+- `displayScriptAttributes()` HTML-escapes attribute names and values.
+
+### Fixed
+
+- `make:chart`: the library argument and `charts.default_library` are matched case-insensitively against the available
+  libraries (fixes `ChartJS` vs `Chartjs`, issue #17); an unknown library fails with a clear message and a non-zero exit
+  code; an existing chart no longer prints "Chart created!" and exits with a failure code. Laravel 5.4 fallbacks removed.
+- Fusioncharts: the `type` is now a quoted JavaScript string (it used to raise a `ReferenceError`).
+- C3: `formatDatasets()` no longer crashes without datasets (API mode) and supports `rawObject()` values.
+- Highcharts and Echarts: pie datasets with more values than labels no longer raise an undefined index error.
+- Frappe: `formatOptions()` no longer removes `color` from the dataset options, is safe to call repeatedly, and the default
+  colors wrap around after nine datasets.
+- `DatasetClass::options()` accepts a `Collection` for both merge and overwrite.
+- `formatContainerOptions()`: `100%px` is now `100%`, and the default (html) type honors `maxIfNull`.
+- Chart.js: removed the unused global `ctvChart` variable.
+- Fusioncharts: removed a duplicate `hoverfillcolor` default option.
+- Corrected the return type docblocks of `container()` and `script()`.
+
+### Changed
+
+- **Version requirements:** PHP `^8.2` and Laravel (`illuminate/support`, `illuminate/console`) `^11.0|^12.0|^13.0`.
+  Applications on older PHP or Laravel versions should stay on 6.9.0.
+- The views can be published with the `charts_views` tag.
+- Rendered output changes only in spelling: the Echarts theme and the Chart.js type are double quoted, and characters such as
+  `<`, `>`, `&`, `'` and `"` inside labels, names and options are written as `\uXXXX` escapes.
+- Added `SECURITY.md` and this changelog.
