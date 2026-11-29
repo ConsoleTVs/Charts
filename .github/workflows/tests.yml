@@ -142,11 +142,16 @@ jobs:
       - name: Check code style
         run: composer lint
 
-  # Real Chromium (Playwright) against the Testbench workbench app: every library,
+  # Real Chromium, Firefox and WebKit (Playwright) against the Testbench workbench app: every library,
   # Livewire 4 (actions, morphs, wire:navigate), API mode and view transitions.
   e2e:
-    name: End-to-end (Chromium)
+    name: End-to-end (${{ matrix.browser }})
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
 
     steps:
       - uses: actions/checkout@v7
@@ -192,26 +197,26 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ steps.playwright.outputs.version }}
 
-      - name: Install Chromium with its system dependencies
+      - name: Install ${{ matrix.browser }} with its system dependencies
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps ${{ matrix.browser }}
         working-directory: tests/js
 
-      - name: Install the system dependencies of a cached Chromium
+      - name: Install the system dependencies of a cached ${{ matrix.browser }}
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+        run: npx playwright install-deps ${{ matrix.browser }}
         working-directory: tests/js
 
       - name: Run the end-to-end tests
-        run: npm run e2e --prefix tests/js
+        run: npm run e2e --prefix tests/js -- --project=${{ matrix.browser }}
 
       - name: Upload the Playwright report and traces
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: |
             tests/js/e2e-report
             tests/js/e2e-results

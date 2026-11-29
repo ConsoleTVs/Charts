@@ -3,7 +3,7 @@
   "private": true,
   "description": "Real-library verification of the scripts rendered by consoletvs/charts. Never published.",
   "scripts": {
-    "test": "node run-real.js",
+    "test": "cd ../.. && vendor/bin/pest tests/Feature/RealLibraryTest.php tests/Feature/InertiaPayloadTest.php",
     "e2e": "playwright test"
   },
   "devDependencies": {

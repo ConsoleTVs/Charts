@@ -6,6 +6,9 @@ const { test, expect, LIBRARIES, LABELS, expectRendered, expectLabels } = requir
 /** Waits for Livewire to boot and finish its pending requests. */
 const livewireIdle = (page) => page.waitForFunction(() => window.Livewire && !document.querySelector('[wire\\:loading]'));
 
+/** How many scripts on the page register the charts::livewire hook (injection and manual include must not double up). */
+const hookScripts = (page) => page.evaluate(() => [...document.scripts].filter((script) => script.textContent.includes('window.chartsLivewire = true')).length);
+
 for (const library of LIBRARIES) {
     test.describe(`livewire ${library}`, () => {
         test('a Livewire action dispatching charts:update updates the chart without re-creating it', async ({ page }) => {
@@ -68,9 +71,20 @@ for (const library of LIBRARIES) {
             await expectLabels(page, library, 'c2', LABELS[1]);
         });
 
-        test('a first chart that arrives late renders with charts::livewire in the layout', async ({ page }) => {
+        test('a first chart that arrives late renders: the hook is injected automatically', async ({ page }) => {
+            await page.goto(`/livewire/${library}/late`);
+            await livewireIdle(page);
+            expect(await hookScripts(page)).toBe(1);
+
+            await page.click('#show-late');
+            await expectRendered(page, 'c2');
+            await expectLabels(page, library, 'c2', LABELS[1]);
+        });
+
+        test('the manual @include of charts::livewire is idempotent with the injected hook', async ({ page }) => {
             await page.goto(`/livewire/${library}/late?hook=1`);
             await livewireIdle(page);
+            expect(await hookScripts(page)).toBe(1);
 
             await page.click('#show-late');
             await expectRendered(page, 'c2');
@@ -78,16 +92,3 @@ for (const library of LIBRARIES) {
         });
     });
 }
-
-// The documented limit: without any chart on the first load and without charts::livewire in the layout, nothing
-// has registered the hook, and the browser never runs the script of an element a morph inserted. If this test
-// starts failing, Livewire changed and the UPGRADE.md caveat can go.
-test('a first chart that arrives late stays empty without charts::livewire in the layout', async ({ page }) => {
-    await page.goto('/livewire/chartjs/late');
-    await livewireIdle(page);
-
-    await page.click('#show-late');
-    await expect(page.locator('#c2')).toBeAttached();
-    await page.waitForTimeout(500);
-    expect(await page.evaluate(() => typeof window.c2_create)).toBe('undefined');
-});

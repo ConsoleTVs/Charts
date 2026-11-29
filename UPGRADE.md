@@ -441,7 +441,7 @@ do the same thing.
 
 ### Livewire 4
 
-Verified against Livewire 4 (`livewire/livewire` 4.x, Laravel 12-13) in real Chromium (`tests/js/e2e`): `wire:ignore` stops the DOM morph from touching
+Verified against Livewire 4 (`livewire/livewire` 4.x, Laravel 12-13) in real Chromium, Firefox and WebKit (`tests/js/e2e`): `wire:ignore` stops the DOM morph from touching
 the chart, `wire:navigate` re-runs the script (the existing `livewire:navigated` handling already covers it), and
 `$this->dispatch()` emits a browser `CustomEvent` on `window` whose `detail` holds the named parameters.
 
@@ -506,15 +506,22 @@ Livewire's DOM morph inserts new elements but the browser never runs the `<scrip
 an `@if` that becomes true would stay an empty element. `<x-charts::chart>` fixes this: it marks its wrapper with
 `data-charts` and, when Livewire is installed, includes the `charts::livewire` view, a small script that registers a
 Livewire `morph.added` hook once per page and re-creates the scripts of every inserted `[data-charts]` wrapper so they
-run. Nothing to do for the usual case, a page that already has a chart when it first loads.
+run.
 
-The one gap: when the FIRST chart of a page arrives late, nothing has registered the hook yet. Include the view once
-in your layout, after the Livewire scripts or anywhere in the body:
+The hook must be on the page before the chart arrives, also when the page started without any chart. The package does
+what Livewire does for its own JavaScript: a listener on the `RequestHandled` event (registered only when Livewire is
+installed) adds the hook script before `</body>` of every full-page HTML response that contains a Livewire component
+(`wire:snapshot`); Livewire's JSON update responses are never touched. Nothing to do. To switch it off (for example
+because you include the view yourself, or your layout is not plain HTML), publish the config and set:
 
-```blade
-@livewireScripts
-@include('charts::livewire')
+```php
+// config/charts.php
+'livewire' => ['inject' => false],
 ```
+
+Then `@include('charts::livewire')` once in your layout, after the Livewire scripts or anywhere in the body, if a
+chart can be the first one to arrive late. Including it while the injection is on is harmless: the script registers
+the hook once and the injector skips a page that already has it.
 
 Charts you print by hand with `container()` and `script()` are not covered by the hook; use the component, or wrap
 them in `<div wire:ignore data-charts>`. `@script` is not needed.
@@ -582,7 +589,8 @@ in `resources/views/vendor/charts` wins over the package view, so it does not ge
    Keep them: they stop Livewire 4 from putting its `<!--[if BLOCK]><![endif]-->` morph markers into the JavaScript,
    where `<!--` starts a line comment that swallows the rest of the line and breaks the script. They print nothing.
 4. **`components/chart.blade.php`** has `data-charts` on the wrapper and includes `charts::livewire` when Livewire is
-   installed (see "Charts that appear in a later response").
+   installed; the package also injects that view into full-page responses with Livewire components (the
+   `charts.livewire.inject` config, new in the published `charts.php`; see "Charts that appear in a later response").
 5. **`lightweightcharts/script.blade.php`** keeps `<id>_series` when the script runs twice
    (`var <id>_series = window.<id>_series || [];`).
 6. **Chart.js, ECharts, Highcharts, FusionCharts, Billboard, ApexCharts and Lightweight Charts** scripts destroy or
@@ -600,5 +608,5 @@ JS globals (unchanged names, plus `<id>_update`, `<id>_onupdate` and `<id>_eleme
   findings on overrides.
 - The `make:chart` stub starts with `declare(strict_types=1);` and a class docblock. Existing generated classes keep
   working.
-- CI runs on `main` (8.x) and `6.x`. It adds an end-to-end job: Playwright drives real Chromium against a Testbench
+- CI runs on `main` (8.x) and `6.x`. It adds an end-to-end job: Playwright drives real Chromium, Firefox and WebKit against a Testbench
   workbench app (`tests/js/e2e`, `workbench/`), for all eight libraries.

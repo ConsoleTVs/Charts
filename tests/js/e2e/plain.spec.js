@@ -61,7 +61,10 @@ for (const library of LIBRARIES) {
             await expectLabels(page, library, 'c1', LABELS[1]);
         });
 
-        test('cross-document view transitions between two chart pages render both charts', async ({ page }) => {
+        test('cross-document view transitions between two chart pages render both charts', async ({ page, browserName }) => {
+            // Firefox has no cross-document view transitions (`@view-transition`, `pagereveal`); the navigation itself
+            // still works and is covered by every other test, so only this scenario is skipped there.
+            test.skip(browserName === 'firefox', 'Firefox does not support cross-document view transitions');
             await page.goto(`/vt/${library}/1`);
             await expectRendered(page, 'vt1');
 

@@ -73,8 +73,10 @@ JS globals contract (public, user JS depends on it): `window.<id>` (chart instan
   `@if`/`@foreach` of views rendered in a component, which corrupts JavaScript (`<!--` is a line comment) unless the file
   has its own `<script>` tag. `init.blade.php` is included inside the script tag, so it declares itself script content
   with two PHP comments at its start and end; keep them. A morph never runs inserted `<script>`s; `charts::livewire`
-  (a `morph.added` hook) does, for `[data-charts]` wrappers. If the first chart of a page can arrive late, the layout
-  must `@include('charts::livewire')`.
+  (a `morph.added` hook) does, for `[data-charts]` wrappers. `Support\LivewireHookInjector` (a `RequestHandled` listener
+  registered by the provider when Livewire is installed, like Livewire's own `SupportAutoInjectedAssets`) injects the hook before
+  `</body>` of full-page responses containing `wire:snapshot`, so a first chart that arrives late works; config
+  `charts.livewire.inject` (default true) turns it off, a manual `@include('charts::livewire')` stays valid.
 - Tests: `tests/Feature/ComponentTest.php`, `LivewireTest.php` (Livewire is require-dev only), `InertiaPayloadTest.php`
   (PHP writes `toArray()` JSON, `tests/js/render-chart.js` draws it with real Chart.js and ECharts), and the live
   `charts:update` scenarios in `RealLibraryTest.php` / `tests/js/real.js`.
@@ -89,8 +91,8 @@ composer analyse              # PHPStan level 9 via Larastan, no baseline
 composer lint                 # Pint, check only
 composer lint:fix             # Pint, rewrite files
 npm ci --prefix tests/js      # real JS libraries for tests/Feature/RealLibraryTest.php (skipped locally without it, required in CI)
-npx --prefix tests/js playwright install chromium   # once, for the e2e tests
-npm run e2e --prefix tests/js # Playwright in real Chromium against the Testbench workbench (testbench.yaml, workbench/); ~15 s
+npx --prefix tests/js playwright install chromium firefox webkit   # once, for the e2e tests
+npm run e2e --prefix tests/js # Playwright in Chromium, Firefox and WebKit against the Testbench workbench (testbench.yaml, workbench/); ~45 s; add `-- --project=firefox` for one browser
 ```
 
 The e2e suite (`tests/js/e2e`) covers all eight libraries: plain page, API mode + `<id>_refresh()`, `charts:update`, a
@@ -110,7 +112,7 @@ number stays unused. Never name a release or a `@deprecated` tag 7.0.
 
 ## CI
 
-`.github/workflows/tests.yml` runs `tests` (PHP 8.3-8.5 x Laravel 12-13, plus one prefer-lowest on 8.3 + Laravel 12), `phpstan`, `pint`, `e2e` (Playwright in Chromium, PHP 8.4, latest Laravel; uploads the report on failure) and
+`.github/workflows/tests.yml` runs `tests` (PHP 8.3-8.5 x Laravel 12-13, plus one prefer-lowest on 8.3 + Laravel 12), `phpstan`, `pint`, `e2e` (Playwright, one job per browser: Chromium, Firefox, WebKit; PHP 8.4, latest Laravel; uploads the report on failure) and
 the aggregate `ci-passed` job. `ci-passed` must be green; it is the required check for branch protection. A PR is not done
 until it is.
 

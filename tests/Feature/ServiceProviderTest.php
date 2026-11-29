@@ -9,7 +9,7 @@ use Illuminate\Support\ServiceProvider;
 // the publish tags and the registration of the make:chart command.
 
 it('merges the default configuration', function () {
-    expect(config('charts'))->toBe(['default_library' => 'Chartjs']);
+    expect(config('charts'))->toBe(['default_library' => 'Chartjs', 'livewire' => ['inject' => true]]);
 });
 
 it('registers the charts:: view namespace', function () {

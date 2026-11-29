@@ -10,13 +10,29 @@ updates:
     schedule:
       interval: weekly
 
-  # The real JavaScript libraries the rendered scripts are tested against.
-  # Majors are pinned in tests/js/package.json: a new major is a deliberate
-  # upgrade of the integration, not a routine bump.
+  # tests/js holds the real JavaScript libraries the rendered scripts are tested
+  # against and the dev tooling (Playwright, jsdom). The chart library majors
+  # are pinned in package.json: a new major is a deliberate upgrade of the
+  # integration (views, helpers, docs), not a routine bump. Tooling majors are
+  # allowed.
   - package-ecosystem: npm
     directory: /tests/js
     schedule:
       interval: weekly
     ignore:
-      - dependency-name: '*'
+      - dependency-name: apexcharts
+        update-types: ['version-update:semver-major']
+      - dependency-name: billboard.js
+        update-types: ['version-update:semver-major']
+      - dependency-name: chart.js
+        update-types: ['version-update:semver-major']
+      - dependency-name: echarts
+        update-types: ['version-update:semver-major']
+      - dependency-name: frappe-charts
+        update-types: ['version-update:semver-major']
+      - dependency-name: fusioncharts
+        update-types: ['version-update:semver-major']
+      - dependency-name: highcharts
+        update-types: ['version-update:semver-major']
+      - dependency-name: lightweight-charts
         update-types: ['version-update:semver-major']

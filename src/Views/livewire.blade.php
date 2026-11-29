@@ -11,10 +11,13 @@
     element and replaces each of their scripts with a fresh copy, which does run.
     Re-running a chart script is safe by design (see `charts::init`).
     The hook is registered right away when Livewire is already loaded, else on
-    its `livewire:init` event. `<x-charts::chart>` includes this view itself
-    when Livewire is installed; include it once in your layout
-    (`@include('charts::livewire')`) when the FIRST chart of a page can be one
-    that arrives later, because then no component has registered the hook yet.
+    its `livewire:init` event. The package adds this view before `</body>` of
+    every full-page response that contains a Livewire component (the way
+    Livewire injects its own assets, `Support\LivewireHookInjector`, switch:
+    `charts.livewire.inject`), and `<x-charts::chart>` includes it too, so a
+    chart that is the FIRST one on the page and arrives late works. Including it
+    yourself (`@include('charts::livewire')`) is optional and harmless: the
+    guard keeps one registration, and the injector skips a page that has it.
 --}}
 <script>
     (function () {

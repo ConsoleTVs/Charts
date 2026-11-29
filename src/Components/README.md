@@ -28,6 +28,6 @@ The Blade component of the package.
 ## Caveats
 
 - Every extra attribute goes to the wrapper `<div>`, not to the chart element.
-- A chart inserted by a later Livewire response works when the page already had a chart; when the first chart can arrive
-  late, `@include('charts::livewire')` once in the layout (see UPGRADE.md).
+- A chart inserted by a later Livewire response works, also as the first chart of a page: the hook is injected into pages
+  with Livewire components (`charts.livewire.inject`, see UPGRADE.md).
 - The chart object must not be a public Livewire property; build it in `render()` and give it a stable `id()`.

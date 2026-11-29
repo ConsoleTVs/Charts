@@ -52,14 +52,17 @@ is skipped on purpose (an old, pulled "Chartisan" 7 release still has `^7` const
   `docs-snippets/` has `renderChart()` (tested against the real Chart.js 4 and ECharts 6 in `tests/js`) and React 19,
   Vue 3 and Svelte 5 components. No npm or composer package is published.
 - `Chartjs\Chart::horizontal()` (`indexAxis: 'y'`), replacing the `horizontalBar` type that Chart.js 3 removed.
-- End-to-end tests in real Chromium: Playwright (`tests/js/e2e`, `npm run e2e --prefix tests/js`) drives a Testbench
+- End-to-end tests in real Chromium, Firefox and WebKit: Playwright (`tests/js/e2e`, `npm run e2e --prefix tests/js`) drives a Testbench
   workbench app (`testbench.yaml`, `workbench/`) that loads the libraries from `tests/js/node_modules`. For all eight
   libraries: first render, API mode and `<id>_refresh()`, the `charts:update` event, a script executed twice, cross
   document view transitions, and Livewire 4 (a dispatched update, a morphing re-render, `wire:navigate` back and
-  forth, a chart inserted by a later response). CI job `e2e`, with the Playwright report uploaded on failure.
+  forth, a chart inserted by a later response). CI job `e2e` runs once per browser, with the Playwright report uploaded on failure. Cross document view transitions are
+  skipped in Firefox, which does not support them.
 - `charts::livewire`, a view with a Livewire `morph.added` hook that runs the scripts of charts inserted by a later
   Livewire response. `<x-charts::chart>` includes it (when Livewire is installed) and marks its wrapper with
-  `data-charts`; include it once in the layout when the first chart of a page can arrive late.
+  `data-charts`. The service provider also injects it before `</body>` of every full-page HTML response that contains a
+  Livewire component, the way Livewire injects its assets (`Support\LivewireHookInjector`, a `RequestHandled`
+  listener), so even a page that starts without a chart works. Config: `charts.livewire.inject` (default `true`).
 - `tests/Feature/RealLibraryTest.php` and `tests/js`: the rendered scripts run in jsdom against the real libraries
   (`npm ci --prefix tests/js`; set `CHARTS_REQUIRE_JS=1` to fail instead of skip when Node is missing). CI runs it and
   Dependabot watches `tests/js`.

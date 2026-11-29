@@ -102,7 +102,8 @@ inside a `<script>` tag of the same file. `init.blade.php` is included INSIDE th
 `<?php /* <script> */ ?>` and has `<?php /* </script> */ ?>` before its last line (Blade comments do not work, Blade strips
 them first). Never remove them and never put `<!--` in script output: in JavaScript it is a line comment. Charts that a
 Livewire morph inserts later get their script run by `charts::livewire` (a `morph.added` hook, included by the component
-view); the component wrapper carries `data-charts` for it.
+view; the provider also injects it into full-page responses with Livewire components, `Support\LivewireHookInjector`, config
+`charts.livewire.inject`); the component wrapper carries `data-charts` for it.
 
 ## Script safety
 
