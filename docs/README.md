@@ -108,6 +108,7 @@ right: `DOCS_SITE_URL=https://docs.example.com npm run build`.
 | --- | --- |
 | **Netlify** | Build command `npm run build`, publish directory `docs/dist`, base directory `docs`. Set `DOCS_SITE_URL`. `404.html` is used automatically. |
 | **Vercel** | Root directory `docs`, framework preset Astro, set `DOCS_SITE_URL`. |
+| **Cloudflare Workers** | Root directory `docs`, build command `npm run build`, deploy command `npx wrangler deploy`. `wrangler.jsonc` deploys `dist/` as static assets; without it, wrangler's auto configuration adds the Cloudflare adapter and the build fails on satteri's WebAssembly package. Set `DOCS_SITE_URL`. |
 | **Cloudflare Pages** | Root directory `docs`, build command `npm run build`, output `dist`, set `NODE_VERSION` from `.nvmrc` and `DOCS_SITE_URL`. |
 | **GitHub Pages** | Use a workflow with `actions/upload-pages-artifact` on `docs/dist`. For a project page (`https://user.github.io/repo/`) set `DOCS_BASE=/repo` and `DOCS_SITE_URL=https://user.github.io`. Pages serves `404.html`. |
 | **Any static host** | Upload `dist/`. Directory URLs end with a slash (`trailingSlash: 'always'`); make sure `/path/` serves `/path/index.html`. |
