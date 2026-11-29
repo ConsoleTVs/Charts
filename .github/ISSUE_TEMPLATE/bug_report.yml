@@ -1,0 +1,80 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please check the [documentation](https://charts.erik.cat) and the
+        [upgrade guide](https://charts.erik.cat/upgrading/6x-to-8/) first. For security problems use a
+        [private advisory](https://github.com/ConsoleTVs/Charts/security/advisories/new) instead.
+  - type: input
+    id: package-version
+    attributes:
+      label: Charts version
+      description: Output of `composer show consoletvs/charts`.
+      placeholder: "8.0.0"
+    validations:
+      required: true
+  - type: input
+    id: php-version
+    attributes:
+      label: PHP version
+      placeholder: "8.4.1"
+    validations:
+      required: true
+  - type: input
+    id: laravel-version
+    attributes:
+      label: Laravel version
+      placeholder: "12.x"
+    validations:
+      required: true
+  - type: input
+    id: library
+    attributes:
+      label: Chart library and version
+      description: The JavaScript library and the exact version your page loads.
+      placeholder: "Chart.js 4.5.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: frontend
+    attributes:
+      label: Frontend stack
+      description: Select everything that applies.
+      multiple: true
+      options:
+        - Blade (plain)
+        - Livewire
+        - Inertia
+        - Turbo / Turbolinks
+        - View Transitions
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: The chart class, the Blade view and any steps needed. A minimal example is best.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include errors, browser console output and, if useful, the rendered HTML/JS or a screenshot.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Browser and OS, anything else that may help.

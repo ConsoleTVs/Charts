@@ -1,6 +1,24 @@
 {
     "name": "consoletvs/charts",
-    "description": "The laravel charting package",
+    "description": "Build charts in PHP and print them in Blade: Chart.js, ECharts, ApexCharts, Highcharts and more for Laravel, with Livewire and Inertia support.",
+    "keywords": [
+        "laravel",
+        "charts",
+        "chart",
+        "graphs",
+        "chartjs",
+        "echarts",
+        "apexcharts",
+        "highcharts",
+        "fusioncharts",
+        "billboard",
+        "frappe-charts",
+        "lightweight-charts",
+        "livewire",
+        "inertia",
+        "blade"
+    ],
+    "homepage": "https://charts.erik.cat",
     "license": "MIT",
     "type": "library",
     "require": {
@@ -17,10 +35,16 @@
     },
     "authors": [
         {
-            "name": "Èrik Campobadal Forés ",
+            "name": "Èrik Campobadal Forés",
             "email": "soc@erik.cat"
         }
     ],
+    "support": {
+        "issues": "https://github.com/ConsoleTVs/Charts/issues",
+        "source": "https://github.com/ConsoleTVs/Charts",
+        "docs": "https://charts.erik.cat",
+        "security": "https://github.com/ConsoleTVs/Charts/security/policy"
+    },
     "autoload": {
         "psr-4": {
             "ConsoleTVs\\Charts\\": "src/"

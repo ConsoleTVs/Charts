@@ -1,0 +1,43 @@
+name: Feature request
+description: Suggest an idea or an improvement
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New features target the current major (8.x). Backward-incompatible changes need the next major version.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what is hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How should it look in PHP and in the rendered chart? A code sketch helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: library
+    attributes:
+      label: Library
+      description: Which charting library does this concern?
+      multiple: true
+      options:
+        - All libraries
+        - ApexCharts
+        - Billboard.js
+        - Chart.js
+        - ECharts
+        - Frappe Charts
+        - FusionCharts
+        - Highcharts
+        - Lightweight Charts
+        - A new library
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
