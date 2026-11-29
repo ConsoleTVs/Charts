@@ -60,6 +60,16 @@ it('prefers the library argument over the config', function () {
         ->toContain('use ConsoleTVs\Charts\Classes\Frappe\Chart;');
 });
 
+it('generates a chart for each library added in 8.0', function (string $argument, string $class) {
+    Artisan::call('make:chart', ['name' => 'SampleChart', 'library' => $argument]);
+
+    expect(file_get_contents($this->chartsPath.'/SampleChart.php'))->toContain("use {$class};");
+})->with([
+    ['billboard', 'ConsoleTVs\\Charts\\Classes\\Billboard\\Chart'],
+    ['ApexCharts', 'ConsoleTVs\\Charts\\Classes\\Apexcharts\\Chart'],
+    ['LIGHTWEIGHTCHARTS', 'ConsoleTVs\\Charts\\Classes\\Lightweightcharts\\Chart'],
+]);
+
 it('resolves the library case-insensitively', function () {
     Artisan::call('make:chart', ['name' => 'SampleChart', 'library' => 'ChartJS']);
 

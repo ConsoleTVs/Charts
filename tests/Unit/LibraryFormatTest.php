@@ -1,10 +1,13 @@
 <?php
 
+use ConsoleTVs\Charts\Classes\Apexcharts;
+use ConsoleTVs\Charts\Classes\Billboard;
 use ConsoleTVs\Charts\Classes\Chartjs;
 use ConsoleTVs\Charts\Classes\Echarts;
 use ConsoleTVs\Charts\Classes\Frappe;
 use ConsoleTVs\Charts\Classes\Fusioncharts;
 use ConsoleTVs\Charts\Classes\Highcharts;
+use ConsoleTVs\Charts\Classes\Lightweightcharts;
 
 /*
 |--------------------------------------------------------------------------
@@ -20,6 +23,9 @@ use ConsoleTVs\Charts\Classes\Highcharts;
 
 it('wires every library chart to its dataset class and views', function () {
     $datasets = [
+        'Apexcharts' => Apexcharts\Dataset::class,
+        'Billboard' => Billboard\Dataset::class,
+        'Lightweightcharts' => Lightweightcharts\Dataset::class,
         'Chartjs' => Chartjs\Dataset::class,
         'Echarts' => Echarts\Dataset::class,
         'Frappe' => Frappe\Dataset::class,
@@ -261,5 +267,171 @@ describe('Highcharts', function () {
 
         expect($without->formatOptions())->not->toContain('categories')
             ->and(json_decode($with->formatOptions(), true)['xAxis'])->toBe(['categories' => ['a', 'b']]);
+    });
+});
+
+describe('Billboard', function () {
+    it('starts with a category x axis', function () {
+        expect((new Billboard\Chart)->options)->toBe(['axis' => ['x' => ['type' => 'category']]]);
+    });
+
+    it('formats a dataset as one column, lowercasing the type', function () {
+        $dataset = new Billboard\Dataset('Users', 'BAR', [1, 2]);
+
+        expect($dataset->format(['a', 'b']))->toBe(['columns' => [['Users', 1, 2]], 'type' => 'bar']);
+    });
+
+    it('keeps the dataset options next to the columns', function () {
+        $dataset = (new Billboard\Dataset('Users', 'line', [1]))->color('#f00')->axis('y2');
+
+        expect($dataset->format())->toBe(['color' => '#f00', 'axis' => 'y2', 'columns' => [['Users', 1]], 'type' => 'line']);
+    });
+
+    it('formats slice types as one column per label', function () {
+        $dataset = new Billboard\Dataset('Share', 'donut', [10, 20]);
+
+        expect($dataset->format(['a', 'b'])['columns'])->toBe([['a', 10], ['b', 20]]);
+    });
+
+    it('names a slice without a label after its position', function () {
+        $dataset = new Billboard\Dataset('Share', 'pie', [10, 20]);
+
+        expect(array_column($dataset->format(['a'])['columns'], 0))->toBe(['a', '#1']);
+    });
+
+    it('adds labels as x axis categories only when there are labels, without storing them', function () {
+        $without = new Billboard\Chart;
+        $with = (new Billboard\Chart)->labels(['a', 'b']);
+
+        expect($without->formatOptions())->not->toContain('categories')
+            ->and(json_decode($with->formatOptions(), true)['axis']['x'])->toBe(['type' => 'category', 'categories' => ['a', 'b']])
+            ->and($with->options['axis']['x'])->toBe(['type' => 'category'])
+            ->and($with->formatOptions())->toBe($with->formatOptions());
+    });
+});
+
+describe('Apexcharts', function () {
+    it('starts with a chart that fills its container', function () {
+        expect((new Apexcharts\Chart)->options)->toBe(['chart' => ['height' => '100%', 'width' => '100%']]);
+    });
+
+    it('formats a dataset keeping the type as given', function () {
+        $dataset = new Apexcharts\Dataset('Share', 'radialBar', ['a' => 1, 'b' => 2]);
+
+        expect($dataset->format())->toBe(['data' => [1, 2], 'name' => 'Share', 'type' => 'radialBar']);
+    });
+
+    it('passes point objects through untouched', function () {
+        $dataset = new Apexcharts\Dataset('Price', 'candlestick', [['x' => 'Jan', 'y' => [1, 2, 0, 1]]]);
+
+        expect($dataset->format()['data'])->toBe([['x' => 'Jan', 'y' => [1, 2, 0, 1]]]);
+    });
+
+    it('defaults the chart type to line, whatever the series types are', function () {
+        $chart = new Apexcharts\Chart;
+        $type = fn () => json_decode($chart->formatOptions(), true)['chart']['type'];
+
+        expect($type())->toBe('line');
+
+        $chart->dataset('Users', 'column', [1]);
+
+        expect($type())->toBe('line');
+    });
+
+    it('uses a circular first dataset type as the chart type', function () {
+        $chart = new Apexcharts\Chart;
+        $chart->dataset('Share', 'donut', [1, 2]);
+
+        expect(json_decode($chart->formatOptions(), true)['chart']['type'])->toBe('donut');
+    });
+
+    it('prefers the explicit type and the type written in the options', function () {
+        $chart = (new Apexcharts\Chart)->type('bar');
+        $chart->dataset('Share', 'donut', [1, 2]);
+        $options = (new Apexcharts\Chart)->options(['chart' => ['type' => 'area']]);
+
+        expect(json_decode($chart->formatOptions(), true)['chart']['type'])->toBe('bar')
+            ->and(json_decode($options->formatOptions(), true)['chart']['type'])->toBe('area');
+    });
+
+    it('adds the labels as xaxis categories, or as labels for circular types, without storing them', function () {
+        $line = makeChart(Apexcharts\Chart::class);
+        $donut = (new Apexcharts\Chart)->type('donut')->labels(['a', 'b']);
+
+        expect(json_decode($line->formatOptions(), true)['xaxis'])->toBe(['categories' => ['Jan', 'Feb', 'Mar']])
+            ->and(json_decode($donut->formatOptions(), true))->toHaveKey('labels', ['a', 'b'])->not->toHaveKey('xaxis')
+            ->and($line->options)->not->toHaveKey('xaxis')
+            ->and($line->formatOptions())->toBe($line->formatOptions());
+    });
+});
+
+describe('Lightweightcharts', function () {
+    it('starts autosized and with the TradingView attribution logo on', function () {
+        expect((new Lightweightcharts\Chart)->options)->toBe([
+            'autoSize' => true,
+            'layout' => ['attributionLogo' => true],
+        ]);
+    });
+
+    it('formats a number list as time and value points using the labels', function () {
+        $dataset = new Lightweightcharts\Dataset('Close', 'LINE', [1.5, 2.5]);
+
+        expect($dataset->format(['2025-01-02', '2025-01-03']))->toBe([
+            'type' => 'line',
+            'name' => 'Close',
+            'options' => [],
+            'data' => [
+                ['time' => '2025-01-02', 'value' => 1.5],
+                ['time' => '2025-01-03', 'value' => 2.5],
+            ],
+        ]);
+    });
+
+    it('formats lists of four numbers as OHLC points', function () {
+        $dataset = new Lightweightcharts\Dataset('Price', 'candlestick', [[100, 104, 99, 101]]);
+
+        expect($dataset->format([1735776000])['data'])->toBe([
+            ['time' => 1735776000, 'open' => 100, 'high' => 104, 'low' => 99, 'close' => 101],
+        ]);
+    });
+
+    it('rejects a list value that is not an OHLC quadruple', function () {
+        $dataset = new Lightweightcharts\Dataset('Price', 'candlestick', [[100, 104]]);
+
+        $dataset->format(['2025-01-02']);
+    })->throws(ValueError::class);
+
+    it('merges keyed values into the point and lets their own time win', function () {
+        $dataset = new Lightweightcharts\Dataset('Volume', 'histogram', [
+            ['value' => 5, 'color' => '#f00'],
+            ['time' => '2025-02-01', 'value' => 6],
+        ]);
+
+        expect($dataset->format(['2025-01-02', '2025-01-03'])['data'])->toBe([
+            ['time' => '2025-01-02', 'value' => 5, 'color' => '#f00'],
+            ['time' => '2025-02-01', 'value' => 6],
+        ]);
+    });
+
+    it('keeps a null value as a whitespace point and drops values without a label', function () {
+        $dataset = new Lightweightcharts\Dataset('Close', 'line', [1, null, 3]);
+
+        expect($dataset->format(['2025-01-02', '2025-01-03'])['data'])->toBe([
+            ['time' => '2025-01-02', 'value' => 1],
+            ['time' => '2025-01-03'],
+        ]);
+    });
+
+    it('moves the pane option out of the series options', function () {
+        $dataset = (new Lightweightcharts\Dataset('Volume', 'histogram', [1]))->color('#f00')->pane(1);
+        $formatted = $dataset->format(['2025-01-02']);
+
+        expect($formatted['options'])->toBe(['color' => '#f00'])
+            ->and($formatted['pane'])->toBe(1);
+    });
+
+    it('does not add labels to the options', function () {
+        expect(json_decode(makeChart(Lightweightcharts\Chart::class)->formatOptions(), true))->not->toHaveKey('xAxis')
+            ->and(makeChart(Lightweightcharts\Chart::class)->formatOptions())->not->toContain('Jan');
     });
 });

@@ -20,6 +20,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Three libraries, each with `Classes`, `Features` and `Views`, a `make:chart` name (`billboard`, `apexcharts`,
+  `lightweightcharts`, case insensitive), real-library tests and docs:
+  - `Billboard` (Billboard.js 4, MIT): the replacement for the removed C3. Helpers `title()`, `displayLegend()`,
+    `legendPosition()`, `tooltip()`, `displayAxes()`, `label()`, `colors()`, `donut()`; dataset `color()` and `axis()`.
+    UPGRADE.md has a "Migrating from C3" guide.
+  - `Apexcharts` (ApexCharts 8): mixed series types, circular types (`pie`, `donut`, `radialBar`, `polarArea`). Helpers
+    `title()`, `displayLegend()`, `legendPosition()`, `displayAxes()`, `label()`, `stacked()`, `horizontal()`,
+    `toolbar()`, `curve()`, `colors()`; dataset `color()`. ApexCharts is dual licensed: free for individuals,
+    non-profits, educators and organizations under USD 2M annual revenue, a paid commercial license otherwise.
+  - `Lightweightcharts` (TradingView Lightweight Charts 5, Apache-2.0): line, area, bar, candlestick, histogram and
+    baseline series with the labels as the time axis, OHLC values, and panes. Helpers `displayAxes()`, `displayGrid()`,
+    `timeVisible()`, `layoutColors()`; dataset `color()`, `candleColors()`, `pane()`. TradingView requires attribution
+    with a link to tradingview.com: `layout.attributionLogo` is on by default and no helper turns it off.
 - `Chartjs\Chart::horizontal()` (`indexAxis: 'y'`), replacing the `horizontalBar` type that Chart.js 3 removed.
 - `tests/Feature/RealLibraryTest.php` and `tests/js`: the rendered scripts run in jsdom against the real libraries
   (`npm ci --prefix tests/js`; set `CHARTS_REQUIRE_JS=1` to fail instead of skip when Node is missing). CI runs it and

@@ -1,8 +1,7 @@
 # Upgrading from 6.x to 8.0
 
 This guide lists every breaking change between 6.x and 8.0.0, with the change you need to make. It is a work in
-progress: later 8.0 changes (Laravel and PHP requirements, new libraries) are added to it by the pull requests that
-make them.
+progress: later 8.0 changes (Laravel and PHP requirements) are added to it by the pull requests that make them.
 
 ## There is no version 7
 
@@ -13,12 +12,14 @@ The 6.x line stays available as the `6.x` branch and receives security and bug f
 
 ## Quick checklist
 
-1. Remove C3 charts (see below) and any use of `Balping\JsonRaw`.
+1. Move C3 charts to Billboard.js (see "Migrating from C3") and remove any use of `Balping\JsonRaw`.
 2. Add native types to any class of yours that extends a package class and redeclares one of its properties or methods.
 3. Check calls to `minimalist()`, `Chartjs\Dataset::label()`, `Frappe\Chart::hideLine()` and `Echarts\Chart::export()`.
 4. Load the new major of every JavaScript library you use (Chart.js 4, ECharts 6, Highcharts 13, Frappe Charts 2,
    FusionCharts 4) and convert any option you wrote by hand in the old layout (see "JavaScript library upgrades").
-5. Run your test suite and your static analysis.
+5. Optional: the new Billboard.js, ApexCharts and Lightweight Charts libraries (see "New libraries"; mind the license
+   notes of ApexCharts and the TradingView attribution of Lightweight Charts).
+6. Run your test suite and your static analysis.
 
 ## JavaScript library upgrades
 
@@ -33,6 +34,8 @@ chart or a dataset) uses the library's own names and must follow the library's m
 | Highcharts | 9 to 11 | 13.x | `https://code.highcharts.com/13/highcharts.js` |
 | Frappe Charts | 1.x | 2.x | `https://cdn.jsdelivr.net/npm/frappe-charts@2/dist/frappe-charts.umd.js` and `.../frappe-charts.min.css` |
 | FusionCharts | 3.x | 4.x | `https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.js` and `fusioncharts.charts.js` |
+
+The libraries new in 8.0 (Billboard.js 4, ApexCharts 8, Lightweight Charts 5) are listed under "New libraries".
 
 Highcharts and FusionCharts are commercial. You need your own license for any use their terms do not make free; this
 package neither bundles nor licenses them.
@@ -163,6 +166,48 @@ No option the package writes changed. FusionCharts 4 still ships `fusioncharts.j
 `fusioncharts.charts.js` (chart types) as separate files, and unlicensed use shows a watermark. The script now calls
 `dispose()` on a chart left by an earlier run of the script before creating a new one.
 
+## New libraries
+
+8.0 adds three libraries. Nothing existing changes; use them through `php artisan make:chart Name <library>` (the
+name is case insensitive) or by extending the class directly. As with every library, the package does not bundle them:
+load the CDN scripts yourself.
+
+| Library | Chart class | Targets | CDN script |
+| --- | --- | --- | --- |
+| Billboard.js | `Classes\Billboard\Chart` | 4.x | `https://cdn.jsdelivr.net/npm/billboard.js@4/dist/billboard.pkgd.min.js` and `.../billboard.min.css` |
+| ApexCharts | `Classes\Apexcharts\Chart` | 8.x | `https://cdn.jsdelivr.net/npm/apexcharts@8/dist/apexcharts.min.js` |
+| TradingView Lightweight Charts | `Classes\Lightweightcharts\Chart` | 5.x | `https://cdn.jsdelivr.net/npm/lightweight-charts@5/dist/lightweight-charts.standalone.production.js` |
+
+Billboard.js is MIT. Take note of the other two licenses:
+
+- **ApexCharts is dual licensed.** The free Community license covers individuals, non-profits, educators and
+  organizations whose annual revenue, operating budget or funding is under USD 2 million; every larger organization
+  needs a paid commercial license, and shipping it inside a product you distribute needs the OEM license. The package
+  neither bundles nor licenses it: check that you qualify before you load it.
+- **Lightweight Charts requires attribution (Apache-2.0 plus the TradingView notice).** You must credit TradingView and
+  link to <https://www.tradingview.com> on the page. The library's logo in the corner of the chart
+  (`layout.attributionLogo`) does this, so the package keeps it ON by default and offers no helper to turn it off. Only
+  set `options(['layout' => ['attributionLogo' => false]])` if the page already carries the notice and the link.
+
+```php
+use ConsoleTVs\Charts\Classes\Apexcharts;
+use ConsoleTVs\Charts\Classes\Lightweightcharts;
+
+$apex = new Apexcharts\Chart;
+$apex->labels(['Jan', 'Feb', 'Mar']);
+$apex->dataset('Orders', 'column', [3, 5, 4]);
+$apex->dataset('Trend', 'line', [2, 4, 5]);        // mixed types per series
+
+$prices = new Lightweightcharts\Chart;
+$prices->labels(['2025-01-02', '2025-01-03']);      // labels are the time axis
+$prices->dataset('Close', 'line', [101.5, 103.2]);
+$prices->dataset('Price', 'candlestick', [[100, 104, 99, 101.5], [101.5, 105, 101, 103.2]]);  // [open, high, low, close]
+```
+
+ApexCharts 8 turns the category axis of every non bar chart into a numeric one and keeps the labels in the axis label
+formatter; only bar charts keep them in the resolved `xaxis.categories`. Lightweight Charts needs strictly ascending
+`YYYY-MM-DD` strings or UTC timestamps (seconds) as labels.
+
 ## Removed
 
 ### C3
@@ -171,8 +216,43 @@ The C3 library is gone: the `ConsoleTVs\Charts\Classes\C3` and `ConsoleTVs\Chart
 `charts::c3.*` views and `php artisan make:chart Name c3` (it now fails with `Unknown library "c3"`, like any other
 unknown name). If `config/charts.php` has `'default_library' => 'C3'`, change it.
 
-C3 is no longer maintained upstream. Billboard.js, which is a fork of C3 with the same style of API, is coming in 8.0
-as a new library; until it ships, move C3 charts to Chart.js, ECharts or Highcharts.
+C3 is no longer maintained upstream. Billboard.js is the maintained fork of C3 with the same style of API, and 8.0 ships
+it as the `Billboard` library.
+
+#### Migrating from C3
+
+Change the base class, load Billboard.js instead of C3 (and its CSS), and rename the helpers:
+
+| C3 (6.x) | Billboard (8.0) |
+| --- | --- |
+| `use ConsoleTVs\Charts\Classes\C3\Chart` | `use ConsoleTVs\Charts\Classes\Billboard\Chart` |
+| `legend(false)` | `displayLegend(false)` |
+| `tooltip(false)` | `tooltip(false)` |
+| `grid(true)` | `options(['grid' => ['x' => ['show' => true], 'y' => ['show' => true]]])` |
+| `c3.min.js`, `c3.min.css` and D3 v3/v5 | `billboard.pkgd.min.js` (D3 included) and `billboard.min.css` |
+
+```php
+// Before (6.x, C3)
+use ConsoleTVs\Charts\Classes\C3\Chart;
+
+$chart = new Chart;
+$chart->labels(['Jan', 'Feb', 'Mar']);
+$chart->dataset('Users', 'spline', [10, 20, 30]);
+$chart->legend(false);
+
+// After (8.0, Billboard.js)
+use ConsoleTVs\Charts\Classes\Billboard\Chart;
+
+$chart = new Chart;
+$chart->labels(['Jan', 'Feb', 'Mar']);
+$chart->dataset('Users', 'spline', [10, 20, 30]);
+$chart->displayLegend(false);
+```
+
+The type names (`line`, `spline`, `bar`, `area`, `pie`, `donut`, `gauge`, ...) are the same. Billboard.js reads the
+labels as `axis.x.categories` on a category axis, so they are not a separate option any more, and options you passed by
+hand to `options()` follow the Billboard.js names (the `data` and `bindto` options are owned by the script). Set
+`'default_library' => 'Billboard'` in `config/charts.php` if you used C3 there.
 
 ### `Balping\JsonRaw` aliases
 

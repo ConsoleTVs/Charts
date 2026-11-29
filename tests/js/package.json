@@ -6,11 +6,14 @@
     "test": "node run-real.js"
   },
   "devDependencies": {
+    "apexcharts": "^8.9.0",
+    "billboard.js": "^4.1.0",
     "chart.js": "^4.5.0",
     "echarts": "^6.0.0",
     "frappe-charts": "^2.0.0",
     "fusioncharts": "^4.0.0",
     "highcharts": "^13.0.0",
-    "jsdom": "^27.0.0"
+    "jsdom": "^27.0.0",
+    "lightweight-charts": "^5.3.0"
   }
 }

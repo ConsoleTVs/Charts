@@ -1,0 +1,126 @@
+{
+    "title": {
+        "chart": {
+            "height": "100%",
+            "width": "100%"
+        },
+        "title": {
+            "text": "My title"
+        }
+    },
+    "displayLegend": {
+        "chart": {
+            "height": "100%",
+            "width": "100%"
+        },
+        "legend": {
+            "show": false
+        }
+    },
+    "legendPosition": {
+        "chart": {
+            "height": "100%",
+            "width": "100%"
+        },
+        "legend": {
+            "position": "right"
+        }
+    },
+    "displayAxes": {
+        "chart": {
+            "height": "100%",
+            "width": "100%"
+        },
+        "xaxis": {
+            "labels": {
+                "show": false
+            },
+            "axisBorder": {
+                "show": false
+            },
+            "axisTicks": {
+                "show": false
+            }
+        },
+        "yaxis": {
+            "show": false
+        }
+    },
+    "label": {
+        "chart": {
+            "height": "100%",
+            "width": "100%"
+        },
+        "yaxis": {
+            "title": {
+                "text": "Visits"
+            }
+        }
+    },
+    "stacked": {
+        "chart": {
+            "height": "100%",
+            "width": "100%",
+            "stacked": true
+        }
+    },
+    "horizontal": {
+        "chart": {
+            "height": "100%",
+            "width": "100%"
+        },
+        "plotOptions": {
+            "bar": {
+                "horizontal": true
+            }
+        }
+    },
+    "horizontal#off": {
+        "chart": {
+            "height": "100%",
+            "width": "100%"
+        },
+        "plotOptions": {
+            "bar": {
+                "horizontal": false
+            }
+        }
+    },
+    "toolbar": {
+        "chart": {
+            "height": "100%",
+            "width": "100%",
+            "toolbar": {
+                "show": false
+            }
+        }
+    },
+    "curve": {
+        "chart": {
+            "height": "100%",
+            "width": "100%"
+        },
+        "stroke": {
+            "curve": "smooth"
+        }
+    },
+    "colors": {
+        "chart": {
+            "height": "100%",
+            "width": "100%"
+        },
+        "colors": [
+            "#111111",
+            "#222222"
+        ]
+    },
+    "colors#collection": {
+        "chart": {
+            "height": "100%",
+            "width": "100%"
+        },
+        "colors": [
+            "#111111"
+        ]
+    }
+}

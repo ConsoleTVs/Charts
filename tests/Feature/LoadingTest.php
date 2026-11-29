@@ -42,6 +42,8 @@ it('updates labels on refresh', function (string $library, string $needle) {
 
     expect($html)->toContain($needle);
 })->with([
+    ['Apexcharts', 'payload.labels'],
+    ['Billboard', 'update.categories = payload.labels;'],
     ['Chartjs', TEST_CHART_ID.'.data.labels = payload.labels;'],
     ['Echarts', 'option.xAxis = {data: payload.labels};'],
     ['Frappe', 'labels: payload.labels || '],

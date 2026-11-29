@@ -1,0 +1,59 @@
+<script  type="text/javascript">
+    var testchartidabcdefghijklm_series = [];
+    function testchartidabcdefghijklm_fill(data) {
+        var chart = window.testchartidabcdefghijklm;
+        data.forEach(function (item, index) {
+            var series = testchartidabcdefghijklm_series[index];
+            if (!series || series.seriesType().toLowerCase() !== item.type) {
+                if (series) {
+                    chart.removeSeries(series);
+                }
+                var definition = LightweightCharts[item.type.charAt(0).toUpperCase() + item.type.slice(1) + 'Series'];
+                if (!definition) {
+                    throw new Error('Unknown Lightweight Charts series type "' + item.type + '"');
+                }
+                series = chart.addSeries(definition, Object.assign({}, item.options), item.pane);
+                testchartidabcdefghijklm_series[index] = series;
+            }
+            series.setData(item.data);
+        });
+        // A refresh with fewer datasets must remove the old extra series.
+        testchartidabcdefghijklm_series.splice(data.length).forEach(function (series) {
+            chart.removeSeries(series);
+        });
+        chart.timeScale().fitContent();
+    }
+    function testchartidabcdefghijklm_create(data) {
+        testchartidabcdefghijklm_rendered = true;
+        document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
+        
+        if (window.testchartidabcdefghijklm && window.testchartidabcdefghijklm.removeSeries) {
+            window.testchartidabcdefghijklm.remove();
+        }
+        testchartidabcdefghijklm_series = [];
+        window.testchartidabcdefghijklm = LightweightCharts.createChart(document.getElementById("testchartidabcdefghijklm"), {
+            "autoSize":true,"layout":{"attributionLogo":true}
+        });
+        testchartidabcdefghijklm_fill(data);
+    }
+        var testchartidabcdefghijklm_rendered = window.testchartidabcdefghijklm_rendered || false;
+function testchartidabcdefghijklm_unpack(data) {
+    if (data && !Array.isArray(data) && Array.isArray(data.labels) && typeof data.datasets !== 'undefined') {
+        return { datasets: data.datasets, labels: data.labels };
+    }
+    return { datasets: data, labels: null };
+}
+var testchartidabcdefghijklm_load = function () {
+    if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
+                    testchartidabcdefghijklm_create([{"type":"line","name":"Users","options":[],"data":[{"time":"Jan","value":1},{"time":"Feb","value":2},{"time":"Mar","value":3}]},{"type":"bar","name":"Orders","options":[],"data":[{"time":"Jan","value":3},{"time":"Feb","value":2},{"time":"Mar","value":0}]}])
+            }
+};
+if (document.readyState === "complete") {
+    testchartidabcdefghijklm_load();
+} else {
+    window.addEventListener("load", testchartidabcdefghijklm_load);
+}
+document.addEventListener("turbolinks:load", testchartidabcdefghijklm_load);
+document.addEventListener("turbo:load", testchartidabcdefghijklm_load);
+document.addEventListener("livewire:navigated", testchartidabcdefghijklm_load);
+</script>

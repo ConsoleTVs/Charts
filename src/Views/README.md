@@ -11,7 +11,7 @@ The Blade views that turn a chart object into HTML and JavaScript. They are load
 | `loader.blade.php` | The spinner (`<id>_loader`), included by every container. |
 | `init.blade.php` | Shared bootstrap included at the end of every script: data loading, API fetch, re-render events. |
 
-Libraries: `chartjs`, `echarts`, `frappe`, `fusioncharts`, `highcharts`.
+Libraries: `apexcharts`, `billboard`, `chartjs`, `echarts`, `frappe`, `fusioncharts`, `highcharts`, `lightweightcharts`.
 
 ## Core concepts
 

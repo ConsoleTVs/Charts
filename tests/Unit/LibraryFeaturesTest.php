@@ -1,11 +1,14 @@
 <?php
 
+use ConsoleTVs\Charts\Classes\Apexcharts;
 use ConsoleTVs\Charts\Classes\BaseChart;
+use ConsoleTVs\Charts\Classes\Billboard;
 use ConsoleTVs\Charts\Classes\Chartjs;
 use ConsoleTVs\Charts\Classes\Echarts;
 use ConsoleTVs\Charts\Classes\Frappe;
 use ConsoleTVs\Charts\Classes\Fusioncharts;
 use ConsoleTVs\Charts\Classes\Highcharts;
+use ConsoleTVs\Charts\Classes\Lightweightcharts;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,6 +22,31 @@ use ConsoleTVs\Charts\Classes\Highcharts;
 */
 
 $chartFeatures = [
+    'Apexcharts' => [Apexcharts\Chart::class, [
+        'title' => ['My title'],
+        'displayLegend' => [false],
+        'legendPosition' => ['right'],
+        'displayAxes' => [false],
+        'label' => ['Visits'],
+        'stacked' => [true],
+        'horizontal' => [],
+        'horizontal#off' => [false],
+        'toolbar' => [false],
+        'curve' => ['smooth'],
+        'colors' => [['#111111', '#222222']],
+        'colors#collection' => [collect(['#111111'])],
+    ]],
+    'Billboard' => [Billboard\Chart::class, [
+        'title' => ['My title'],
+        'displayLegend' => [false],
+        'legendPosition' => ['right'],
+        'tooltip' => [false],
+        'displayAxes' => [false],
+        'label' => ['Visits'],
+        'colors' => [['#111111', '#222222']],
+        'colors#collection' => [collect(['#111111'])],
+        'donut' => ['Visits'],
+    ]],
     'Chartjs' => [Chartjs\Chart::class, [
         'minimalist' => [true],
         'minimalist#off' => [false],
@@ -64,6 +92,12 @@ $chartFeatures = [
         'export' => [true],
         'export#server' => [true, false],
     ]],
+    'Lightweightcharts' => [Lightweightcharts\Chart::class, [
+        'displayAxes' => [false],
+        'displayGrid' => [false],
+        'timeVisible' => [true],
+        'layoutColors' => ['#131722', '#d1d4dc'],
+    ]],
     'Highcharts' => [Highcharts\Chart::class, [
         'displayAxes' => [false],
         'displayLegend' => [false],
@@ -86,6 +120,15 @@ foreach ($chartFeatures as $library => [$class, $calls]) {
 }
 
 $datasetFeatures = [
+    'Apexcharts' => [Apexcharts\Dataset::class, [
+        'color' => ['#f00'],
+    ]],
+    'Billboard' => [Billboard\Dataset::class, [
+        'color' => ['#f00'],
+        'color#array' => [['#f00', '#0f0']],
+        'color#collection' => [collect(['#f00'])],
+        'axis' => ['y2'],
+    ]],
     'Chartjs' => [Chartjs\Dataset::class, [
         'color' => ['#f00'],
         'color#array' => [['#f00', '#0f0']],
@@ -113,6 +156,11 @@ $datasetFeatures = [
         'color' => ['#f00'],
         'color#collection' => [collect(['#f00'])],
     ]],
+    'Lightweightcharts' => [Lightweightcharts\Dataset::class, [
+        'color' => ['#f00'],
+        'candleColors' => ['#0f0', '#f00'],
+        'pane' => [1],
+    ]],
 ];
 
 foreach ($datasetFeatures as $library => [$class, $calls]) {
@@ -122,6 +170,17 @@ foreach ($datasetFeatures as $library => [$class, $calls]) {
         assertMatchesSnapshot(pretty($options), 'features/'.strtolower($library).'-dataset');
     });
 }
+
+it('writes the Lightweight Charts color option that matches the series type', function (string $type, string $option) {
+    $dataset = (new Lightweightcharts\Dataset('Price', $type, [1]))->color('#f00');
+
+    expect($dataset->options)->toBe([$option => '#f00']);
+})->with([
+    ['line', 'color'],
+    ['histogram', 'color'],
+    ['area', 'lineColor'],
+    ['baseline', 'topLineColor'],
+]);
 
 it('stores the Echarts theme on the chart rather than in the options', function () {
     $chart = new Echarts\Chart;

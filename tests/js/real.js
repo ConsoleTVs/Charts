@@ -2,7 +2,7 @@
 // inside jsdom and asserts on the chart the library built from it.
 //
 // Usage: node real.js <library> <script-file> [scenario] [payloads-file]
-//   library   chartjs | echarts | frappe | fusioncharts | highcharts
+//   library   chartjs | echarts | frappe | fusioncharts | highcharts | billboard | apexcharts | lightweightcharts
 //   script    file holding the body of the rendered <script> (see
 //             tests/Feature/RealLibraryTest.php, which produces it)
 //   scenario  name of the PHP chart configuration the script was rendered from;
@@ -59,7 +59,11 @@ function mockLayout(window) {
     const size = (property, value) => Object.defineProperty(window.Element.prototype, property, { get: () => value, configurable: true });
     size('clientWidth', 400);
     size('clientHeight', 300);
-    window.HTMLElement.prototype.getBoundingClientRect = () => ({ x: 0, y: 0, top: 0, left: 0, width: 400, height: 300, right: 400, bottom: 300 });
+    // On Element (not only HTMLElement) so SVG nodes get it too; Billboard.js calls toJSON() on the rect.
+    window.Element.prototype.getBoundingClientRect = () => {
+        const rect = { x: 0, y: 0, top: 0, left: 0, width: 400, height: 300, right: 400, bottom: 300 };
+        return { ...rect, toJSON: () => rect };
+    };
     const matrix = () => {
         const m = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
         for (const method of ['multiply', 'translate', 'scale', 'rotate', 'inverse', 'flipX', 'flipY', 'skewX', 'skewY', 'scaleNonUniform', 'rotateFromVector']) m[method] = () => matrix();
@@ -73,7 +77,11 @@ function mockLayout(window) {
     svg.getCTM = () => matrix();
 }
 
-/** What each library needs on the page: its element, and the library script(s). */
+/**
+ * What each library needs on the page: its element, the library script(s), and
+ * (`root`) the selector of the single wrapper it draws into the element, which
+ * the re-run check counts to prove no second chart is left behind.
+ */
 const libraries = {
     chartjs: {
         element: `<canvas id="${id}" width="400" height="300"></canvas>`,
@@ -104,6 +112,21 @@ const libraries = {
             // Without it Highcharts warns on every chart (a console message, not an error).
             window.eval(vendor('highcharts/modules/accessibility.js'));
         },
+    },
+    billboard: {
+        element: `<div id="${id}" style="width:400px;height:300px"></div>`,
+        load: (window) => window.eval(vendor('billboard.js/dist/billboard.pkgd.min.js')),
+        root: `#${id} > svg`,
+    },
+    apexcharts: {
+        element: `<div id="${id}" style="width:400px;height:300px"></div>`,
+        load: (window) => window.eval(vendor('apexcharts/dist/apexcharts.min.js')),
+        root: `#${id} .apexcharts-canvas`,
+    },
+    lightweightcharts: {
+        element: `<div id="${id}" style="width:400px;height:300px"></div>`,
+        load: (window) => window.eval(vendor('lightweight-charts/dist/lightweight-charts.standalone.production.js')),
+        root: `#${id} .tv-lightweight-charts`,
     },
 };
 
@@ -247,10 +270,122 @@ const scenarios = {
             assert.equal(chart.options.plotOptions.pie.innerSize, '70%');
         },
     },
+    billboard: {
+        default(chart) {
+            assert.equal(chart.config('axis.x.type'), 'category');
+            assert.deepEqual(plain(chart.config('axis.x.categories')), ['Jan', 'Feb', 'Mar']);
+            assert.deepEqual(plain(chart.config('data.types')), { Users: 'line', Orders: 'bar' });
+            assert.equal(chart.data().length, 2);
+            assert.deepEqual(plain(chart.data('Orders')[0].values.map((point) => point.value)), [3, 2, 0]);
+        },
+        refreshed(chart) {
+            assert.deepEqual(plain(chart.categories()), ['Apr', 'May']);
+            assert.equal(chart.data().length, 1);
+            assert.deepEqual(plain(chart.data('Users')[0].values.map((point) => point.value)), [5, 6]);
+        },
+        features(chart) {
+            assert.equal(chart.config('title.text'), 'Sales');
+            assert.equal(chart.config('legend.show'), false);
+            assert.equal(chart.config('legend.position'), 'right');
+            assert.equal(chart.config('tooltip.show'), false);
+            assert.equal(chart.config('axis.x.show'), false);
+            assert.equal(chart.config('axis.y.show'), false);
+            assert.equal(chart.config('axis.y.label').text, 'Visits');
+            assert.deepEqual(plain(chart.config('color.pattern')), ['#111111', '#222222']);
+            assert.equal(chart.config('data.colors').Users, '#3490DC');
+            assert.equal(chart.config('data.axes').Orders, 'y2');
+        },
+        donut(chart) {
+            assert.deepEqual(plain(chart.data().map((series) => series.id)), ['Jan', 'Feb', 'Mar']);
+            assert.deepEqual(plain(chart.config('data.types')), { Jan: 'donut', Feb: 'donut', Mar: 'donut' });
+            assert.equal(chart.config('donut.title'), 'Visits');
+            assert.equal(chart.config('data.colors').Feb, '#222222');
+        },
+    },
+    apexcharts: {
+        default(chart) {
+            const config = chart.w.config;
+            assert.equal(config.chart.type, 'line');
+            // A line chart's category axis is converted to a numeric one (ApexCharts 8 does it for every
+            // non-bar type); the names move to the label formatter, `xaxis.categories` is left empty.
+            assert.deepEqual(plain(config.xaxis.labels.formatter.categoryNames), ['Jan', 'Feb', 'Mar']);
+            assert.equal(config.series.length, 2);
+            assert.deepEqual(plain(config.series[1].data), [3, 2, 0]);
+            assert.equal(config.series[1].type, 'bar');
+        },
+        refreshed(chart) {
+            const config = chart.w.config;
+            assert.deepEqual(plain(config.xaxis.labels.formatter.categoryNames), ['Apr', 'May']);
+            assert.equal(config.series.length, 1);
+            assert.deepEqual(plain(config.series[0].data), [5, 6]);
+        },
+        features(chart) {
+            const config = chart.w.config;
+            assert.equal(config.title.text, 'Sales');
+            assert.equal(config.legend.show, false);
+            assert.equal(config.legend.position, 'right');
+            assert.equal(config.xaxis.labels.show, false);
+            assert.equal(config.yaxis[0].show, false);
+            assert.equal(config.yaxis[0].title.text, 'Visits');
+            assert.equal(config.chart.stacked, true);
+            assert.equal(config.chart.toolbar.show, false);
+            assert.equal(config.stroke.curve, 'smooth');
+            assert.deepEqual(plain(config.colors), ['#111111', '#222222']);
+            assert.equal(config.series[0].color, '#3490DC');
+        },
+        bar(chart) {
+            // Only a bar chart keeps its labels as the resolved `xaxis.categories`.
+            const config = chart.w.config;
+            assert.equal(config.chart.type, 'bar');
+            assert.equal(config.plotOptions.bar.horizontal, true);
+            assert.deepEqual(plain(config.xaxis.categories), ['Jan', 'Feb', 'Mar']);
+        },
+        donut(chart) {
+            const config = chart.w.config;
+            assert.equal(config.chart.type, 'donut');
+            assert.deepEqual(plain(config.series), [1, 2, 3]);
+            assert.deepEqual(plain(config.labels), ['Jan', 'Feb', 'Mar']);
+        },
+    },
+    lightweightcharts: {
+        default(chart) {
+            assert.equal(chart.options().layout.attributionLogo, true);
+            assert.equal(chart.options().autoSize, true);
+            const series = chart.panes()[0].getSeries();
+            assert.deepEqual(plain(series.map((item) => item.seriesType())), ['Line', 'Candlestick']);
+            assert.deepEqual(plain(series[0].data().map((point) => [point.time, point.value])), [['2025-01-02', 1], ['2025-01-03', 2], ['2025-01-06', 3]]);
+            assert.deepEqual(plain(series[1].data()[0]), { time: '2025-01-02', open: 100, high: 104, low: 99, close: 101 });
+        },
+        refreshed(chart) {
+            const series = chart.panes()[0].getSeries();
+            assert.equal(series.length, 1);
+            assert.equal(series[0].seriesType(), 'Line');
+            assert.deepEqual(plain(series[0].data().map((point) => [point.time, point.value])), [['2025-02-03', 5], ['2025-02-04', 6]]);
+        },
+        features(chart) {
+            const options = chart.options();
+            assert.equal(options.layout.attributionLogo, true);
+            assert.equal(options.layout.background.color, '#131722');
+            assert.equal(options.layout.textColor, '#d1d4dc');
+            assert.equal(options.grid.vertLines.visible, false);
+            assert.equal(options.grid.horzLines.visible, false);
+            assert.equal(options.timeScale.timeVisible, true);
+            assert.equal(options.rightPriceScale.visible, false);
+            assert.equal(chart.panes().length, 2);
+            const [line, candles] = chart.panes()[0].getSeries();
+            assert.equal(line.options().color, '#3490DC');
+            assert.equal(candles.options().upColor, '#26a69a');
+            assert.equal(chart.panes()[1].getSeries()[0].seriesType(), 'Histogram');
+        },
+        types(chart) {
+            const types = chart.panes()[0].getSeries().map((item) => item.seriesType());
+            assert.deepEqual(plain(types), ['Area', 'Bar', 'Baseline', 'Histogram']);
+        },
+    },
 };
 
 (async () => {
-    const { element, load } = libraries[library];
+    const { element, load, root = `#${id} svg, #${id} canvas, canvas#${id}` } = libraries[library];
     const dom = new JSDOM(
         `<!doctype html><html><body><div id="${id}_loader"></div>${element}</body></html>`,
         { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://example.test/' }
@@ -293,7 +428,7 @@ const scenarios = {
         window[`${id}_load`]();
         await settle();
         assert.notEqual(window[id], chart, 'a re-run builds a new chart');
-        assert.equal(window.document.querySelectorAll(`#${id} svg, #${id} canvas, canvas#${id}`).length, 1, 'a re-run must not leave a second chart in the element');
+        assert.equal(window.document.querySelectorAll(root).length, 1, 'a re-run must not leave a second chart in the element');
     }
     assert.deepEqual(problems, [], 'the library reported problems');
     window.close();

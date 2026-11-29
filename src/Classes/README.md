@@ -11,7 +11,7 @@ The objects you build charts with. One shared core and one pair of classes per J
 | `<Lib>/Chart.php` | Library chart. Sets the view names, the dataset class and default options, and overrides `format*()` where the library needs a different shape. |
 | `<Lib>/Dataset.php` | Library dataset. Implements `format()`, the array the JavaScript library receives for this series. |
 
-Libraries: `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`, `Highcharts`. The folder names are also what
+Libraries: `Apexcharts`, `Billboard`, `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`, `Highcharts`, `Lightweightcharts`. The folder names are also what
 `php artisan make:chart` accepts (case insensitive).
 
 ## Core concepts
