@@ -8,7 +8,13 @@ use ConsoleTVs\Charts\Classes\BaseChart;
 use ConsoleTVs\Charts\Features\Chartjs\Chart as ChartFeatures;
 
 /**
- * Chart rendered with Chart.js (the v2 option layout, e.g. `xAxes`/`yAxes`).
+ * Chart rendered with Chart.js 4.
+ *
+ * Supported major: Chart.js 4 (the option layout of 3 and 4: `scales.x`,
+ * `scales.y`, `plugins.legend`, `plugins.title`). Include it before the script,
+ * for example `<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>`.
+ * Chart.js 2 option names (`xAxes`, `legend`, `lineTension`) are not understood
+ * by it; see UPGRADE.md.
  *
  * The constructor seeds two defaults: a free aspect ratio and a y axis that
  * starts at zero. The script view builds `new Chart(ctx, {type, data,
@@ -45,7 +51,7 @@ class Chart extends BaseChart
     /**
      * Creates a Chart.js chart wired to the `charts::chartjs.container` and
      * `charts::chartjs.script` views, with `maintainAspectRatio: false` and a
-     * y axis that begins at zero as default options.
+     * y scale that begins at zero (`scales.y.beginAtZero`) as default options.
      *
      * Example:
      *
@@ -62,13 +68,8 @@ class Chart extends BaseChart
         $this->options([
             'maintainAspectRatio' => false,
             'scales'              => [
-                'xAxes' => [],
-                'yAxes' => [
-                    [
-                        'ticks' => [
-                            'beginAtZero' => true,
-                        ],
-                    ],
+                'y' => [
+                    'beginAtZero' => true,
                 ],
             ],
         ]);

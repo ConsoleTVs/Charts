@@ -208,7 +208,7 @@ trait Chart
      * @param string $title       The title text.
      * @param int    $font_size   Font size in pixels.
      * @param string $color       CSS font color.
-     * @param bool   $bold        Written as `textStyle.fontWeight`, so `true` is sent as a boolean.
+     * @param bool   $bold        True writes `textStyle.fontWeight: 'bold'`, false `'normal'`.
      * @param string $font_family CSS font family list.
      *
      * @return static
@@ -228,7 +228,7 @@ trait Chart
                     'fontFamily' => $font_family,
                     'fontSize'   => $font_size,
                     'color'      => $color,
-                    'fontWeight' => $bold,
+                    'fontWeight' => $bold ? 'bold' : 'normal',
                 ],
             ],
         ]);
@@ -239,12 +239,18 @@ trait Chart
      *
      * Unlike the other helpers it does not touch `options()`: it stores the
      * name in the chart's public `$theme` property. The theme must be built
-     * in (`dark`) or registered in the page's JavaScript with
-     * `echarts.registerTheme()`.
+     * in (`dark`), shipped as a script (`v5`, see below) or registered in the
+     * page's JavaScript with `echarts.registerTheme()`.
+     *
+     * ECharts 6 changed the look of the default theme (palette, legend at the
+     * bottom, other sizes). To get the ECharts 5 look back, load
+     * `https://cdn.jsdelivr.net/npm/echarts@6/theme/v5.js` after ECharts and
+     * use the `v5` theme.
      *
      * Example:
      *
      *     $chart->theme('dark');
+     *     $chart->theme('v5'); // needs echarts@6/theme/v5.js on the page
      *
      * @param string $theme Theme name.
      *

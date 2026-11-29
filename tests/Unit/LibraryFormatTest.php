@@ -35,12 +35,11 @@ it('wires every library chart to its dataset class and views', function () {
 });
 
 describe('Chartjs', function () {
-    it('starts with the Chart.js v2 default options (existing: v2 schema)', function () {
+    it('starts with the Chart.js 4 default options', function () {
         expect((new Chartjs\Chart)->options)->toBe([
             'maintainAspectRatio' => false,
             'scales' => [
-                'xAxes' => [],
-                'yAxes' => [['ticks' => ['beginAtZero' => true]]],
+                'y' => ['beginAtZero' => true],
             ],
         ]);
     });
@@ -70,7 +69,7 @@ describe('Chartjs', function () {
 
     it('formats options strictly as JSON', function () {
         expect((new Chartjs\Chart)->formatOptions(true))->toBe(
-            '{"maintainAspectRatio":false,"scales":{"xAxes":[],"yAxes":[{"ticks":{"beginAtZero":true}}]}}'
+            '{"maintainAspectRatio":false,"scales":{"y":{"beginAtZero":true}}}'
         );
     });
 });

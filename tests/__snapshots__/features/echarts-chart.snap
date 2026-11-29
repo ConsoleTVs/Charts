@@ -209,7 +209,7 @@
                 "fontFamily": "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif",
                 "fontSize": 14,
                 "color": "#666",
-                "fontWeight": true
+                "fontWeight": "bold"
             }
         }
     },
@@ -233,7 +233,7 @@
                 "fontFamily": "Arial",
                 "fontSize": 20,
                 "color": "#000",
-                "fontWeight": false
+                "fontWeight": "normal"
             }
         }
     }

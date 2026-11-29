@@ -1,8 +1,8 @@
 # Upgrading from 6.x to 8.0
 
 This guide lists every breaking change between 6.x and 8.0.0, with the change you need to make. It is a work in
-progress: later 8.0 changes (new library versions, Laravel and PHP requirements, new libraries) are added to it by the
-pull requests that make them.
+progress: later 8.0 changes (Laravel and PHP requirements, new libraries) are added to it by the pull requests that
+make them.
 
 ## There is no version 7
 
@@ -16,7 +16,152 @@ The 6.x line stays available as the `6.x` branch and receives security and bug f
 1. Remove C3 charts (see below) and any use of `Balping\JsonRaw`.
 2. Add native types to any class of yours that extends a package class and redeclares one of its properties or methods.
 3. Check calls to `minimalist()`, `Chartjs\Dataset::label()`, `Frappe\Chart::hideLine()` and `Echarts\Chart::export()`.
-4. Run your test suite and your static analysis.
+4. Load the new major of every JavaScript library you use (Chart.js 4, ECharts 6, Highcharts 13, Frappe Charts 2,
+   FusionCharts 4) and convert any option you wrote by hand in the old layout (see "JavaScript library upgrades").
+5. Run your test suite and your static analysis.
+
+## JavaScript library upgrades
+
+8.0 targets the latest major of every library. The package never bundles them, so the page must load the new major.
+Option names written through the fluent helpers are converted for you; anything you pass by hand to `options()` (on a
+chart or a dataset) uses the library's own names and must follow the library's migration guide.
+
+| Library | 6.x targeted | 8.0 targets | CDN script |
+| --- | --- | --- | --- |
+| Chart.js | 2.x | 4.x | `https://cdn.jsdelivr.net/npm/chart.js@4` |
+| ECharts | 5.x | 6.x | `https://cdn.jsdelivr.net/npm/echarts@6` |
+| Highcharts | 9 to 11 | 13.x | `https://code.highcharts.com/13/highcharts.js` |
+| Frappe Charts | 1.x | 2.x | `https://cdn.jsdelivr.net/npm/frappe-charts@2/dist/frappe-charts.umd.js` and `.../frappe-charts.min.css` |
+| FusionCharts | 3.x | 4.x | `https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.js` and `fusioncharts.charts.js` |
+
+Highcharts and FusionCharts are commercial. You need your own license for any use their terms do not make free; this
+package neither bundles nor licenses them.
+
+The rendered scripts are tested against the real latest libraries (`tests/js`), so the options below are the ones the
+libraries accept today.
+
+### Chart.js 2 to 4
+
+Chart.js 3 removed the array based option layout and Chart.js 4 kept the new one. The package follows it:
+
+| Helper or default | 6.x output (Chart.js 2) | 8.0 output (Chart.js 4) |
+| --- | --- | --- |
+| default y axis | `scales.yAxes[0].ticks.beginAtZero` | `scales.y.beginAtZero` |
+| `displayLegend()` | `legend.display` | `plugins.legend.display` |
+| `legendPosition()` | `legend.position` | `plugins.legend.position` |
+| `displayAxes()` | `scales.xAxes[0].display`, `scales.yAxes[0].display` | `scales.x.display`, `scales.y.display` |
+| `displayAxes($on, true)` | `scale.display` | `scales.r.display` |
+| `title()` | `title.{fontFamily,fontSize,fontColor,fontStyle}` | `plugins.title.{color, font.family, font.size, font.weight}` |
+| `barWidth()` | `scales.xAxes[0].barPercentage` | `datasets.bar.barPercentage` |
+| `Dataset::lineTension()` | `lineTension` | `tension` |
+
+```php
+// Before (6.x, Chart.js 2)
+$chart->options([
+    'scales' => ['yAxes' => [['ticks' => ['beginAtZero' => true, 'max' => 100]]]],
+    'legend' => ['labels' => ['fontColor' => '#333']],
+    'tooltips' => ['mode' => 'index'],
+]);
+
+// After (8.0, Chart.js 4)
+$chart->options([
+    'scales' => ['y' => ['beginAtZero' => true, 'max' => 100]],
+    'plugins' => [
+        'legend' => ['labels' => ['color' => '#333']],
+        'tooltip' => ['mode' => 'index'],
+    ],
+]);
+```
+
+Other changes you may hit in your own options (see the
+[Chart.js 3](https://www.chartjs.org/docs/latest/migration/v3-migration.html) and
+[4](https://www.chartjs.org/docs/latest/migration/v4-migration.html) guides): `scaleLabel` is `title`, `gridLines` is
+`grid`, `ticks.min`/`max` are `min`/`max` on the scale, `elements.rectangle` is `elements.bar`, and the polar and radar
+`scale` option is `scales.r`.
+
+Behavior and defaults that changed with the library:
+
+- **Lines are straight by default.** Chart.js 2 drew curves (`lineTension` 0.4); Chart.js 3 and later default to
+  `tension: 0`. Call `$dataset->lineTension(0.4)` to keep curves.
+- **`horizontalBar` is gone.** Use the `bar` type and the new `$chart->horizontal()` helper (`indexAxis: 'y'`):
+
+  ```php
+  // Before
+  $chart->dataset('Users', 'horizontalBar', [1, 2, 3]);
+
+  // After
+  $chart->dataset('Users', 'bar', [1, 2, 3]);
+  $chart->horizontal();
+  ```
+
+- **The canvas is reused safely.** `<id>_create()` destroys a chart that already lives on the canvas before creating
+  the new one (`Chart.getChart()`), so running the script twice (Turbo, Livewire) no longer fails with "Canvas is
+  already in use".
+- Tooltips, interaction modes and the radial chart defaults follow Chart.js 4 (for example the line chart default
+  interaction mode is `nearest`).
+
+### ECharts 5 to 6
+
+- **New default theme.** ECharts 6 changed the default palette, and the default position and size of several
+  components (the legend, for one, defaults to the bottom). Use the `v5` theme to get the old look back:
+
+  ```php
+  // Before: nothing to do, the ECharts 5 default theme
+  // After: to keep the ECharts 5 look, load the theme file and select it
+  //   <script src="https://cdn.jsdelivr.net/npm/echarts@6/theme/v5.js"></script>
+  $chart->theme('v5');
+  ```
+
+  `theme()` and the public `$theme` property are otherwise unchanged (`default` still means "no theme", which is now
+  the ECharts 6 look).
+- **Axis names and labels** no longer overflow or overlap by default (`grid.outerBoundsMode`, `xAxis.nameMoveOverlap`
+  and `yAxis.nameMoveOverlap` turn this off), so the plot area may shrink slightly.
+- **`title()` writes `textStyle.fontWeight` as a string**: `'bold'` or `'normal'`. 6.x sent the boolean `$bold`, which
+  ECharts does not document.
+- **Refreshing with fewer datasets removes the old series.** `<id>_refresh()` merges with `replaceMerge: ['series']`;
+  before, series that were not in the new payload stayed on the chart.
+- **`tooltip.valueFormatter`** (set through your own `options()`) receives `(value, dataIndex)` in ECharts 6; adjust
+  formatters that took only the value.
+- The script disposes an ECharts instance that is already bound to the element before calling `echarts.init()`.
+
+### Highcharts to 13
+
+The options the package writes (`credits`, `title`, `xAxis.categories`, `legend.enabled`, `xAxis.visible`,
+`plotOptions.pie.innerSize`, ...) are unchanged in Highcharts 13, so the helpers behave as before. Highcharts 13
+itself redesigned gauge and polar pane defaults, requires `modules/data-sorting.js` for `dataSorting`, and wraps
+`useHTML` labels in a `div`; see the [Highcharts changelog](https://changelog.highcharts.com/).
+
+- **Refreshing with fewer datasets removes the old series.** `<id>_refresh()` calls `update({series}, true, true)`
+  (one to one); before, the extra series stayed.
+- The script destroys a chart left by an earlier run before creating a new one.
+- Load the accessibility module (`https://code.highcharts.com/13/modules/accessibility.js`) to avoid Highcharts'
+  console warning, or set `accessibility.enabled` to `false` through `options()`.
+
+### Frappe Charts 1 to 2
+
+- **The browser global changed.** The 2.x UMD build exposes `window['frappe-charts']`, not `window.frappe`. The script
+  view uses `window['frappe-charts'].Chart`. Load the `frappe-charts@2` files from the table above (the stylesheet is
+  separate). If your own JavaScript used `new frappe.Chart(...)` for this chart, update it.
+- **`hideDots()` writes `lineOptions.showDots` (inverted).** Frappe Charts 2 replaced `hideDots` with `showDots` and
+  hides the dots by default:
+
+  ```php
+  // Before: options['lineOptions'] = ['hideDots' => true]
+  $chart->hideDots(true);
+  // After: the same call writes options['lineOptions'] = ['showDots' => false]
+  $chart->hideDots(false); // dots visible: ['showDots' => true]
+  ```
+
+  If you used `options(['lineOptions' => ['hideDots' => ...]])` by hand, use `showDots`.
+- Frappe Charts 2 draws narrower bars by default (`spaceRatio` 0.5); the package still sets 0.75, as in 6.x, so call
+  `spaceRatio(0.5)` for the new default look. Styling now uses CSS variables (`--charts-label-color`, ...), and the y
+  axis starts at zero for bar charts.
+
+### FusionCharts 3 to 4
+
+No option the package writes changed. FusionCharts 4 still ships `fusioncharts.js` (core) and
+`fusioncharts.charts.js` (chart types) as separate files, and unlicensed use shows a watermark. The script now calls
+`dispose()` on a chart left by an earlier run of the script before creating a new one.
 
 ## Removed
 

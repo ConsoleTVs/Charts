@@ -8,7 +8,13 @@ use ConsoleTVs\Charts\Classes\BaseChart;
 use ConsoleTVs\Charts\Features\Frappe\Chart as ChartFeatures;
 
 /**
- * Chart rendered with Frappe Charts (`new frappe.Chart(selector, config)`).
+ * Chart rendered with Frappe Charts 2 (`new window['frappe-charts'].Chart(selector, config)`).
+ *
+ * Supported major: Frappe Charts 2. Include its stylesheet and script before
+ * the script view: `https://cdn.jsdelivr.net/npm/frappe-charts@2/dist/frappe-charts.min.css`
+ * and `https://cdn.jsdelivr.net/npm/frappe-charts@2/dist/frappe-charts.umd.js`.
+ * The 2.x browser build exposes `window['frappe-charts']`; the `window.frappe`
+ * global of Frappe Charts 1 no longer exists.
  *
  * Frappe takes series colors from one chart level `colors` list, which
  * [formatOptions()] builds from the datasets' `color` options and

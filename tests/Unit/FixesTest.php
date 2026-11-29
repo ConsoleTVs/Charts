@@ -42,7 +42,7 @@ describe('Chartjs dataset label()', function () {
 describe('minimalist()', function () {
     it('means "true hides legend and axes" in every library, and defaults to true', function () {
         $hiddenLegend = [
-            Chartjs\Chart::class => fn ($c) => $c->options['legend']['display'],
+            Chartjs\Chart::class => fn ($c) => $c->options['plugins']['legend']['display'],
             Echarts\Chart::class => fn ($c) => $c->options['legend']['show'],
             Highcharts\Chart::class => fn ($c) => $c->options['legend']['enabled'],
         ];

@@ -18,8 +18,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `rawObject()` or `ConsoleTVs\Charts\Support\Raw`.
 - The PHPStan baseline file.
 
+### Added
+
+- `Chartjs\Chart::horizontal()` (`indexAxis: 'y'`), replacing the `horizontalBar` type that Chart.js 3 removed.
+- `tests/Feature/RealLibraryTest.php` and `tests/js`: the rendered scripts run in jsdom against the real libraries
+  (`npm ci --prefix tests/js`; set `CHARTS_REQUIRE_JS=1` to fail instead of skip when Node is missing). CI runs it and
+  Dependabot watches `tests/js`.
+
 ### Changed
 
+- Every JavaScript integration targets the latest major of its library: Chart.js 4, ECharts 6, Highcharts 13, Frappe
+  Charts 2 and FusionCharts 4. The class docblocks state the supported major and the CDN script; Highcharts and
+  FusionCharts are commercial and need your own license. Details and before/after code are in UPGRADE.md.
+- Chart.js: the default options and every helper write the Chart.js 3/4 layout (`scales.y.beginAtZero`,
+  `plugins.legend`, `plugins.title`, `scales.x`/`scales.y`/`scales.r`, `datasets.bar.barPercentage`);
+  `Dataset::lineTension()` writes `tension`, whose default is straight lines; `<id>_create()` destroys a chart that is
+  already on the canvas. The `horizontalBar` type no longer exists in Chart.js.
+- ECharts: the default theme is the ECharts 6 one; `theme('v5')` with `echarts@6/theme/v5.js` restores the old look.
+  `<id>_create()` disposes an existing instance.
+- Frappe Charts: the script uses `window['frappe-charts'].Chart`; `hideDots()` writes the inverted `lineOptions.showDots`.
+- Highcharts and FusionCharts: the previous chart is destroyed or disposed before a new one is created.
 - Every PHP file in `src/` uses `declare(strict_types=1)`, and every property, parameter and return type is native:
   typed properties (`public array $labels`, `public int|string|null $height`, ...), fluent methods return `static`,
   `container()`/`script()` return `View|static`, `formatX()` methods return `string`, `dataset()` returns
@@ -40,6 +58,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `Echarts\Chart::title()` wrote `textStyle.fontWeight` as a boolean; it writes `'bold'` or `'normal'`.
+- ECharts and Highcharts `<id>_refresh()` kept the series that were missing from the new payload.
 - `Frappe\Chart::hideLine()` wrote `lineOptions.hideDots`; it now writes `lineOptions.hideLine`.
 - `Echarts\Chart::export($export)` ignored its argument; `export(false)` now hides the toolbox.
 - `Chartjs\Dataset::label()` had no effect because `format()` overwrote it with the dataset name; an explicit label now wins.

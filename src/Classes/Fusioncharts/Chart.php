@@ -9,7 +9,15 @@ use ConsoleTVs\Charts\Features\Fusioncharts\Chart as ChartFeatures;
 use ConsoleTVs\Charts\Support\Json;
 
 /**
- * Chart rendered with FusionCharts (`new FusionCharts({...}).render()`).
+ * Chart rendered with FusionCharts 4 (`new FusionCharts({...}).render()`).
+ *
+ * Supported major: FusionCharts 4. Include the core and the charts module
+ * before the script, for example
+ * `<script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.js"></script>`
+ * and `<script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.charts.js"></script>`,
+ * plus a theme file if you want one. FusionCharts is commercial software: it
+ * renders with a watermark until you buy a license and apply it as FusionCharts
+ * documents. This package neither bundles nor licenses it.
  *
  * The script view passes the options as the `dataSource.chart` object, the
  * labels as `categories` and the datasets as `dataset`. The FusionCharts type

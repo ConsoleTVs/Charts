@@ -7,6 +7,9 @@
             testchartidabcdefghijklm_type = "mscombi2d"
         }
         FusionCharts.ready(function () {
+            if (window.testchartidabcdefghijklm && window.testchartidabcdefghijklm.dispose) {
+                window.testchartidabcdefghijklm.dispose();
+            }
             window.testchartidabcdefghijklm = new FusionCharts({
                 type: testchartidabcdefghijklm_type,
                 renderAt: "testchartidabcdefghijklm",

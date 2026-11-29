@@ -38,7 +38,7 @@
             "spaceRatio": 0.75
         },
         "lineOptions": {
-            "hideDots": true
+            "showDots": false
         }
     },
     "hideLine": {

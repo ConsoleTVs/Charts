@@ -9,3 +9,14 @@ updates:
     directory: /
     schedule:
       interval: weekly
+
+  # The real JavaScript libraries the rendered scripts are tested against.
+  # Majors are pinned in tests/js/package.json: a new major is a deliberate
+  # upgrade of the integration, not a routine bump.
+  - package-ecosystem: npm
+    directory: /tests/js
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']

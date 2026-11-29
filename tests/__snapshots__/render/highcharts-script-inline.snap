@@ -2,6 +2,9 @@
     function testchartidabcdefghijklm_create(data, labels) {
         testchartidabcdefghijklm_rendered = true;
         document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
+        if (window.testchartidabcdefghijklm && window.testchartidabcdefghijklm.destroy) {
+            window.testchartidabcdefghijklm.destroy();
+        }
         window.testchartidabcdefghijklm = new Highcharts.Chart("testchartidabcdefghijklm", {
             series: data,
             "credits":{"enabled":false},"title":{"text":null},"xAxis":{"categories":["Jan","Feb","Mar"]}

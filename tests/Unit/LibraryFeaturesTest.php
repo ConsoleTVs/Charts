@@ -26,6 +26,9 @@ $chartFeatures = [
         'displayAxes' => [false],
         'displayAxes#strict' => [false, true],
         'barWidth' => [0.5],
+        'horizontal' => [],
+        'horizontal#off' => [false],
+        'legendPosition' => ['bottom'],
         'title' => ['My title'],
         'title#custom' => ['My title', 20, '#000', 'normal', 'Arial'],
     ]],
@@ -128,8 +131,8 @@ it('stores the Echarts theme on the chart rather than in the options', function 
 });
 
 it('lets feature methods compose with plain options()', function () {
-    $chart = (new Chartjs\Chart)->displayLegend(false)->options(['legend' => ['position' => 'top']]);
+    $chart = (new Chartjs\Chart)->displayLegend(false)->options(['plugins' => ['legend' => ['position' => 'top']]]);
 
-    expect($chart->options['legend'])->toBe(['display' => false, 'position' => 'top'])
+    expect($chart->options['plugins']['legend'])->toBe(['display' => false, 'position' => 'top'])
         ->and($chart)->toBeInstanceOf(BaseChart::class);
 });

@@ -2,7 +2,7 @@
 
 `consoletvs/charts` is a Laravel package (~4.4M installs) that renders charts from PHP. You build a chart object
 (`labels()`, `dataset()`, `options()`, ...) and echo `$chart->container()` and `$chart->script()` in Blade. It supports
-five JS libraries: Chartjs, Echarts, Frappe, Fusioncharts, Highcharts (C3 was removed in 8.0.0). Requires PHP ^8.2 and Laravel 11-13. The JS libraries themselves are NOT bundled;
+five JS libraries, each at its latest major: Chartjs (Chart.js 4), Echarts (6), Frappe (2), Fusioncharts (4), Highcharts (13) (C3 was removed in 8.0.0). Upgrading a library means updating `tests/js/package.json` and the assertions in `tests/js/real.js` too. Requires PHP ^8.2 and Laravel 11-13. The JS libraries themselves are NOT bundled;
 the host app loads them.
 
 ## Directory map
@@ -55,6 +55,7 @@ UPDATE_SNAPSHOTS=1 composer test   # rewrite tests/__snapshots__/*.snap; then RE
 composer analyse              # PHPStan level 9 via Larastan, no baseline
 composer lint                 # Pint, check only
 composer lint:fix             # Pint, rewrite files
+npm ci --prefix tests/js      # real JS libraries for tests/Feature/RealLibraryTest.php (skipped locally without it, required in CI)
 ```
 
 Single CI combination locally, e.g. Laravel 11 on PHP 8.2:

@@ -3,12 +3,12 @@
 
     Variables: $chart, the chart object (an instance of the Frappe Charts Chart class).
     Output: a <script> that defines `function <id>_create(data, labels)`, which
-    builds the chart with new frappe.Chart(), assigns it to `window.<id>`, sets
+    builds the chart with `new window['frappe-charts'].Chart()`, assigns it to `window.<id>`, sets
     `<id>_rendered` and hides the loader; in API mode (`$chart->api_url`) also
     `var <id>_refresh = function (url)`. It ends with `charts::init`, which
     defines `<id>_rendered`, `<id>_api_url`, `<id>_unpack` and `<id>_load` and
-    triggers the first render. The Frappe Charts library itself must already be loaded
-    on the page.
+    triggers the first render. The Frappe Charts 2 library (and its stylesheet) must
+    already be loaded on the page; its browser build exposes `window['frappe-charts']`.
 --}}
 <script {!! $chart->displayScriptAttributes() !!}>
     function {{ $chart->id }}_getType(data) {
@@ -25,7 +25,7 @@
     function {{ $chart->id }}_create(data, labels) {
         {{ $chart->id }}_rendered = true;
         document.getElementById("{{ $chart->id }}_loader").style.display = 'none';
-        window.{{ $chart->id }} = new frappe.Chart("#{{ $chart->id }}", {
+        window.{{ $chart->id }} = new window['frappe-charts'].Chart("#{{ $chart->id }}", {
             {!! $chart->formatContainerOptions('js') !!}
             labels: labels || {!! $chart->formatLabels() !!},
             type: {{ $chart->id }}_getType(data),

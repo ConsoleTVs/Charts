@@ -8,7 +8,13 @@ use ConsoleTVs\Charts\Classes\BaseChart;
 use ConsoleTVs\Charts\Features\Echarts\Chart as ChartFeatures;
 
 /**
- * Chart rendered with Apache ECharts (`echarts.init()` + `setOption()`).
+ * Chart rendered with Apache ECharts 6 (`echarts.init()` + `setOption()`).
+ *
+ * Supported major: ECharts 6. Include it before the script, for example
+ * `<script src="https://cdn.jsdelivr.net/npm/echarts@6"></script>`. ECharts 6
+ * ships a redesigned default theme; use `theme('v5')` with
+ * `https://cdn.jsdelivr.net/npm/echarts@6/theme/v5.js` to keep the ECharts 5
+ * look (see [\ConsoleTVs\Charts\Features\Echarts\Chart::theme()]).
  *
  * Datasets become the `series` option and the labels become `xAxis.data`
  * (added by [formatOptions()]). The fluent helpers (`title()`, `tooltip()`,

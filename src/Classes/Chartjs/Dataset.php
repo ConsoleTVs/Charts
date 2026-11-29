@@ -9,7 +9,7 @@ use ConsoleTVs\Charts\Features\Chartjs\Dataset as DatasetFeatures;
 
 /**
  * One Chart.js series. Its options are Chart.js dataset options
- * (`borderColor`, `fill`, `lineTension`, ...), printed next to `data`,
+ * (`borderColor`, `fill`, `tension`, ...), printed next to `data`,
  * `label` and `type`.
  *
  * The helpers (`color()`, `backgroundColor()`, `fill()`, ...) come from the

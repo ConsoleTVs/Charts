@@ -7,8 +7,8 @@ namespace ConsoleTVs\Charts\Features\Chartjs;
 /**
  * Fluent Chart.js helpers for [\ConsoleTVs\Charts\Classes\Chartjs\Chart].
  *
- * Each method writes Chart.js (v2 layout: `legend`, `scales.xAxes`, `title`)
- * options through `options()` and returns the chart. The trait relies on the
+ * Each method writes Chart.js 4 options (`plugins.legend`, `plugins.title`,
+ * `scales.x` and `scales.y`) through `options()` and returns the chart. The trait relies on the
  * host class providing `options()` ([\ConsoleTVs\Charts\Classes\BaseChart]).
  *
  * Example:
@@ -46,11 +46,11 @@ trait Chart
 
     /**
      * Shows or hides the legend, the list of dataset labels (Chart.js
-     * `legend.display`).
+     * `plugins.legend.display`).
      *
      * Example:
      *
-     *     $chart->displayLegend(false); // options: ['legend' => ['display' => false]]
+     *     $chart->displayLegend(false); // options: ['plugins' => ['legend' => ['display' => false]]]
      *
      * @param bool $legend True to show the legend.
      *
@@ -59,42 +59,44 @@ trait Chart
     public function displayLegend(bool $legend): static
     {
         return $this->options([
-            'legend' => [
-                'display' => $legend,
+            'plugins' => [
+                'legend' => [
+                    'display' => $legend,
+                ],
             ],
         ]);
     }
 
     /**
-     * Sets the legend position (Chart.js v2 `legend.position`).
+     * Sets the legend position (Chart.js `plugins.legend.position`).
      *
      * The value is not validated; Chart.js ignores unknown positions.
      *
      * Example:
      *
-     *     $chart->legendPosition('bottom'); // options: ['legend' => ['position' => 'bottom']]
+     *     $chart->legendPosition('bottom'); // options: ['plugins' => ['legend' => ['position' => 'bottom']]]
      *
-     * @param string $position One of `top`, `left`, `bottom` or `right`.
+     * @param string $position One of `top`, `left`, `bottom`, `right`, `center` or `chartArea`.
      *
      * @return static
      */
     public function legendPosition(string $position): static
     {
-        $this->options([
-            'legend' => [
-                'position' => $position,
+        return $this->options([
+            'plugins' => [
+                'legend' => [
+                    'position' => $position,
+                ],
             ],
         ]);
-
-        return $this;
     }
 
     /**
      * Shows or hides the axes.
      *
-     * By default it targets the cartesian scales (`scales.xAxes[0]` and
-     * `scales.yAxes[0]`). With `$strict` it targets the radial `scale` option
-     * used by radar and polar area charts instead.
+     * By default it targets the cartesian scales (`scales.x` and `scales.y`).
+     * With `$strict` it targets the radial scale (`scales.r`) used by radar and
+     * polar area charts instead.
      *
      * Example:
      *
@@ -102,7 +104,7 @@ trait Chart
      *     $chart->displayAxes(false, true); // radar / polarArea charts
      *
      * @param bool $axes   True to show the axes.
-     * @param bool $strict Use the radial `scale` option instead of `scales`.
+     * @param bool $strict Target the radial `scales.r` scale instead of `scales.x` and `scales.y`.
      *
      * @return static
      */
@@ -110,31 +112,32 @@ trait Chart
     {
         if ($strict) {
             return $this->options([
-                'scale' => [
-                    'display' => $axes,
+                'scales' => [
+                    'r' => [
+                        'display' => $axes,
+                    ],
                 ],
             ]);
         }
 
         return $this->options([
             'scales' => [
-                'xAxes' => [
-                    [
-                        'display' => $axes,
-                    ],
+                'x' => [
+                    'display' => $axes,
                 ],
-                'yAxes' => [
-                    [
-                        'display' => $axes,
-                    ],
+                'y' => [
+                    'display' => $axes,
                 ],
             ],
         ]);
     }
 
     /**
-     * Sets the width of the bars as a fraction of the available space
-     * (Chart.js `barPercentage` on the first x axis).
+     * Sets the width of the bars as a fraction of the available space.
+     *
+     * Chart.js 3 moved `barPercentage` from the scale to the dataset, so this
+     * writes it to `options.datasets.bar`, the defaults of every bar dataset.
+     * A `barPercentage` set on one dataset still wins over it.
      *
      * Example:
      *
@@ -147,18 +150,43 @@ trait Chart
     public function barWidth(float $width): static
     {
         return $this->options([
-            'scales' => [
-                'xAxes' => [
-                    [
-                        'barPercentage' => $width,
-                    ],
+            'datasets' => [
+                'bar' => [
+                    'barPercentage' => $width,
                 ],
             ],
         ]);
     }
 
     /**
-     * Sets the chart title (Chart.js `title`) and makes it visible.
+     * Draws bar charts horizontally by making the y axis the index axis
+     * (Chart.js `indexAxis: 'y'`).
+     *
+     * This replaces the `horizontalBar` chart type, which Chart.js 3 removed:
+     * use the `bar` type together with this method. `false` restores vertical
+     * bars.
+     *
+     * Example:
+     *
+     *     $chart->dataset('Users', 'bar', [1, 2, 3]);
+     *     $chart->horizontal(); // options: ['indexAxis' => 'y']
+     *
+     * @param bool $horizontal True for horizontal bars.
+     *
+     * @return static
+     */
+    public function horizontal(bool $horizontal = true): static
+    {
+        return $this->options([
+            'indexAxis' => $horizontal ? 'y' : 'x',
+        ]);
+    }
+
+    /**
+     * Sets the chart title (Chart.js `plugins.title`) and makes it visible.
+     *
+     * Chart.js 3 replaced `fontFamily`, `fontSize`, `fontColor` and `fontStyle`
+     * with `color` and a `font` object (`family`, `size`, `weight`).
      *
      * Example:
      *
@@ -168,7 +196,7 @@ trait Chart
      * @param string $title       The title text.
      * @param int    $font_size   Font size in pixels.
      * @param string $color       CSS font color.
-     * @param string $font_weight CSS font style, e.g. `bold` or `normal`.
+     * @param string $font_weight CSS font weight, e.g. `bold` or `normal`.
      * @param string $font_family CSS font family list.
      *
      * @return static
@@ -181,13 +209,17 @@ trait Chart
         string $font_family = "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif"
     ): static {
         return $this->options([
-            'title' => [
-                'display'    => true,
-                'fontFamily' => $font_family,
-                'fontSize'   => $font_size,
-                'fontColor'  => $color,
-                'fontStyle'  => $font_weight,
-                'text'       => $title,
+            'plugins' => [
+                'title' => [
+                    'display' => true,
+                    'text'    => $title,
+                    'color'   => $color,
+                    'font'    => [
+                        'family' => $font_family,
+                        'size'   => $font_size,
+                        'weight' => $font_weight,
+                    ],
+                ],
             ],
         ]);
     }

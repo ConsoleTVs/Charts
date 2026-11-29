@@ -97,8 +97,11 @@ trait Dataset
     }
 
     /**
-     * Sets how curved a line is between two points (Chart.js
-     * `lineTension`).
+     * Sets how curved a line is between two points (Chart.js `tension`,
+     * called `lineTension` before Chart.js 3; the method keeps its name).
+     *
+     * Chart.js 3 also changed the default from `0.4` to `0`, so lines are
+     * straight unless you call this.
      *
      * Example:
      *
@@ -112,7 +115,7 @@ trait Dataset
     public function lineTension(float $tension): static
     {
         return $this->options([
-            'lineTension' => $tension,
+            'tension' => $tension,
         ]);
     }
 
