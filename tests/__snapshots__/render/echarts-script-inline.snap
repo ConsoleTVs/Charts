@@ -31,8 +31,14 @@ function testchartidabcdefghijklm_unpack(data) {
     }
     return { datasets: data, labels: null };
 }
+var testchartidabcdefghijklm_element = window.testchartidabcdefghijklm_element || null;
 var testchartidabcdefghijklm_load = function () {
-    if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
+    var element = document.getElementById("testchartidabcdefghijklm");
+    if (element && element !== testchartidabcdefghijklm_element) {
+        testchartidabcdefghijklm_element = element;
+        testchartidabcdefghijklm_rendered = false;
+    }
+    if (element && !testchartidabcdefghijklm_rendered) {
                     testchartidabcdefghijklm_create([{"data":[1,2,3],"name":"Users","type":"line"},{"data":[3,2,0],"name":"Orders","type":"bar"}])
             }
 };

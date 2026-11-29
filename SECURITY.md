@@ -4,11 +4,12 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 6.9.x   | :white_check_mark: |
+| 8.x     | :white_check_mark: |
+| 6.x     | :white_check_mark: (security and bug fixes only) |
 | < 6.9   | :x:                |
 
-Version 6.9.1 and later require PHP 8.2+ and Laravel 11, 12 or 13. Projects on older PHP or Laravel versions can keep using
-6.9.0, which receives no further fixes.
+8.x requires PHP 8.3+ and Laravel 12 or 13. 6.9.1 and later 6.x releases require PHP 8.2+ and Laravel 11, 12 or 13.
+Projects on older PHP or Laravel versions can keep using 6.9.0, which receives no further fixes.
 
 ## Reporting a vulnerability
 

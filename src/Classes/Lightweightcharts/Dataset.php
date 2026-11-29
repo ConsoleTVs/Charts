@@ -39,7 +39,7 @@ class Dataset extends DatasetClass
      *
      *     array_combine(Dataset::OHLC, [100, 104, 99, 101]); // ['open' => 100, 'high' => 104, ...]
      */
-    public const OHLC = ['open', 'high', 'low', 'close'];
+    public const array OHLC = ['open', 'high', 'low', 'close'];
 
     /**
      * Creates a Lightweight Charts dataset. It only forwards to the parent
@@ -78,6 +78,7 @@ class Dataset extends DatasetClass
      *
      * @throws \ValueError When a list value does not have exactly four numbers.
      */
+    #[\Override]
     public function format(array $labels = []): array
     {
         $options = $this->options;

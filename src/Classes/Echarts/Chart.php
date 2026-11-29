@@ -110,6 +110,7 @@ class Chart extends BaseChart
      *
      * @return array<string, mixed> The options to encode.
      */
+    #[\Override]
     protected function resolveOptions(): array
     {
         return array_replace_recursive($this->options, [

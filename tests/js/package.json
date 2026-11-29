@@ -3,9 +3,11 @@
   "private": true,
   "description": "Real-library verification of the scripts rendered by consoletvs/charts. Never published.",
   "scripts": {
-    "test": "node run-real.js"
+    "test": "node run-real.js",
+    "e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "apexcharts": "^8.9.0",
     "billboard.js": "^4.1.0",
     "chart.js": "^4.5.0",

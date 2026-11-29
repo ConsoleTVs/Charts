@@ -80,6 +80,7 @@ class Dataset extends DatasetClass
      *
      * @return array<string, mixed>
      */
+    #[\Override]
     public function format(array $labels = []): array
     {
         $type = strtolower($this->type);

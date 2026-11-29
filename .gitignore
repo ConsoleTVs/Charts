@@ -6,3 +6,5 @@ composer.lock
 .phpunit.cache
 .phpstan.cache
 /tests/js/node_modules
+/tests/js/e2e-report
+/tests/js/e2e-results

@@ -88,10 +88,21 @@ via `resources/views/vendor/charts` (publish tag: `charts_views`).
 
 ## JS globals contract
 
-`window.<id>`, `<id>_create`, `<id>_update`, `<id>_load`, `<id>_onupdate`, `<id>_rendered`, `<id>_api_url`, `<id>_refresh`, elements `<id>` and
+`window.<id>`, `<id>_create`, `<id>_update`, `<id>_load`, `<id>_onupdate`, `<id>_element`, `<id>_rendered`, `<id>_api_url`, `<id>_refresh`, elements `<id>` and
 `<id>_loader`, plus `<id>_unpack`. User code depends on these names; never change them. Declarations are `var` so the
 script can run twice; `<id>_load` runs at once if `document.readyState === 'complete'`, else on `window` `load`, and on
 `turbolinks:load`, `turbo:load`, `livewire:navigated`.
+
+`<id>_load` also compares `document.getElementById(id)` with `<id>_element` and resets `<id>_rendered` when the element
+is a different one (stable id + `wire:navigate`/Turbo back to the page), so a second script run on the SAME element
+never draws twice.
+
+Livewire 4 compiles `@if`/`@foreach` of any view rendered inside a component with `<!--[if BLOCK]><![endif]-->` markers, except
+inside a `<script>` tag of the same file. `init.blade.php` is included INSIDE the script view's tag, so it starts with
+`<?php /* <script> */ ?>` and has `<?php /* </script> */ ?>` before its last line (Blade comments do not work, Blade strips
+them first). Never remove them and never put `<!--` in script output: in JavaScript it is a line comment. Charts that a
+Livewire morph inserts later get their script run by `charts::livewire` (a `morph.added` hook, included by the component
+view); the component wrapper carries `data-charts` for it.
 
 ## Script safety
 

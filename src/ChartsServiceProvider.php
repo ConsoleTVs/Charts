@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ConsoleTVs\Charts;
 
-use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
@@ -35,19 +34,17 @@ class ChartsServiceProvider extends ServiceProvider
      * Blade component namespace and, only when running
      * in the console, registers the `make:chart` command.
      *
-     * The unused `$router` parameter is kept on purpose: removing it would be a
-     * fatal signature mismatch for apps that extend this provider and override
-     * `boot(Router $router)`. Drop it only in a major release.
+     * Takes no arguments since 8.0 (the `Router` parameter was never used). An
+     * app that extends this provider and overrides `boot(Router $router)` must
+     * drop the parameter, see UPGRADE.md.
      *
      * Example:
      *
      *     // Called by Laravel; after boot, view('charts::chartjs.script', ['chart' => $chart]) resolves.
      *
-     * @param \Illuminate\Routing\Router $router Unused; kept for signature compatibility.
-     *
      * @return void
      */
-    public function boot(Router $router): void
+    public function boot(): void
     {
         $this->publishes([
             __DIR__.'/Config/charts.php' => config_path('charts.php'),
@@ -55,7 +52,7 @@ class ChartsServiceProvider extends ServiceProvider
 
         $this->loadViewsFrom(__DIR__.'/Views', 'charts');
 
-        // Makes <x-charts::chart> resolve to Components\Chart (Laravel 11-13).
+        // Makes <x-charts::chart> resolve to Components\Chart (Laravel 12-13).
         Blade::componentNamespace('ConsoleTVs\\Charts\\Components', 'charts');
 
         // The tag allows `vendor:publish --tag=charts_views`; the paths also stay
@@ -84,6 +81,7 @@ class ChartsServiceProvider extends ServiceProvider
      *
      * @return void
      */
+    #[\Override]
     public function register(): void
     {
         $this->mergeConfigFrom(

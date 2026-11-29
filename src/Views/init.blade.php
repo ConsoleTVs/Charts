@@ -9,6 +9,9 @@
       <id>_api_url   only in API mode: the URL <id>_refresh() fetches from.
       <id>_unpack    normalizes an API payload (plain datasets, or
                      {labels, datasets}) to {datasets, labels}.
+      <id>_element   the element <id>_load last drew a chart into; a different
+                     element with the same id (`wire:navigate` back to a page
+                     with a stable id) resets <id>_rendered.
       <id>_load      creates the chart, from inline data or from a fetch of
                      <id>_api_url, unless it already exists or the element is
                      gone. Runs at once when the document is complete, else on
@@ -21,8 +24,17 @@
                      and `detail.datasets` replace the data. A re-run of the
                      script removes the previous listener first.
     It expects the script view to have defined `<id>_create` and `<id>_update`.
+
+    Livewire 4 puts `<!--[if BLOCK]><![endif]-->` morph markers around every
+    @if/@foreach of a view rendered inside a component, except inside a
+    <script> tag of the SAME file. This partial is included inside the script
+    view's tag, so it would get them, and in JavaScript `<!--` starts a line
+    comment that swallows the rest of the line (a `}` after an @endif, say).
+    The two PHP comments that spell a script tag below make Livewire treat the
+    file as script content; they print nothing, so the output is unchanged. (Blade
+    comments would not work: Blade strips them before Livewire looks at the file.)
 --}}
-var {{ $chart->id }}_rendered = window.{{ $chart->id }}_rendered || false;
+<?php /* <script> */ ?>var {{ $chart->id }}_rendered = window.{{ $chart->id }}_rendered || false;
 @if ($chart->api_url)
 var {{ $chart->id }}_api_url = {!! $chart->jsonEncodeForScript($chart->api_url) !!};
 @endif
@@ -32,8 +44,14 @@ function {{ $chart->id }}_unpack(data) {
     }
     return { datasets: data, labels: null };
 }
+var {{ $chart->id }}_element = window.{{ $chart->id }}_element || null;
 var {{ $chart->id }}_load = function () {
-    if (document.getElementById("{{ $chart->id }}") && !{{ $chart->id }}_rendered) {
+    var element = document.getElementById("{{ $chart->id }}");
+    if (element && element !== {{ $chart->id }}_element) {
+        {{ $chart->id }}_element = element;
+        {{ $chart->id }}_rendered = false;
+    }
+    if (element && !{{ $chart->id }}_rendered) {
         @if ($chart->api_url)
             {{-- Mark as rendered before the async fetch: `load` and `turbo:load`/`turbolinks:load` can both fire on the
                  first visit, and without this both would pass the guard and draw the chart twice. --}}
@@ -67,4 +85,4 @@ var {{ $chart->id }}_onupdate = function (event) {
         {{ $chart->id }}_update(detail);
     }
 };
-window.addEventListener("charts:update", {{ $chart->id }}_onupdate);
+<?php /* </script> */ ?>window.addEventListener("charts:update", {{ $chart->id }}_onupdate);

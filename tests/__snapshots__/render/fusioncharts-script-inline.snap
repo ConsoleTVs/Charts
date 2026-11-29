@@ -40,8 +40,14 @@ function testchartidabcdefghijklm_unpack(data) {
     }
     return { datasets: data, labels: null };
 }
+var testchartidabcdefghijklm_element = window.testchartidabcdefghijklm_element || null;
 var testchartidabcdefghijklm_load = function () {
-    if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
+    var element = document.getElementById("testchartidabcdefghijklm");
+    if (element && element !== testchartidabcdefghijklm_element) {
+        testchartidabcdefghijklm_element = element;
+        testchartidabcdefghijklm_rendered = false;
+    }
+    if (element && !testchartidabcdefghijklm_rendered) {
                     testchartidabcdefghijklm_create([{"data":[{"value":1},{"value":2},{"value":3}],"seriesName":"Users","renderAs":"line"},{"data":[{"value":3},{"value":2},{"value":0}],"seriesName":"Orders","renderAs":"bar"}])
             }
 };

@@ -1,0 +1,24 @@
+# Orchestra Testbench workbench used by the Playwright end-to-end tests (tests/js/e2e).
+# `vendor/bin/testbench serve` boots a Laravel app with the package, Livewire and the
+# demo pages of workbench/. Never published (export-ignored).
+providers:
+  - Livewire\LivewireServiceProvider
+  - ConsoleTVs\Charts\ChartsServiceProvider
+  - Workbench\App\Providers\WorkbenchServiceProvider
+
+env:
+  APP_KEY: "base64:a2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s="
+  APP_DEBUG: true
+  SESSION_DRIVER: file
+  CACHE_STORE: array
+
+workbench:
+  start: /
+  install: false
+  health: false
+  discovers:
+    web: false
+    api: false
+    commands: false
+    components: false
+    views: false

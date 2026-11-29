@@ -1,28 +1,240 @@
 # Upgrading from 6.x to 8.0
 
-This guide lists every breaking change between 6.x and 8.0.0, with the change you need to make. It is a work in
-progress: later 8.0 changes (Laravel and PHP requirements) are added to it by the pull requests that make them.
+This guide lists every breaking change between 6.x and 8.0.0, with the change you need to make. Read "Requirements"
+and the checklist first; the sections after it follow the order of the checklist.
 
-## There is no version 7
+## Requirements
 
-The version number 7 is skipped on purpose. An old, pulled "Chartisan" 7 release still has `^7` constraints in the wild,
-and reusing the number could install the wrong package. Go from `^6.0` straight to `^8.0`.
+| | 6.x | 8.0 |
+| --- | --- | --- |
+| PHP | 8.2 or newer | **8.3 or newer** (tested on 8.3, 8.4 and 8.5) |
+| Laravel (`illuminate/support`, `illuminate/console`) | 11, 12 or 13 | **12 or 13** |
 
-The 6.x line stays available as the `6.x` branch and receives security and bug fixes only.
+PHP 8.2 gets security fixes only until 31 December 2026, and Laravel 11 stopped receiving security fixes on 12 March
+2026. Applications that still run them stay on `^6.0`, which keeps working there. Laravel 13 needs PHP 8.3 or newer
+anyway.
+
+Optional: Livewire 4 (live updates) and Inertia 3 (chart props). They are only needed in your own application; the
+package requires neither.
+
+**There is no version 7.** The number is skipped on purpose: an old, pulled "Chartisan" 7 release still has `^7`
+constraints in the wild, and reusing it could install the wrong package. Go from `^6.0` straight to `^8.0`. The 6.x
+line stays available as the `6.x` branch and receives security and bug fixes only.
+
+```bash
+composer require consoletvs/charts:^8.0
+```
 
 ## Quick checklist
 
-1. Move C3 charts to Billboard.js (see "Migrating from C3") and remove any use of `Balping\JsonRaw`.
-2. Add native types to any class of yours that extends a package class and redeclares one of its properties or methods.
-3. Check calls to `minimalist()`, `Chartjs\Dataset::label()`, `Frappe\Chart::hideLine()` and `Echarts\Chart::export()`.
-4. Load the new major of every JavaScript library you use (Chart.js 4, ECharts 6, Highcharts 13, Frappe Charts 2,
+1. Check the requirements above (PHP 8.3+, Laravel 12 or 13).
+2. Move C3 charts to Billboard.js (see "Migrating from C3") and remove any use of `Balping\JsonRaw`.
+3. Add native types to any class of yours that extends a package class and redeclares one of its properties or
+   methods, and drop the `Router` parameter if you extend `ChartsServiceProvider` (see "Typing").
+4. Check calls to `minimalist()`, `Chartjs\Dataset::label()`, `Frappe\Chart::hideLine()` and `Echarts\Chart::export()`
+   (see "Behavior changes").
+5. Load the new major of every JavaScript library you use (Chart.js 4, ECharts 6, Highcharts 13, Frappe Charts 2,
    FusionCharts 4) and convert any option you wrote by hand in the old layout (see "JavaScript library upgrades").
-5. Optional: the new Billboard.js, ApexCharts and Lightweight Charts libraries (see "New libraries"; mind the license
+6. Optional: the new Billboard.js, ApexCharts and Lightweight Charts libraries (see "New libraries"; mind the license
    notes of ApexCharts and the TradingView attribution of Lightweight Charts).
-6. Optional: the `<x-charts::chart>` Blade component, live Livewire updates and Inertia props (see "Blade component,
-   Livewire and Inertia"). If you `json_encode()` a chart, or published the package views, read its "Behavior to know
-   about" list.
-7. Run your test suite and your static analysis.
+7. Optional: the `<x-charts::chart>` Blade component, live Livewire updates and Inertia props (see "Blade component,
+   Livewire and Inertia"). If you `json_encode()` a chart, read "Behavior to know about" there.
+8. If you published the package views (`vendor:publish --tag=charts_views`), re-publish them or merge the changes
+   listed in "Published views".
+9. Run your test suite and your static analysis.
+
+## Removed
+
+### C3
+
+The C3 library is gone: the `ConsoleTVs\Charts\Classes\C3` and `ConsoleTVs\Charts\Features\C3` namespaces, the
+`charts::c3.*` views and `php artisan make:chart Name c3` (it now fails with `Unknown library "c3"`, like any other
+unknown name). If `config/charts.php` has `'default_library' => 'C3'`, change it.
+
+C3 is no longer maintained upstream. Billboard.js is the maintained fork of C3 with the same style of API, and 8.0 ships
+it as the `Billboard` library.
+
+#### Migrating from C3
+
+Change the base class, load Billboard.js instead of C3 (and its CSS), and rename the helpers:
+
+| C3 (6.x) | Billboard (8.0) |
+| --- | --- |
+| `use ConsoleTVs\Charts\Classes\C3\Chart` | `use ConsoleTVs\Charts\Classes\Billboard\Chart` |
+| `legend(false)` | `displayLegend(false)` |
+| `tooltip(false)` | `tooltip(false)` |
+| `grid(true)` | `options(['grid' => ['x' => ['show' => true], 'y' => ['show' => true]]])` |
+| `c3.min.js`, `c3.min.css` and D3 v3/v5 | `billboard.pkgd.min.js` (D3 included) and `billboard.min.css` |
+
+```php
+// Before (6.x, C3)
+use ConsoleTVs\Charts\Classes\C3\Chart;
+
+$chart = new Chart;
+$chart->labels(['Jan', 'Feb', 'Mar']);
+$chart->dataset('Users', 'spline', [10, 20, 30]);
+$chart->legend(false);
+
+// After (8.0, Billboard.js)
+use ConsoleTVs\Charts\Classes\Billboard\Chart;
+
+$chart = new Chart;
+$chart->labels(['Jan', 'Feb', 'Mar']);
+$chart->dataset('Users', 'spline', [10, 20, 30]);
+$chart->displayLegend(false);
+```
+
+The type names (`line`, `spline`, `bar`, `area`, `pie`, `donut`, `gauge`, ...) are the same. Billboard.js reads the
+labels as `axis.x.categories` on a category axis, so they are not a separate option any more, and options you passed by
+hand to `options()` follow the Billboard.js names (the `data` and `bindto` options are owned by the script). Set
+`'default_library' => 'Billboard'` in `config/charts.php` if you used C3 there.
+
+### `Balping\JsonRaw` aliases
+
+6.x defined `Balping\JsonRaw\Raw` and `Balping\JsonRaw\Encoder` as aliases for the package's own classes, for apps
+written against the old `balping/json-raw-encoder`. They are gone, together with the composer `autoload.files` entry.
+
+```php
+// Before
+$options = ['onClick' => new \Balping\JsonRaw\Raw('function () { go(); }')];
+$json = \Balping\JsonRaw\Encoder::encode($options);
+
+// After
+$options = ['onClick' => $chart->rawObject('function () { go(); }')];   // or new \ConsoleTVs\Charts\Support\Raw(...)
+$json = \ConsoleTVs\Charts\Support\Json::encode($options);
+```
+
+A Balping `Raw` object is no longer recognized by `Json::encode()`. If your app really installs
+`balping/json-raw-encoder` itself, its `Raw` objects will print as placeholder strings in chart options: switch them to
+`rawObject()`.
+
+## Typing
+
+Every file in `src/` now has `declare(strict_types=1)` and native types. In practice:
+
+- **Properties are typed.** `BaseChart::$labels`, `$datasets`, `$options`, `$plugins`, `$pluginsViews`, `$scriptAttributes`
+  are `array`; `$id`, `$container`, `$script`, `$type`, `$api_url`, `$loaderColor` are `string`; `$loader` is `bool`;
+  `$height` and `$width` are `int|string|null`. `DatasetClass::$name`, `$type`, `$undefinedColor` are `string`,
+  `$values` and `$options` are `array`. The library properties (`$dataset`, `Echarts\Chart::$theme`, `Frappe\Chart::$default_colors`
+  and `$special_datasets`, `Fusioncharts\Chart::$keepType` and `$comboType`, every dataset's `$specialDatasets`) are typed
+  too. A subclass that redeclares one of them must use the same type, or PHP raises a fatal error:
+
+  ```php
+  class SalesChart extends \ConsoleTVs\Charts\Classes\Frappe\Chart
+  {
+      public $default_colors = ['#111111'];          // before: fatal error in 8.0
+      public array $default_colors = ['#111111'];    // after
+  }
+  ```
+
+- **Strict types apply to the package's own code.** Calls from your files are governed by your own `strict_types`
+  declaration, but values assigned to typed properties from a strict file are type-checked
+  (`$chart->height = '400'` is fine, `$chart->loader = 1` is a `TypeError` in strict files).
+- **Return types.** Fluent methods (`labels()`, `options()`, `plugins()`, `type()`, `height()`, `width()`, `load()`,
+  `loader()`, `loaderColor()`, `reset()`, `setScriptAttribute()`, every feature helper such as `title()`) return `static`.
+  `container()` and `script()` return `\Illuminate\Contracts\View\View|static`. `dataset()` returns `DatasetClass`.
+  `formatType()`, `formatLabels()`, `formatOptions()`, `formatPlugins()`, `formatDatasets()`, `formatContainerOptions()`
+  and `api()` return `string`. `Dataset::format()` returns `array`.
+  If you override any of these, add the same return type to your override.
+- **Parameter types.** `labels()`, `options()`, `plugins()`, `dataset()` and the dataset `values()` accept
+  `array|Collection`. Dataset `color()` / `backgroundColor()` accept `string|array|Collection`. `Chartjs\Dataset::label()`
+  accepts `string`.
+- **Constructors return nothing.** The library chart constructors used to end with `return $this->options([...])`; that
+  value was always ignored by PHP, and it is gone. Subclasses that copied the pattern still work.
+- **`DatasetClass::format(array $labels = []): array` now exists** on the base class (it did not before). A custom
+  dataset class that defines `format()` must be compatible with it, for example `format(array $labels = []): array`.
+  Library datasets that did not take labels (`Chartjs`, `Frappe`) now accept and ignore the argument.
+- **`height()` and `width()` accept `int|string`**, for example `$chart->height('100%')` or `->width('50vh')`.
+  Strings are escaped for the place they are printed in, exactly as in 6.11.
+- **`minimalist()`**: see below.
+- **`ChartsServiceProvider::boot()` takes no parameter.** The `Router $router` argument was never used and is gone. An
+  app that extends the provider and overrides `boot(Router $router)` gets a fatal signature error; change the
+  override to `public function boot(): void`. Apps that only rely on package discovery are not affected.
+
+## Behavior changes (bug fixes)
+
+These fixes change what existing code produces. Check whether you relied on the old behavior.
+
+### `minimalist(bool $display = true)` means the same everywhere
+
+Chart.js, ECharts and Highcharts now share one signature, and `true` hides the legend and the axes in all of them.
+
+| Library | 6.x | 8.0 |
+| --- | --- | --- |
+| Chart.js | `minimalist(bool $display)`, `true` hides, required argument | `minimalist(bool $display = true)` |
+| ECharts | `minimalist(bool $minimalist = true)`, `true` hides | same behavior; the parameter is named `$display` |
+| Highcharts | `minimalist(bool $display = false)`, `true` hides, so a bare `minimalist()` did nothing | `minimalist(bool $display = true)`: a bare `minimalist()` now hides |
+
+If you called a bare `$chart->minimalist()` on a Highcharts chart, it now hides the legend and axes. Pass `false` to keep
+them visible. Callers that pass named arguments must use `display:`.
+
+### `Chartjs\Dataset::label()` takes precedence over the dataset name
+
+`dataset('Users', ...)->label('Active users')` used to print `Users`: `format()` overwrote the `label` option with the
+name. Now an explicit `label` option (from `label()` or `options(['label' => ...])`) wins, and the name from `dataset()`
+is only the fallback. If you called `label()` without effect and your legend now shows a different text, remove the call.
+
+### `Frappe\Chart::hideLine()` writes `hideLine`
+
+It used to write `lineOptions.hideDots`, so it behaved exactly like `hideDots()`. It now writes `lineOptions.hideLine`.
+Code that used `hideLine(true)` to hide the dots should call `hideDots(true)`.
+
+### `Echarts\Chart::export($export)` honors its argument
+
+`export(false)` used to enable the toolbox anyway. It now hides it (`toolbox.show = false`). `export()` and `export(true)`
+are unchanged.
+
+### `Fusioncharts\Chart::formatLabels()` escapes script-sensitive characters
+
+It now uses `Json::encode()` with the same flags as every other library, so `<`, `>`, `&` and quotes are written as
+`\uXXXX` escapes (the decoded value in the browser is identical). Output that contained those characters, and no other
+output, differs.
+
+### `Fusioncharts\Dataset` with more values than labels
+
+A pie value without a label no longer raises an "Undefined array key" error; its label is `null`, as in Echarts and
+Highcharts.
+
+### `script()` and `container()` as setters
+
+- `$chart->script('my::view')` no longer throws "No datasets provided" on a chart without datasets; the check runs
+  only when the script is rendered (`$chart->script()`).
+- `container('')` and `script('')` used to render the current view; they now store the empty name (and rendering then
+  fails with Laravel's view error). Only `null`, which is the default, renders.
+
+### `formatType()` without a type and without datasets
+
+It used to fail with an "Undefined array key" error. It now throws a `LogicException`
+("Cannot determine the chart type: call type() or add a dataset first."). Set a type with `type()` or add a dataset.
+
+### `options()` and `plugins`
+
+`options()` converts a Collection first, and only wraps a non empty **string** `plugins` value in a `Raw`. An array or a
+`Raw` value there used to crash (`preg_replace` on an array) or was inspected before the Collection conversion; it is now
+stored as given.
+
+### Charts survive Livewire, `wire:navigate` and a second script run
+
+Fixes found by running the pages in a real browser; all of them only change output that was broken:
+
+- Inside a Livewire component the bootstrap script was corrupted by Livewire's morph markers (see "Published views").
+- Going back with `wire:navigate` (or Turbo) to a page whose chart has a stable id drew nothing, because the flag of
+  the first visit was still set: `<id>_load` now compares the element with the one it drew into.
+- A Lightweight Charts script that ran twice lost its series list; it is kept now.
+
+### Formatting no longer changes the chart
+
+`formatDatasets()` used to pad the values of the datasets stored in the chart, and `formatOptions()` of Echarts,
+Frappe and Highcharts used to store computed options (`xAxis.data`, `xAxis.categories`, `colors`) in `$options`. Both now
+work on copies:
+
+- After rendering, `$chart->datasets[n]->values` keeps the values you gave it (before: padded with zeros).
+- After rendering, `$chart->options` does not contain the computed `xAxis.data`, `xAxis.categories` or `colors`.
+- Calling a `format*()` method twice, or rendering twice, always gives the same result.
+
+Code that read those computed values back from `$chart->options` after rendering must compute them itself.
+If you override `formatOptions()` to add computed options, override the new protected `resolveOptions(): array`
+instead and return the options without assigning to `$this->options`.
 
 ## JavaScript library upgrades
 
@@ -229,7 +441,7 @@ do the same thing.
 
 ### Livewire 4
 
-Verified against Livewire 4 (`livewire/livewire` 4.x, Laravel 11-13): `wire:ignore` stops the DOM morph from touching
+Verified against Livewire 4 (`livewire/livewire` 4.x, Laravel 12-13) in real Chromium (`tests/js/e2e`): `wire:ignore` stops the DOM morph from touching
 the chart, `wire:navigate` re-runs the script (the existing `livewire:navigated` handling already covers it), and
 `$this->dispatch()` emits a browser `CustomEvent` on `window` whose `detail` holds the named parameters.
 
@@ -288,10 +500,28 @@ window.dispatchEvent(new CustomEvent('charts:update', { detail: { id: 'sales_cha
 `updatePayload()` throws a `LogicException` when a dataset holds `rawObject()` JavaScript, because it cannot travel
 inside an event; options are not part of the payload, so callbacks in `options()` are fine for live updates.
 
-Caveats: a chart that first appears in a later Livewire response (for example inside an `@if` that becomes true) is
-inserted by the morph without executing its `<script>`; render it on the first load and toggle it with CSS
-(`hidden`/`x-show`), or wrap the script in Livewire's `@script`. The `charts:update` listener sits on `window`, so it
-also receives events dispatched with `dispatch()` from any component or from `Livewire.dispatch()`.
+#### Charts that appear in a later response
+
+Livewire's DOM morph inserts new elements but the browser never runs the `<script>` inside them, so a chart rendered by
+an `@if` that becomes true would stay an empty element. `<x-charts::chart>` fixes this: it marks its wrapper with
+`data-charts` and, when Livewire is installed, includes the `charts::livewire` view, a small script that registers a
+Livewire `morph.added` hook once per page and re-creates the scripts of every inserted `[data-charts]` wrapper so they
+run. Nothing to do for the usual case, a page that already has a chart when it first loads.
+
+The one gap: when the FIRST chart of a page arrives late, nothing has registered the hook yet. Include the view once
+in your layout, after the Livewire scripts or anywhere in the body:
+
+```blade
+@livewireScripts
+@include('charts::livewire')
+```
+
+Charts you print by hand with `container()` and `script()` are not covered by the hook; use the component, or wrap
+them in `<div wire:ignore data-charts>`. `@script` is not needed.
+
+Other things to know: the `charts:update` listener sits on `window`, so it also receives events dispatched with
+`dispatch()` from any component or from `Livewire.dispatch()`. After a `wire:navigate` to a page with the same stable
+id (for example back), the chart is drawn again, because the script compares the element with the one it drew into.
 
 ### Inertia 3 (React, Vue, Svelte)
 
@@ -328,194 +558,40 @@ React 19, Vue 3 and Svelte 5 components, and `renderChart()` (tested against the
 - `json_encode($chart)` used to dump the public properties; it now returns `toArray()` (`BaseChart` implements
   `JsonSerializable`). Code that relied on the old dump should read the properties directly. It throws for Raw values.
 - `Fusioncharts\Chart` no longer overrides `formatLabels()`; it overrides the new protected `exportLabels(): array`,
-  and `formatLabels()` output is unchanged. A subclass that overrode `formatLabels()` keeps working for scripts, but
-  should override `exportLabels()` so `toArray()` and `updatePayload()` agree.
-- Every `script.blade.php` now defines `function <id>_update(payload)` (also without API mode) and the init partial adds
-  a `window` listener for `charts:update`; rendered scripts are longer. Apps that published the views must add both: see
-  `src/Views/<library>/script.blade.php` and `src/Views/init.blade.php`.
+  and `formatLabels()` output is unchanged (apart from the escaping fix under "Behavior changes"). A subclass that
+  overrode `formatLabels()` keeps working for scripts, but should override `exportLabels()` so `toArray()` and
+  `updatePayload()` agree.
 - New public methods: `BaseChart::id()`, `updatePayload()`, `toArray()`, `jsonSerialize()`.
+- The rendered scripts are longer (`<id>_update`, the `charts:update` listener, `<id>_element`); see "Published views"
+  if you override them.
 
-## Removed
 
-### C3
+## Published views
 
-The C3 library is gone: the `ConsoleTVs\Charts\Classes\C3` and `ConsoleTVs\Charts\Features\C3` namespaces, the
-`charts::c3.*` views and `php artisan make:chart Name c3` (it now fails with `Unknown library "c3"`, like any other
-unknown name). If `config/charts.php` has `'default_library' => 'C3'`, change it.
+The views are not bundled in your app unless you ran `php artisan vendor:publish --tag=charts_views`. A published copy
+in `resources/views/vendor/charts` wins over the package view, so it does not get the 8.0 changes by itself. Re-publish
+(`--force`) and re-apply your edits, or merge these changes into your copy. The contract the 8.0 views follow:
 
-C3 is no longer maintained upstream. Billboard.js is the maintained fork of C3 with the same style of API, and 8.0 ships
-it as the `Billboard` library.
+1. **Every `<lib>/script.blade.php`** defines `function <id>_update(payload)` (`payload = {labels?, datasets}`; the
+   library specific update code, also without API mode), calls it from `<id>_refresh()`, and ends with
+   `@include('charts::init')`. The old `<id>_refresh()` bodies moved into it.
+2. **`init.blade.php`** adds the window listener for `charts:update` (`<id>_onupdate`, replaced when the script runs
+   again), the `<id>_element` guard that redraws a chart whose element was replaced, and listens for `turbo:load`
+   and `livewire:navigated` besides `turbolinks:load`.
+3. **`init.blade.php` starts with `<?php /* <script> */ ?>` and has `<?php /* </script> */ ?>` before its last line.**
+   Keep them: they stop Livewire 4 from putting its `<!--[if BLOCK]><![endif]-->` morph markers into the JavaScript,
+   where `<!--` starts a line comment that swallows the rest of the line and breaks the script. They print nothing.
+4. **`components/chart.blade.php`** has `data-charts` on the wrapper and includes `charts::livewire` when Livewire is
+   installed (see "Charts that appear in a later response").
+5. **`lightweightcharts/script.blade.php`** keeps `<id>_series` when the script runs twice
+   (`var <id>_series = window.<id>_series || [];`).
+6. **Chart.js, ECharts, Highcharts, FusionCharts, Billboard, ApexCharts and Lightweight Charts** scripts destroy or
+   remove a chart that an earlier run left on the element before they create a new one (Frappe Charts 2 has no
+   destroy call).
 
-#### Migrating from C3
-
-Change the base class, load Billboard.js instead of C3 (and its CSS), and rename the helpers:
-
-| C3 (6.x) | Billboard (8.0) |
-| --- | --- |
-| `use ConsoleTVs\Charts\Classes\C3\Chart` | `use ConsoleTVs\Charts\Classes\Billboard\Chart` |
-| `legend(false)` | `displayLegend(false)` |
-| `tooltip(false)` | `tooltip(false)` |
-| `grid(true)` | `options(['grid' => ['x' => ['show' => true], 'y' => ['show' => true]]])` |
-| `c3.min.js`, `c3.min.css` and D3 v3/v5 | `billboard.pkgd.min.js` (D3 included) and `billboard.min.css` |
-
-```php
-// Before (6.x, C3)
-use ConsoleTVs\Charts\Classes\C3\Chart;
-
-$chart = new Chart;
-$chart->labels(['Jan', 'Feb', 'Mar']);
-$chart->dataset('Users', 'spline', [10, 20, 30]);
-$chart->legend(false);
-
-// After (8.0, Billboard.js)
-use ConsoleTVs\Charts\Classes\Billboard\Chart;
-
-$chart = new Chart;
-$chart->labels(['Jan', 'Feb', 'Mar']);
-$chart->dataset('Users', 'spline', [10, 20, 30]);
-$chart->displayLegend(false);
-```
-
-The type names (`line`, `spline`, `bar`, `area`, `pie`, `donut`, `gauge`, ...) are the same. Billboard.js reads the
-labels as `axis.x.categories` on a category axis, so they are not a separate option any more, and options you passed by
-hand to `options()` follow the Billboard.js names (the `data` and `bindto` options are owned by the script). Set
-`'default_library' => 'Billboard'` in `config/charts.php` if you used C3 there.
-
-### `Balping\JsonRaw` aliases
-
-6.x defined `Balping\JsonRaw\Raw` and `Balping\JsonRaw\Encoder` as aliases for the package's own classes, for apps
-written against the old `balping/json-raw-encoder`. They are gone, together with the composer `autoload.files` entry.
-
-```php
-// Before
-$options = ['onClick' => new \Balping\JsonRaw\Raw('function () { go(); }')];
-$json = \Balping\JsonRaw\Encoder::encode($options);
-
-// After
-$options = ['onClick' => $chart->rawObject('function () { go(); }')];   // or new \ConsoleTVs\Charts\Support\Raw(...)
-$json = \ConsoleTVs\Charts\Support\Json::encode($options);
-```
-
-A Balping `Raw` object is no longer recognized by `Json::encode()`. If your app really installs
-`balping/json-raw-encoder` itself, its `Raw` objects will print as placeholder strings in chart options: switch them to
-`rawObject()`.
-
-## Typing
-
-Every file in `src/` now has `declare(strict_types=1)` and native types. In practice:
-
-- **Properties are typed.** `BaseChart::$labels`, `$datasets`, `$options`, `$plugins`, `$pluginsViews`, `$scriptAttributes`
-  are `array`; `$id`, `$container`, `$script`, `$type`, `$api_url`, `$loaderColor` are `string`; `$loader` is `bool`;
-  `$height` and `$width` are `int|string|null`. `DatasetClass::$name`, `$type`, `$undefinedColor` are `string`,
-  `$values` and `$options` are `array`. The library properties (`$dataset`, `Echarts\Chart::$theme`, `Frappe\Chart::$default_colors`
-  and `$special_datasets`, `Fusioncharts\Chart::$keepType` and `$comboType`, every dataset's `$specialDatasets`) are typed
-  too. A subclass that redeclares one of them must use the same type, or PHP raises a fatal error:
-
-  ```php
-  class SalesChart extends \ConsoleTVs\Charts\Classes\Frappe\Chart
-  {
-      public $default_colors = ['#111111'];          // before: fatal error in 8.0
-      public array $default_colors = ['#111111'];    // after
-  }
-  ```
-
-- **Strict types apply to the package's own code.** Calls from your files are governed by your own `strict_types`
-  declaration, but values assigned to typed properties from a strict file are type-checked
-  (`$chart->height = '400'` is fine, `$chart->loader = 1` is a `TypeError` in strict files).
-- **Return types.** Fluent methods (`labels()`, `options()`, `plugins()`, `type()`, `height()`, `width()`, `load()`,
-  `loader()`, `loaderColor()`, `reset()`, `setScriptAttribute()`, every feature helper such as `title()`) return `static`.
-  `container()` and `script()` return `\Illuminate\Contracts\View\View|static`. `dataset()` returns `DatasetClass`.
-  `formatType()`, `formatLabels()`, `formatOptions()`, `formatPlugins()`, `formatDatasets()`, `formatContainerOptions()`
-  and `api()` return `string`. `Dataset::format()` returns `array`.
-  If you override any of these, add the same return type to your override.
-- **Parameter types.** `labels()`, `options()`, `plugins()`, `dataset()` and the dataset `values()` accept
-  `array|Collection`. Dataset `color()` / `backgroundColor()` accept `string|array|Collection`. `Chartjs\Dataset::label()`
-  accepts `string`.
-- **Constructors return nothing.** The library chart constructors used to end with `return $this->options([...])`; that
-  value was always ignored by PHP, and it is gone. Subclasses that copied the pattern still work.
-- **`DatasetClass::format(array $labels = []): array` now exists** on the base class (it did not before). A custom
-  dataset class that defines `format()` must be compatible with it, for example `format(array $labels = []): array`.
-  Library datasets that did not take labels (`Chartjs`, `Frappe`) now accept and ignore the argument.
-- **`height()` and `width()` accept `int|string`**, for example `$chart->height('100%')` or `->width('50vh')`.
-  Strings are escaped for the place they are printed in, exactly as in 6.11.
-- **`minimalist()`**: see below.
-- **Unused `$router` parameter** of `ChartsServiceProvider::boot()` is unchanged; it is still accepted.
-
-## Behavior changes (bug fixes)
-
-These fixes change what existing code produces. Check whether you relied on the old behavior.
-
-### `minimalist(bool $display = true)` means the same everywhere
-
-Chart.js, ECharts and Highcharts now share one signature, and `true` hides the legend and the axes in all of them.
-
-| Library | 6.x | 8.0 |
-| --- | --- | --- |
-| Chart.js | `minimalist(bool $display)`, `true` hides, required argument | `minimalist(bool $display = true)` |
-| ECharts | `minimalist(bool $minimalist = true)`, `true` hides | same behavior; the parameter is named `$display` |
-| Highcharts | `minimalist(bool $display = false)`, `true` hides, so a bare `minimalist()` did nothing | `minimalist(bool $display = true)`: a bare `minimalist()` now hides |
-
-If you called a bare `$chart->minimalist()` on a Highcharts chart, it now hides the legend and axes. Pass `false` to keep
-them visible. Callers that pass named arguments must use `display:`.
-
-### `Chartjs\Dataset::label()` takes precedence over the dataset name
-
-`dataset('Users', ...)->label('Active users')` used to print `Users`: `format()` overwrote the `label` option with the
-name. Now an explicit `label` option (from `label()` or `options(['label' => ...])`) wins, and the name from `dataset()`
-is only the fallback. If you called `label()` without effect and your legend now shows a different text, remove the call.
-
-### `Frappe\Chart::hideLine()` writes `hideLine`
-
-It used to write `lineOptions.hideDots`, so it behaved exactly like `hideDots()`. It now writes `lineOptions.hideLine`.
-Code that used `hideLine(true)` to hide the dots should call `hideDots(true)`.
-
-### `Echarts\Chart::export($export)` honors its argument
-
-`export(false)` used to enable the toolbox anyway. It now hides it (`toolbox.show = false`). `export()` and `export(true)`
-are unchanged.
-
-### `Fusioncharts\Chart::formatLabels()` escapes script-sensitive characters
-
-It now uses `Json::encode()` with the same flags as every other library, so `<`, `>`, `&` and quotes are written as
-`\uXXXX` escapes (the decoded value in the browser is identical). Output that contained those characters, and no other
-output, differs.
-
-### `Fusioncharts\Dataset` with more values than labels
-
-A pie value without a label no longer raises an "Undefined array key" error; its label is `null`, as in Echarts and
-Highcharts.
-
-### `script()` and `container()` as setters
-
-- `$chart->script('my::view')` no longer throws "No datasets provided" on a chart without datasets; the check runs
-  only when the script is rendered (`$chart->script()`).
-- `container('')` and `script('')` used to render the current view; they now store the empty name (and rendering then
-  fails with Laravel's view error). Only `null`, which is the default, renders.
-
-### `formatType()` without a type and without datasets
-
-It used to fail with an "Undefined array key" error. It now throws a `LogicException`
-("Cannot determine the chart type: call type() or add a dataset first."). Set a type with `type()` or add a dataset.
-
-### `options()` and `plugins`
-
-`options()` converts a Collection first, and only wraps a non empty **string** `plugins` value in a `Raw`. An array or a
-`Raw` value there used to crash (`preg_replace` on an array) or was inspected before the Collection conversion; it is now
-stored as given.
-
-### Formatting no longer changes the chart
-
-`formatDatasets()` used to pad the values of the datasets stored in the chart, and `formatOptions()` of Echarts,
-Frappe and Highcharts used to store computed options (`xAxis.data`, `xAxis.categories`, `colors`) in `$options`. Both now
-work on copies:
-
-- After rendering, `$chart->datasets[n]->values` keeps the values you gave it (before: padded with zeros).
-- After rendering, `$chart->options` does not contain the computed `xAxis.data`, `xAxis.categories` or `colors`.
-- Calling a `format*()` method twice, or rendering twice, always gives the same result.
-
-Code that read those computed values back from `$chart->options` after rendering must compute them itself.
-If you override `formatOptions()` to add computed options, override the new protected `resolveOptions(): array`
-instead and return the options without assigning to `$this->options`.
+JS globals (unchanged names, plus `<id>_update`, `<id>_onupdate` and `<id>_element`): `window.<id>` (the chart),
+`<id>_create`, `<id>_update`, `<id>_load`, `<id>_onupdate`, `<id>_element`, `<id>_rendered`, `<id>_api_url`,
+`<id>_unpack`, `<id>_refresh(url?)`, and the element ids `<id>` and `<id>_loader`.
 
 ## Tooling
 
@@ -524,4 +600,5 @@ instead and return the options without assigning to `$this->options`.
   findings on overrides.
 - The `make:chart` stub starts with `declare(strict_types=1);` and a class docblock. Existing generated classes keep
   working.
-- CI runs on `main` (8.x) and `6.x`.
+- CI runs on `main` (8.x) and `6.x`. It adds an end-to-end job: Playwright drives real Chromium against a Testbench
+  workbench app (`tests/js/e2e`, `workbench/`), for all eight libraries.

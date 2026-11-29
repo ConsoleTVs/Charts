@@ -18,6 +18,12 @@ foreach (chartLibraries() as $library => [$class, $view]) {
     });
 }
 
+it('includes the Livewire hook script when Livewire is installed', function () {
+    $html = Blade::render('<x-charts::chart :chart="$chart" />', ['chart' => makeChart(Chartjs\Chart::class)]);
+
+    expect($html)->toContain('window.chartsLivewire')->and($html)->toContain("Livewire.hook('morph.added'");
+});
+
 it('merges the extra attributes onto the wrapper', function () {
     $chart = makeChart(Chartjs\Chart::class);
     $html = Blade::render(
@@ -25,7 +31,7 @@ it('merges the extra attributes onto the wrapper', function () {
         ['chart' => $chart]
     );
 
-    expect($html)->toContain('<div wire:ignore class="rounded p-4" style="width: 50%" data-kind="sales">');
+    expect($html)->toContain('<div wire:ignore data-charts class="rounded p-4" style="width: 50%" data-kind="sales">');
 });
 
 it('renders a chart that loads its data from an API without datasets', function () {
