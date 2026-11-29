@@ -9,8 +9,6 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "charts",
   "compatibility_date": "2026-11-29",
-  // Pull request branches deploy with `npx wrangler preview`, which requires this block (it may stay empty).
-  "previews": {},
   "assets": {
     "directory": "./dist",
     // Directory URLs end with a slash (trailingSlash: 'always' in astro.config.mjs).
