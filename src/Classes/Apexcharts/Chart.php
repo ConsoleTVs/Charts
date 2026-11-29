@@ -59,7 +59,7 @@ class Chart extends BaseChart
      *
      *     in_array('donut', Chart::CIRCULAR_TYPES, true); // true
      */
-    public const CIRCULAR_TYPES = ['pie', 'donut', 'radialBar', 'polarArea'];
+    public const array CIRCULAR_TYPES = ['pie', 'donut', 'radialBar', 'polarArea'];
 
     /**
      * The dataset class [dataset()] instantiates, the ApexCharts [Dataset].
@@ -116,6 +116,7 @@ class Chart extends BaseChart
      *
      * @return array<string, mixed> The options to encode.
      */
+    #[\Override]
     protected function resolveOptions(): array
     {
         $type = $this->type;

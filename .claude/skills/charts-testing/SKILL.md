@@ -22,6 +22,9 @@ tests/Feature/ComponentTest.php, LivewireTest.php   <x-charts::chart> output and
 tests/Feature/InertiaPayloadTest.php    PHP json_encode($chart) -> tests/js/render-chart.js draws it with real Chart.js/ECharts via docs-snippets/render-chart.mjs
 tests/Unit/ToArrayTest.php              id(), updatePayload(), toArray(), Raw refusal
 tests/js/env.js                         jsdom helpers shared by real.js and render-chart.js
+tests/js/e2e/*.spec.js                  Playwright in REAL Chromium, Firefox and WebKit (plain.spec.js: render, API + refresh, charts:update, script twice, view transitions; livewire.spec.js: Livewire 4 action, morph, wire:navigate, late chart), all 8 libraries; fixtures.js fails any test on a console error
+tests/js/playwright.config.js           starts `vendor/bin/testbench serve` (port 8765) itself; report in tests/js/e2e-report, traces in tests/js/e2e-results (git ignored)
+testbench.yaml, workbench/              the demo Laravel app of the e2e tests: routes (workbench/routes/web.php), Livewire pages (Dashboard, Other, Late), Demo::chart() (workbench/app/Support/Demo.php), library files served from tests/js/node_modules
 tests/__snapshots__/        <area>/<name>.snap  (render/, features/, format/, command/)
 ```
 
@@ -72,13 +75,29 @@ name). If you fix one, change that test and say so in the PR. Fixed bugs get a r
 Use a throwaway copy so `composer.json` is not modified in your working tree:
 
 ```bash
-# PHP 8.2 + Laravel 11 (Testbench 9)
+# PHP 8.3 + Laravel 12 (Testbench 10)
 php -v
-composer require --dev --no-update "laravel/framework:11.*" "orchestra/testbench:9.*"
+composer require --dev --no-update "laravel/framework:12.*" "orchestra/testbench:10.*"
 composer update --prefer-stable
 composer test
 git checkout composer.json && composer update   # restore
 ```
 
-Mapping: Laravel 11 => Testbench 9, 12 => Testbench 10, 13 => Testbench 11. Laravel 11/12 need PHP >= 8.2, Laravel 13 needs PHP >= 8.3. Lowest deps: `composer update --prefer-lowest`.
-CI also runs `composer analyse` (PHPStan, PHP 8.3) and `composer lint` (Pint); run them before pushing. Aggregate check: `ci-passed`.
+Mapping: Laravel 12 => Testbench 10, 13 => Testbench 11. The package needs PHP >= 8.3 (Laravel 13 too). CI matrix: PHP 8.3, 8.4, 8.5 x Laravel 12, 13, plus one `--prefer-lowest` run (PHP 8.3 + Laravel 12). Lowest deps: `composer update --prefer-lowest`.
+## End-to-end tests (real Chromium, Firefox, WebKit)
+
+```bash
+composer install && npm ci --prefix tests/js
+npx --prefix tests/js playwright install chromium firefox webkit   # once; --with-deps on a fresh Linux box
+npm run e2e --prefix tests/js                          # all libraries and browsers, ~45 s
+npm run e2e --prefix tests/js -- --project=webkit      # one browser
+npx playwright test e2e/livewire.spec.js -g chartjs    # from tests/js: one file or title
+npx playwright show-report e2e-report                  # from tests/js, after a failure; traces: show-trace
+```
+
+Playwright starts the Testbench workbench itself (reusing a server already on port 8765 when not in CI). A new library
+needs an entry in `Demo::CLASSES`/`Demo::ASSETS` (`workbench/app/Support/Demo.php`), `LIBRARIES` and a label reader in
+`tests/js/e2e/fixtures.js`. Every test fails on a browser console error. Firefox skips the cross-document view transition scenario (unsupported; the reason is in the test); skip other browser gaps the same way, per scenario, with a reason. Livewire pages are real: if a script breaks
+only there, check the compiled HTML for `<!--[if BLOCK]>` markers inside the JavaScript.
+
+CI also runs `composer analyse` (PHPStan, PHP 8.3) and `composer lint` (Pint); run them before pushing. The `e2e` job (a matrix over Chromium, Firefox and WebKit: PHP 8.4, latest Laravel, Node LTS; uploads the report on failure) is part of the aggregate check `ci-passed`.

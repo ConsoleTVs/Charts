@@ -7,7 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [8.0.0] - Unreleased
 
-8.0.0 is a major release. Every breaking change below, with the migration, is in [UPGRADE.md](UPGRADE.md).
+8.0.0 is a major release. Every breaking change below, with the migration, is in [UPGRADE.md](UPGRADE.md). The number 7
+is skipped on purpose (an old, pulled "Chartisan" 7 release still has `^7` constraints in the wild).
+
+### Requirements
+
+- PHP `^8.3` (8.2 gets security fixes only until 31 December 2026) and Laravel `^12.0|^13.0` (Laravel 11 is out of
+  security support). Development dependencies: Orchestra Testbench 10 or 11, Pest 3 or 4, Larastan 3, Livewire 4.
+- CI tests PHP 8.3, 8.4 and 8.5 against Laravel 12 and 13, plus one lowest-dependencies run, and runs the new
+  end-to-end job (below).
 
 ### Removed
 
@@ -44,6 +52,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `docs-snippets/` has `renderChart()` (tested against the real Chart.js 4 and ECharts 6 in `tests/js`) and React 19,
   Vue 3 and Svelte 5 components. No npm or composer package is published.
 - `Chartjs\Chart::horizontal()` (`indexAxis: 'y'`), replacing the `horizontalBar` type that Chart.js 3 removed.
+- End-to-end tests in real Chromium, Firefox and WebKit: Playwright (`tests/js/e2e`, `npm run e2e --prefix tests/js`) drives a Testbench
+  workbench app (`testbench.yaml`, `workbench/`) that loads the libraries from `tests/js/node_modules`. For all eight
+  libraries: first render, API mode and `<id>_refresh()`, the `charts:update` event, a script executed twice, cross
+  document view transitions, and Livewire 4 (a dispatched update, a morphing re-render, `wire:navigate` back and
+  forth, a chart inserted by a later response). CI job `e2e` runs once per browser, with the Playwright report uploaded on failure. Cross document view transitions are
+  skipped in Firefox, which does not support them.
+- `charts::livewire`, a view with a Livewire `morph.added` hook that runs the scripts of charts inserted by a later
+  Livewire response. `<x-charts::chart>` includes it (when Livewire is installed) and marks its wrapper with
+  `data-charts`. The service provider also injects it before `</body>` of every full-page HTML response that contains a
+  Livewire component, the way Livewire injects its assets (`Support\LivewireHookInjector`, a `RequestHandled`
+  listener), so even a page that starts without a chart works. Config: `charts.livewire.inject` (default `true`).
 - `tests/Feature/RealLibraryTest.php` and `tests/js`: the rendered scripts run in jsdom against the real libraries
   (`npm ci --prefix tests/js`; set `CHARTS_REQUIRE_JS=1` to fail instead of skip when Node is missing). CI runs it and
   Dependabot watches `tests/js`.
@@ -61,6 +80,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `<id>_create()` disposes an existing instance.
 - Frappe Charts: the script uses `window['frappe-charts'].Chart`; `hideDots()` writes the inverted `lineOptions.showDots`.
 - Highcharts and FusionCharts: the previous chart is destroyed or disposed before a new one is created.
+- `ChartsServiceProvider::boot()` no longer takes the unused `Router $router` parameter.
+- PHP 8.3 features where they help: typed class constants (`public const array CIRCULAR_TYPES`, ...) and `#[\Override]`
+  on every method that overrides `format()`, `resolveOptions()`, `exportLabels()` or `register()`.
 - Every PHP file in `src/` uses `declare(strict_types=1)`, and every property, parameter and return type is native:
   typed properties (`public array $labels`, `public int|string|null $height`, ...), fluent methods return `static`,
   `container()`/`script()` return `View|static`, `formatX()` methods return `string`, `dataset()` returns
@@ -85,6 +107,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- A chart inside a Livewire 4 component never drew: Livewire put its `<!--[if BLOCK]><![endif]-->` morph markers into
+  the JavaScript of `charts::init`, and in JavaScript `<!--` starts a line comment. `init.blade.php` now declares itself
+  script content to Livewire (two PHP comments that print nothing).
+- Going back with `wire:navigate` or Turbo to a page with a chart of a stable id drew nothing (the rendered flag of the
+  first visit was still set). `<id>_load` now tracks the element it drew into (`<id>_element`).
+- A chart that a later Livewire response inserts (`@if` turning true) stayed empty because browsers do not run scripts
+  that a DOM morph inserts; see `charts::livewire` above.
+- Lightweight Charts: running the script twice reset `<id>_series`; it keeps the list now.
 - `Echarts\Chart::title()` wrote `textStyle.fontWeight` as a boolean; it writes `'bold'` or `'normal'`.
 - ECharts and Highcharts `<id>_refresh()` kept the series that were missing from the new payload.
 - `Frappe\Chart::hideLine()` wrote `lineOptions.hideDots`; it now writes `lineOptions.hideLine`.

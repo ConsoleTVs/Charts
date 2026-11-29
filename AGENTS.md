@@ -2,7 +2,7 @@
 
 `consoletvs/charts` is a Laravel package (~4.4M installs) that renders charts from PHP. You build a chart object
 (`labels()`, `dataset()`, `options()`, ...) and echo `$chart->container()` and `$chart->script()` in Blade (or use `<x-charts::chart :chart="$chart" />`). It also works with Livewire (live updates) and Inertia (`toArray()` props). It supports
-eight JS libraries, each at its latest major: Apexcharts (ApexCharts 8), Billboard (Billboard.js 4, the C3 replacement), Chartjs (Chart.js 4), Echarts (6), Frappe (2), Fusioncharts (4), Highcharts (13), Lightweightcharts (TradingView Lightweight Charts 5) (C3 was removed in 8.0.0). Licenses to respect: ApexCharts is dual licensed (free under USD 2M revenue, else commercial), Highcharts and FusionCharts are commercial, and Lightweight Charts requires TradingView attribution, so `layout.attributionLogo` stays ON by default and never gets a helper that turns it off. Upgrading a library means updating `tests/js/package.json` and the assertions in `tests/js/real.js` too. Requires PHP ^8.2 and Laravel 11-13. The JS libraries themselves are NOT bundled;
+eight JS libraries, each at its latest major: Apexcharts (ApexCharts 8), Billboard (Billboard.js 4, the C3 replacement), Chartjs (Chart.js 4), Echarts (6), Frappe (2), Fusioncharts (4), Highcharts (13), Lightweightcharts (TradingView Lightweight Charts 5) (C3 was removed in 8.0.0). Licenses to respect: ApexCharts is dual licensed (free under USD 2M revenue, else commercial), Highcharts and FusionCharts are commercial, and Lightweight Charts requires TradingView attribution, so `layout.attributionLogo` stays ON by default and never gets a helper that turns it off. Upgrading a library means updating `tests/js/package.json` and the assertions in `tests/js/real.js` too. Requires PHP ^8.3 and Laravel 12-13. The JS libraries themselves are NOT bundled;
 the host app loads them.
 
 ## Directory map
@@ -13,7 +13,8 @@ the host app loads them.
 | `src/Classes/<Lib>/{Chart,Dataset}.php` | Per-library subclasses: default options, view names, `format*()` output. `<Lib>` is `Apexcharts`, `Billboard`, `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`, `Highcharts` or `Lightweightcharts`. |
 | `src/Features/<Lib>/{Chart,Dataset}.php` | Traits with library-specific fluent helpers (`title()`, `color()`, ...). Each only calls `$this->options([...])`. |
 | `src/Views/<lib>/{container,script}.blade.php` | Per-library HTML container and JS. Namespace `charts::<lib>.container` / `.script`. |
-| `src/Views/init.blade.php`, `src/Views/loader.blade.php` | Shared partials: data loading/fetch bootstrap, and spinner. |
+| `src/Views/init.blade.php`, `src/Views/loader.blade.php`, `src/Views/livewire.blade.php` | Shared partials: data loading/fetch bootstrap, spinner, and the Livewire `morph.added` hook that runs scripts of charts inserted by a later response. |
+| `workbench/`, `testbench.yaml` | The demo Laravel app (Testbench workbench) the Playwright e2e tests run against. Dev only, export-ignored. |
 | `src/Commands/ChartsCommand.php`, `src/Commands/stubs/chart.stub` | `php artisan make:chart Name [library]` generator (writes to `App\Charts`). |
 | `src/Components/Chart.php`, `src/Views/components/chart.blade.php` | The `<x-charts::chart>` Blade component: `<div wire:ignore>` around `container()` and `script()`. Registered by `Blade::componentNamespace()` in the provider. |
 | `docs-snippets/` | `render-chart.mjs` (`renderChart()` for Inertia props, tested in `tests/js/render-chart.js`) and the React 19, Vue 3, Svelte 5 snippets in its README. Docs only, never published as a package. |
@@ -46,12 +47,12 @@ the host app loads them.
    (`{"labels": [...], "datasets": ...}`; `<id>_unpack()` accepts both shapes).
 
 JS globals contract (public, user JS depends on it): `window.<id>` (chart instance), `<id>_create`, `<id>_update(payload)`, `<id>_load`,
-`<id>_onupdate`, `<id>_rendered`, `<id>_api_url`, `<id>_unpack`, `<id>_refresh(url?)` (all `var`, so they are also window properties), element ids `<id>` and `<id>_loader`.
+`<id>_onupdate`, `<id>_element`, `<id>_rendered`, `<id>_api_url`, `<id>_unpack`, `<id>_refresh(url?)` (all `var`, so they are also window properties), element ids `<id>` and `<id>_loader`.
 
 ## Blade component, Livewire and Inertia
 
 - **Component**: `<x-charts::chart :chart="$chart" class="..." />` renders `charts::components.chart`: a
-  `<div wire:ignore {{ $attributes }}>` around `container()` and `script()`. `container()`/`script()` stay unchanged.
+  `<div wire:ignore data-charts {{ $attributes }}>` (plus `charts::livewire` when Livewire is installed) around `container()` and `script()`. `container()`/`script()` stay unchanged.
   There is no `@chart` directive on purpose (a second way to do the same one-liner).
 - **Live updates**: every script view defines `function <id>_update(payload)` (`payload = {labels?, datasets}`, the one
   library specific update path; `<id>_refresh()` fetches and calls it). `init.blade.php` adds a `window` listener for
@@ -68,6 +69,14 @@ JS globals contract (public, user JS depends on it): `window.<id>` (chart instan
   plugins or theme. `updatePayload()` is `{id, labels, datasets}`. **Raw values throw a `LogicException` with the path**
   (they are code, not data; the `{"__raw"}` marker alternative would need an `eval` in the front end). An empty
   `options` is `[]` in JSON.
+- **Livewire pitfalls** (found in a real browser): Livewire 4 injects `<!--[if BLOCK]><![endif]-->` morph markers around
+  `@if`/`@foreach` of views rendered in a component, which corrupts JavaScript (`<!--` is a line comment) unless the file
+  has its own `<script>` tag. `init.blade.php` is included inside the script tag, so it declares itself script content
+  with two PHP comments at its start and end; keep them. A morph never runs inserted `<script>`s; `charts::livewire`
+  (a `morph.added` hook) does, for `[data-charts]` wrappers. `Support\LivewireHookInjector` (a `RequestHandled` listener
+  registered by the provider when Livewire is installed, like Livewire's own `SupportAutoInjectedAssets`) injects the hook before
+  `</body>` of full-page responses containing `wire:snapshot`, so a first chart that arrives late works; config
+  `charts.livewire.inject` (default true) turns it off, a manual `@include('charts::livewire')` stays valid.
 - Tests: `tests/Feature/ComponentTest.php`, `LivewireTest.php` (Livewire is require-dev only), `InertiaPayloadTest.php`
   (PHP writes `toArray()` JSON, `tests/js/render-chart.js` draws it with real Chart.js and ECharts), and the live
   `charts:update` scenarios in `RealLibraryTest.php` / `tests/js/real.js`.
@@ -82,10 +91,16 @@ composer analyse              # PHPStan level 9 via Larastan, no baseline
 composer lint                 # Pint, check only
 composer lint:fix             # Pint, rewrite files
 npm ci --prefix tests/js      # real JS libraries for tests/Feature/RealLibraryTest.php (skipped locally without it, required in CI)
+npx --prefix tests/js playwright install chromium firefox webkit   # once, for the e2e tests
+npm run e2e --prefix tests/js # Playwright in Chromium, Firefox and WebKit against the Testbench workbench (testbench.yaml, workbench/); ~45 s; add `-- --project=firefox` for one browser
 ```
 
-Single CI combination locally, e.g. Laravel 11 on PHP 8.2:
-`composer require --dev "laravel/framework:11.*" "orchestra/testbench:9.*" --no-update && composer update && composer test`
+The e2e suite (`tests/js/e2e`) covers all eight libraries: plain page, API mode + `<id>_refresh()`, `charts:update`, a
+script run twice, view transitions, and Livewire 4 (dispatched update, morph, `wire:navigate`, a chart inserted later).
+Any console error fails a test. Details and how to debug: `.claude/skills/charts-testing/SKILL.md`.
+
+Single CI combination locally, e.g. Laravel 12 on PHP 8.3:
+`composer require --dev "laravel/framework:12.*" "orchestra/testbench:10.*" --no-update && composer update && composer test`
 (do not commit the resulting `composer.json` change).
 
 ## Branches
@@ -97,7 +112,7 @@ number stays unused. Never name a release or a `@deprecated` tag 7.0.
 
 ## CI
 
-`.github/workflows/tests.yml` runs `tests` (PHP 8.2-8.5 x Laravel 11-13, valid combinations only, plus one prefer-lowest), `phpstan`, `pint`, and
+`.github/workflows/tests.yml` runs `tests` (PHP 8.3-8.5 x Laravel 12-13, plus one prefer-lowest on 8.3 + Laravel 12), `phpstan`, `pint`, `e2e` (Playwright, one job per browser: Chromium, Firefox, WebKit; PHP 8.4, latest Laravel; uploads the report on failure) and
 the aggregate `ci-passed` job. `ci-passed` must be green; it is the required check for branch protection. A PR is not done
 until it is.
 
@@ -118,7 +133,7 @@ needs the next major, and any intended break goes into `UPGRADE.md` in the same 
   behavior. A bug fix that changes output needs a regression test (see `tests/Unit/FixesTest.php`) and a note in `CHANGELOG.md`
   (and in `UPGRADE.md` when callers can notice).
 - Never add a GPL dependency to `require`: the package is MIT. Never put untrusted input in a `Raw`/`rawObject()`.
-- Keep the `composer.json` `require` constraints as they are unless the PR is explicitly about supported versions.
+- Keep the `composer.json` `require` constraints as they are unless the PR is explicitly about supported versions. PHP 8.3+ features (typed class constants, `#[\Override]`) are fine where they help.
 
 ## Documentation rules
 

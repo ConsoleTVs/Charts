@@ -19,4 +19,21 @@ return [
     |
     */
     'default_library' => 'Chartjs',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Livewire integration.
+    |--------------------------------------------------------------------------
+    |
+    | `inject`: when Livewire is installed, add the `charts::livewire` hook
+    | script before `</body>` of every full-page HTML response that contains a
+    | Livewire component (the way Livewire injects its own assets). The hook
+    | runs the script of a chart that a later Livewire response inserts, even
+    | when the page had no chart on first load. Set it to false to include the
+    | view yourself (`@include('charts::livewire')`) or when you do not need it.
+    |
+    */
+    'livewire' => [
+        'inject' => true,
+    ],
 ];

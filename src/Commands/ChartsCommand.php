@@ -74,7 +74,7 @@ class ChartsCommand extends GeneratorCommand
      * Laravel documents the parent `handle()` as `bool|null`, but
      * `Illuminate\Console\Command::execute()` casts whatever `handle()` returns
      * to the process exit code, so returning an int is the supported way to
-     * fail (`Command::fail()` does not exist in the oldest supported Laravel 11).
+     * fail (`Command::fail()` throws instead of returning, which the tests of this command do not rely on).
      *
      * Example:
      *

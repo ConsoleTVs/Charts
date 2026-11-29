@@ -20,21 +20,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.2', '8.3', '8.4', '8.5']
-        laravel: ['11', '12', '13']
+        php: ['8.3', '8.4', '8.5']
+        laravel: ['12', '13']
         stability: [prefer-stable]
         include:
-          # Laravel 11 -> Testbench 9, Laravel 12 -> Testbench 10, Laravel 13 -> Testbench 11.
-          - { laravel: '11', testbench: '9.*' }
+          # Laravel 12 -> Testbench 10, Laravel 13 -> Testbench 11.
           - { laravel: '12', testbench: '10.*' }
           - { laravel: '13', testbench: '11.*' }
           # One lowest-dependencies run on the oldest supported combination.
-          - { php: '8.2', laravel: '11', testbench: '9.*', stability: prefer-lowest }
-        exclude:
-          # Laravel 11 officially supports PHP 8.2 to 8.4.
-          - { php: '8.5', laravel: '11' }
-          # Laravel 13 needs PHP 8.3 or newer.
-          - { php: '8.2', laravel: '13' }
+          - { php: '8.3', laravel: '12', testbench: '10.*', stability: prefer-lowest }
 
     steps:
       - uses: actions/checkout@v7
@@ -75,14 +69,7 @@ jobs:
           "orchestra/testbench:${{ matrix.testbench }}"
 
       - name: Install dependencies
-        # Laravel 11 is past security support and its releases carry advisories,
-        # which Composer 2.9+ would refuse to install. The lowest-dependencies
-        # run resolves to old, equally affected releases.
-        run: |
-          if [ "${{ matrix.laravel }}" = "11" ] || [ "${{ matrix.stability }}" = "prefer-lowest" ]; then
-            export COMPOSER_NO_SECURITY_BLOCKING=1
-          fi
-          composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-progress
+        run: composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-progress
 
       - name: Run tests
         # CHARTS_REQUIRE_JS makes the real-library tests fail, instead of skip,
@@ -155,12 +142,92 @@ jobs:
       - name: Check code style
         run: composer lint
 
+  # Real Chromium, Firefox and WebKit (Playwright) against the Testbench workbench app: every library,
+  # Livewire 4 (actions, morphs, wire:navigate), API mode and view transitions.
+  e2e:
+    name: End-to-end (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-e2e-${{ hashFiles('composer.json') }}
+          restore-keys: |
+            composer-${{ runner.os }}-e2e-
+
+      - name: Install dependencies (latest Laravel)
+        run: composer update --prefer-stable --prefer-dist --no-interaction --no-progress
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: tests/js/package-lock.json
+
+      - name: Install the JavaScript libraries and Playwright
+        run: npm ci --prefix tests/js
+
+      - name: Get Playwright version
+        id: playwright
+        run: echo "version=$(npm ls @playwright/test --prefix tests/js --json | jq -r '.dependencies["@playwright/test"].version')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install ${{ matrix.browser }} with its system dependencies
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+        working-directory: tests/js
+
+      - name: Install the system dependencies of a cached ${{ matrix.browser }}
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps ${{ matrix.browser }}
+        working-directory: tests/js
+
+      - name: Run the end-to-end tests
+        run: npm run e2e --prefix tests/js -- --project=${{ matrix.browser }}
+
+      - name: Upload the Playwright report and traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: |
+            tests/js/e2e-report
+            tests/js/e2e-results
+          retention-days: 7
+
   # Single stable check name for branch protection: it fails when any job
   # above failed, was cancelled or was skipped.
   ci-passed:
     name: ci-passed
     if: always()
-    needs: [tests, phpstan, pint]
+    needs: [tests, phpstan, pint, e2e]
     runs-on: ubuntu-latest
 
     steps:

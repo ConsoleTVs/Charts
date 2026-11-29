@@ -3,7 +3,8 @@
 
     Variables: $chart, the chart object (an instance of the Lightweightcharts Chart class).
     Output: a <script> that defines `var <id>_series` (the series API objects,
-    in dataset order), `function <id>_fill(data)` (adds, reuses or removes
+    in dataset order; kept when the script runs twice, because the chart it
+    belongs to is kept), `function <id>_fill(data)` (adds, reuses or removes
     series so there is one per dataset, then calls `setData()` on each) and
     `function <id>_create(data)`, which builds the chart with
     `LightweightCharts.createChart()`, assigns it to `window.<id>`, sets
@@ -18,7 +19,7 @@
     TradingView license requires (credit and link to tradingview.com).
 --}}
 <script {!! $chart->displayScriptAttributes() !!}>
-    var {{ $chart->id }}_series = [];
+    var {{ $chart->id }}_series = window.{{ $chart->id }}_series || [];
     function {{ $chart->id }}_fill(data) {
         var chart = window.{{ $chart->id }};
         data.forEach(function (item, index) {

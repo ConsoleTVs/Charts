@@ -1,35 +1,61 @@
-> **Warning**
-> If you're wondering what happened to the v7 version please read this: https://github.com/ConsoleTVs/Charts/issues/1#issuecomment-1208550258
+# Charts
 
-## What is charts?
+Charts is a Laravel package that renders charts from PHP. You describe a chart (labels, datasets, options) in a PHP
+class and print it in Blade; the package writes the HTML and JavaScript for one of eight charting libraries, can load
+the data over AJAX with a loading animation, updates charts live from Livewire and passes them as props to Inertia.
 
-Charts is a PHP (Laravel) library to handle all the charts in your application. It supports multiple
-charting libraries and they allow to be loaded over AJAX with a nice loading animation.
+Requires PHP 8.3+ and Laravel 12 or 13. The JavaScript libraries are not bundled: your page loads the one you use.
 
-It uses a simple API to create all the JS logic for you. You just need to write a few PHP lines :)
+## Supported libraries
+
+| Library | `make:chart` key | Version | License |
+| --- | --- | --- | --- |
+| [Chart.js](https://www.chartjs.org) | `chartjs` | 4 | MIT |
+| [ECharts](https://echarts.apache.org) | `echarts` | 6 | Apache-2.0 |
+| [Highcharts](https://www.highcharts.com) | `highcharts` | 13 | Commercial (free for non-commercial use) |
+| [Frappe Charts](https://frappe.io/charts) | `frappe` | 2 | MIT |
+| [FusionCharts](https://www.fusioncharts.com) | `fusioncharts` | 4 | Commercial |
+| [Billboard.js](https://naver.github.io/billboard.js) | `billboard` | 4 | MIT |
+| [ApexCharts](https://apexcharts.com) | `apexcharts` | 8 | Dual: free under USD 2M annual revenue, otherwise commercial |
+| [TradingView Lightweight Charts](https://www.tradingview.com/lightweight-charts/) | `lightweightcharts` | 5 | Apache-2.0, attribution to TradingView required |
+
+The package itself is MIT. The licenses above are the libraries' own: check that yours covers your use.
+
+## Install
+
+```bash
+composer require consoletvs/charts:^8.0
+```
+
+Upgrading from 6.x? Read [UPGRADE.md](UPGRADE.md). (Version 7 does not exist: an old, pulled release used the number,
+so it was skipped.)
+
+## Quick start
+
+```bash
+php artisan make:chart SalesChart chartjs   # creates app/Charts/SalesChart.php
+```
+
+```php
+$chart = new \App\Charts\SalesChart;
+$chart->labels(['Jan', 'Feb', 'Mar'])->dataset('Users', 'line', [10, 20, 15]);
+
+return view('dashboard', ['chart' => $chart]);
+```
+
+```blade
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<x-charts::chart :chart="$chart" />
+```
+
+Livewire live updates (`$this->dispatch('charts:update', ...$chart->updatePayload())`) and Inertia props are covered in
+"Blade component, Livewire and Inertia" of [UPGRADE.md](UPGRADE.md).
 
 ## Documentation
 
-The [documentation for laravel-charts v6](https://charts.erik.cat) can be found here, by pressing the image below.
-
-<p align="center"><a href="https://charts.erik.cat"><img height="250" src="https://i.imgur.com/F0PDyYE.png"></a></p>
-
-## Blade, Livewire and Inertia
-
-```blade
-<x-charts::chart :chart="$chart" class="rounded border p-4" />
-```
-
-Livewire: give the chart a stable `->id('sales')` and push new data with
-`$this->dispatch('charts:update', ...$chart->updatePayload())`. Inertia: pass the chart as a prop (it is `Arrayable`)
-and draw it with the React, Vue or Svelte snippets in [docs-snippets](docs-snippets/README.md). Details are in the
-"Blade component, Livewire and Inertia" section of [UPGRADE.md](UPGRADE.md).
-
-## Example screenshot
-
-A sample screenshot of a chartjs chart created using Charts.
-
-<p align="center"><img src="https://image.prntscr.com/image/FDJCr7ywShKMUlFitEc_Ww.png"></p>
+The full documentation for 8.x is coming and will be linked here. Until then, the docblocks of the classes in `src/`
+and the `README.md` of each folder are the reference. The documentation of 6.x is at [charts.erik.cat](https://charts.erik.cat).
 
 ## License
-[![FOSSA Status](https://app.fossa.io/api/projects/git%2Bgithub.com%2FConsoleTVs%2FCharts.svg?type=large)](https://app.fossa.io/projects/git%2Bgithub.com%2FConsoleTVs%2FCharts?ref=badge_large)
+
+MIT. See [LICENSE](LICENSE).

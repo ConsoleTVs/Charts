@@ -57,6 +57,7 @@ class Dataset extends DatasetClass
      *
      * @return array<string, mixed>
      */
+    #[\Override]
     public function format(array $labels = []): array
     {
         return array_merge(array_diff_key($this->options, ['color' => true]), [

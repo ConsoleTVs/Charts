@@ -127,6 +127,7 @@ class Chart extends BaseChart
      *
      * @return array<int|string, array{label: mixed}>
      */
+    #[\Override]
     protected function exportLabels(): array
     {
         return array_map(fn ($label) => ['label' => $label], $this->labels);

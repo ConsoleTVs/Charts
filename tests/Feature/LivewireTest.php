@@ -46,7 +46,7 @@ class LivewireChartStub extends Component
 
 it('renders the chart component inside a Livewire component with a wire:ignore wrapper', function () {
     Livewire::test(LivewireChartStub::class)
-        ->assertSeeHtml('<div wire:ignore class="mychart">')
+        ->assertSeeHtml('<div wire:ignore data-charts class="mychart">')
         ->assertSeeHtml('id="livewire_sales"')
         ->assertSeeHtml('function livewire_sales_update(payload)');
 });

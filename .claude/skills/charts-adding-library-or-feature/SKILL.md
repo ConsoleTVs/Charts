@@ -58,7 +58,7 @@ Folder and namespace segment is `Foo` (capitalized like the others); view folder
    `tests/Unit/LibraryFeaturesTest.php` and `tests/Unit/LibraryFormatTest.php`, to the needle table in
    `tests/Feature/LoadingTest.php`, and add the real library to `tests/js/package.json` (pinned major), `libraries` and
    `scenarios` in `tests/js/real.js` and the scenarios in `tests/Feature/RealLibraryTest.php` (assert the library's own
-   resolved options, and that `<id>_refresh()` replaces data and labels). `RealLibraryTest` also dispatches a `charts:update` event per library (add the library to `$classes`); add its CDN URL to `BaseChart::LIBRARY_CDN` and, if its labels are not a plain list, override `exportLabels()`.
+   resolved options, and that `<id>_refresh()` replaces data and labels). Also add it to the end-to-end suite: `Demo` in `workbench/app/Support/Demo.php`, `LIBRARIES` and the label reader in `tests/js/e2e/fixtures.js`. `RealLibraryTest` also dispatches a `charts:update` event per library (add the library to `$classes`); add its CDN URL to `BaseChart::LIBRARY_CDN` and, if its labels are not a plain list, override `exportLabels()`.
 8. `UPDATE_SNAPSHOTS=1 composer test`; review every new snapshot under `tests/__snapshots__/render/foo-*` and `features/foo-*`
    (container, script inline, script API, script API without datasets, custom container).
 9. `composer test && composer analyse && composer lint`. Mention the library in `README.md` only if the maintainer asks.

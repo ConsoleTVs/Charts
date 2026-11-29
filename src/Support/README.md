@@ -1,12 +1,13 @@
 # Charts Support
 
-Small, library independent building blocks. At the moment: printing JavaScript values inside JSON.
+Small, library independent building blocks. Printing JavaScript values inside JSON, and the Livewire hook injection.
 
 ## Layout
 
 | File | Role |
 | --- | --- |
 | `Raw.php` | Marks a string as verbatim JavaScript (a callback, a function call) that must not be quoted. |
+| `LivewireHookInjector.php` | `RequestHandled` listener (registered by the provider when Livewire is installed) that adds the `charts::livewire` hook before `</body>` of full-page responses with Livewire components. |
 | `Json.php` | `Json::encode()`, the only JSON encoder to use for page output. It prints `Raw` values unquoted. |
 
 ## Core concepts

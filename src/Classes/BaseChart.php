@@ -61,7 +61,7 @@ class BaseChart implements Arrayable, JsonSerializable
      *
      * @var int
      */
-    protected const SCRIPT_JSON_FLAGS = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
+    protected const int SCRIPT_JSON_FLAGS = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 
     /**
      * The chart id, a random string of 25 distinct lowercase letters.
@@ -315,7 +315,7 @@ class BaseChart implements Arrayable, JsonSerializable
      * so a front end that loads the URL gets a compatible build. Informational:
      * apps normally bundle the library themselves.
      */
-    private const LIBRARY_CDN = [
+    private const array LIBRARY_CDN = [
         'apexcharts' => 'https://cdn.jsdelivr.net/npm/apexcharts@8/dist/apexcharts.min.js',
         'billboard' => 'https://cdn.jsdelivr.net/npm/billboard.js@4/dist/billboard.pkgd.min.js',
         'chartjs' => 'https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js',
@@ -330,7 +330,7 @@ class BaseChart implements Arrayable, JsonSerializable
      * Alphabet the constructor draws the chart id from: the 26 lowercase
      * letters, so every id is a valid JavaScript identifier.
      */
-    private const CHART_LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+    private const string CHART_LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 
     /**
      * Creates an empty chart with a fresh random [$id].

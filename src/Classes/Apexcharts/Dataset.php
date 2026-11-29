@@ -61,6 +61,7 @@ class Dataset extends DatasetClass
      *
      * @return array<string, mixed>
      */
+    #[\Override]
     public function format(array $labels = []): array
     {
         return array_merge($this->options, [
