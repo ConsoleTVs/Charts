@@ -12,8 +12,9 @@ return [
     | any chart in the command line. Feel free to modify it or set it up
     | while creating the chart to ignore this value.
     |
-    | Accepted values (case insensitive): Chartjs, Echarts, Frappe,
-    | Fusioncharts, Highcharts. An unknown value makes `make:chart`
+    | Accepted values (case insensitive): Apexcharts, Billboard, Chartjs,
+    | Echarts, Frappe, Fusioncharts, Highcharts, Lightweightcharts. An
+    | unknown value makes `make:chart`
     | fail with the list of available libraries. Rendering never reads it.
     |
     */

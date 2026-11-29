@@ -1,0 +1,48 @@
+{
+    "displayAxes": {
+        "autoSize": true,
+        "layout": {
+            "attributionLogo": true
+        },
+        "rightPriceScale": {
+            "visible": false
+        },
+        "timeScale": {
+            "visible": false
+        }
+    },
+    "displayGrid": {
+        "autoSize": true,
+        "layout": {
+            "attributionLogo": true
+        },
+        "grid": {
+            "vertLines": {
+                "visible": false
+            },
+            "horzLines": {
+                "visible": false
+            }
+        }
+    },
+    "timeVisible": {
+        "autoSize": true,
+        "layout": {
+            "attributionLogo": true
+        },
+        "timeScale": {
+            "timeVisible": true
+        }
+    },
+    "layoutColors": {
+        "autoSize": true,
+        "layout": {
+            "attributionLogo": true,
+            "background": {
+                "type": "solid",
+                "color": "#131722"
+            },
+            "textColor": "#d1d4dc"
+        }
+    }
+}

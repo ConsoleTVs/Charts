@@ -5,8 +5,8 @@ Traits with the fluent, library specific helper methods (`title()`, `color()`, `
 ## Layout
 
 `src/Features/<Lib>/Chart.php` is used by `Classes\<Lib>\Chart`, and `src/Features/<Lib>/Dataset.php` by
-`Classes\<Lib>\Dataset`. The library folders are `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`
-and `Highcharts`.
+`Classes\<Lib>\Dataset`. The library folders are `Apexcharts`, `Billboard`, `Chartjs`, `Echarts`, `Frappe`,
+`Fusioncharts`, `Highcharts` and `Lightweightcharts`.
 
 ## Core concepts
 

@@ -1,0 +1,16 @@
+{
+    "color": {
+        "color": "#f00"
+    },
+    "candleColors": {
+        "upColor": "#0f0",
+        "downColor": "#f00",
+        "wickUpColor": "#0f0",
+        "wickDownColor": "#f00",
+        "borderUpColor": "#0f0",
+        "borderDownColor": "#f00"
+    },
+    "pane": {
+        "pane": 1
+    }
+}

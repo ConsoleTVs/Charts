@@ -1,0 +1,101 @@
+{
+    "title": {
+        "axis": {
+            "x": {
+                "type": "category"
+            }
+        },
+        "title": {
+            "text": "My title"
+        }
+    },
+    "displayLegend": {
+        "axis": {
+            "x": {
+                "type": "category"
+            }
+        },
+        "legend": {
+            "show": false
+        }
+    },
+    "legendPosition": {
+        "axis": {
+            "x": {
+                "type": "category"
+            }
+        },
+        "legend": {
+            "position": "right"
+        }
+    },
+    "tooltip": {
+        "axis": {
+            "x": {
+                "type": "category"
+            }
+        },
+        "tooltip": {
+            "show": false
+        }
+    },
+    "displayAxes": {
+        "axis": {
+            "x": {
+                "type": "category",
+                "show": false
+            },
+            "y": {
+                "show": false
+            }
+        }
+    },
+    "label": {
+        "axis": {
+            "x": {
+                "type": "category"
+            },
+            "y": {
+                "label": {
+                    "text": "Visits",
+                    "position": "outer-middle"
+                }
+            }
+        }
+    },
+    "colors": {
+        "axis": {
+            "x": {
+                "type": "category"
+            }
+        },
+        "color": {
+            "pattern": [
+                "#111111",
+                "#222222"
+            ]
+        }
+    },
+    "colors#collection": {
+        "axis": {
+            "x": {
+                "type": "category"
+            }
+        },
+        "color": {
+            "pattern": [
+                "#111111"
+            ]
+        }
+    },
+    "donut": {
+        "axis": {
+            "x": {
+                "type": "category"
+            }
+        },
+        "donut": {
+            "title": "Visits"
+        }
+    }
+}

@@ -1,0 +1,74 @@
+<script  type="text/javascript">
+    function testchartidabcdefghijklm_apply(options, data, labels) {
+        if (["pie","donut","radialBar","polarArea"].indexOf(options.chart.type) !== -1) {
+            options.series = data.length ? data[0].data : [];
+            if (labels) {
+                options.labels = labels;
+            }
+        } else {
+            options.series = data;
+            if (labels) {
+                options.xaxis = Object.assign({}, options.xaxis, {categories: labels});
+            }
+        }
+        return options;
+    }
+    function testchartidabcdefghijklm_create(data, labels) {
+        testchartidabcdefghijklm_rendered = true;
+        document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
+        if (window.testchartidabcdefghijklm && window.testchartidabcdefghijklm.destroy) {
+            window.testchartidabcdefghijklm.destroy();
+        }
+        window.testchartidabcdefghijklm = new ApexCharts(document.getElementById("testchartidabcdefghijklm"), testchartidabcdefghijklm_apply({
+            "chart":{"type":"line","height":"100%","width":"100%"}
+        }, data, labels));
+        window.testchartidabcdefghijklm.render();
+    }
+        var testchartidabcdefghijklm_refresh = function (url) {
+        document.getElementById("testchartidabcdefghijklm").style.display = 'none';
+        document.getElementById("testchartidabcdefghijklm_loader").style.display = 'flex';
+        if (typeof url !== 'undefined') {
+            testchartidabcdefghijklm_api_url = url;
+        }
+        fetch(testchartidabcdefghijklm_api_url)
+            .then(data => data.json())
+            .then(data => {
+                document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
+                document.getElementById("testchartidabcdefghijklm").style.display = 'block';
+                var payload = testchartidabcdefghijklm_unpack(data);
+                testchartidabcdefghijklm.updateOptions(testchartidabcdefghijklm_apply(
+                    {chart: {type: testchartidabcdefghijklm.w.config.chart.type}},
+                    payload.datasets,
+                    payload.labels
+                ));
+            });
+    };
+        var testchartidabcdefghijklm_rendered = window.testchartidabcdefghijklm_rendered || false;
+var testchartidabcdefghijklm_api_url = "/api/chart-data";
+function testchartidabcdefghijklm_unpack(data) {
+    if (data && !Array.isArray(data) && Array.isArray(data.labels) && typeof data.datasets !== 'undefined') {
+        return { datasets: data.datasets, labels: data.labels };
+    }
+    return { datasets: data, labels: null };
+}
+var testchartidabcdefghijklm_load = function () {
+    if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
+                    
+            testchartidabcdefghijklm_rendered = true;
+            fetch(testchartidabcdefghijklm_api_url)
+                .then(data => data.json())
+                .then(data => {
+                    var payload = testchartidabcdefghijklm_unpack(data);
+                    testchartidabcdefghijklm_create(payload.datasets, payload.labels);
+                });
+            }
+};
+if (document.readyState === "complete") {
+    testchartidabcdefghijklm_load();
+} else {
+    window.addEventListener("load", testchartidabcdefghijklm_load);
+}
+document.addEventListener("turbolinks:load", testchartidabcdefghijklm_load);
+document.addEventListener("turbo:load", testchartidabcdefghijklm_load);
+document.addEventListener("livewire:navigated", testchartidabcdefghijklm_load);
+</script>

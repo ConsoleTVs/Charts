@@ -29,11 +29,14 @@ const TEST_CHART_ID = 'testchartidabcdefghijklm';
 function chartLibraries(): array
 {
     return [
+        'Apexcharts' => [ConsoleTVs\Charts\Classes\Apexcharts\Chart::class, 'apexcharts'],
+        'Billboard' => [ConsoleTVs\Charts\Classes\Billboard\Chart::class, 'billboard'],
         'Chartjs' => [ConsoleTVs\Charts\Classes\Chartjs\Chart::class, 'chartjs'],
         'Echarts' => [ConsoleTVs\Charts\Classes\Echarts\Chart::class, 'echarts'],
         'Frappe' => [ConsoleTVs\Charts\Classes\Frappe\Chart::class, 'frappe'],
         'Fusioncharts' => [ConsoleTVs\Charts\Classes\Fusioncharts\Chart::class, 'fusioncharts'],
         'Highcharts' => [ConsoleTVs\Charts\Classes\Highcharts\Chart::class, 'highcharts'],
+        'Lightweightcharts' => [ConsoleTVs\Charts\Classes\Lightweightcharts\Chart::class, 'lightweightcharts'],
     ];
 }
 

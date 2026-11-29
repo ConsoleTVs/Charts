@@ -2,7 +2,7 @@
 
 `consoletvs/charts` is a Laravel package (~4.4M installs) that renders charts from PHP. You build a chart object
 (`labels()`, `dataset()`, `options()`, ...) and echo `$chart->container()` and `$chart->script()` in Blade. It supports
-five JS libraries, each at its latest major: Chartjs (Chart.js 4), Echarts (6), Frappe (2), Fusioncharts (4), Highcharts (13) (C3 was removed in 8.0.0). Upgrading a library means updating `tests/js/package.json` and the assertions in `tests/js/real.js` too. Requires PHP ^8.2 and Laravel 11-13. The JS libraries themselves are NOT bundled;
+eight JS libraries, each at its latest major: Apexcharts (ApexCharts 8), Billboard (Billboard.js 4, the C3 replacement), Chartjs (Chart.js 4), Echarts (6), Frappe (2), Fusioncharts (4), Highcharts (13), Lightweightcharts (TradingView Lightweight Charts 5) (C3 was removed in 8.0.0). Licenses to respect: ApexCharts is dual licensed (free under USD 2M revenue, else commercial), Highcharts and FusionCharts are commercial, and Lightweight Charts requires TradingView attribution, so `layout.attributionLogo` stays ON by default and never gets a helper that turns it off. Upgrading a library means updating `tests/js/package.json` and the assertions in `tests/js/real.js` too. Requires PHP ^8.2 and Laravel 11-13. The JS libraries themselves are NOT bundled;
 the host app loads them.
 
 ## Directory map
@@ -10,7 +10,7 @@ the host app loads them.
 | Path | Role |
 | --- | --- |
 | `src/Classes/BaseChart.php`, `src/Classes/DatasetClass.php` | Core chart and dataset. All state and fluent setters live here. |
-| `src/Classes/<Lib>/{Chart,Dataset}.php` | Per-library subclasses: default options, view names, `format*()` output. |
+| `src/Classes/<Lib>/{Chart,Dataset}.php` | Per-library subclasses: default options, view names, `format*()` output. `<Lib>` is `Apexcharts`, `Billboard`, `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`, `Highcharts` or `Lightweightcharts`. |
 | `src/Features/<Lib>/{Chart,Dataset}.php` | Traits with library-specific fluent helpers (`title()`, `color()`, ...). Each only calls `$this->options([...])`. |
 | `src/Views/<lib>/{container,script}.blade.php` | Per-library HTML container and JS. Namespace `charts::<lib>.container` / `.script`. |
 | `src/Views/init.blade.php`, `src/Views/loader.blade.php` | Shared partials: data loading/fetch bootstrap, and spinner. |

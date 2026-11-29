@@ -10,8 +10,8 @@ Rule one: match the surrounding code. The codebase is older than its tooling and
 ## PHP
 
 - Namespaces mirror folders under `src/` (PSR-4 `ConsoleTVs\Charts\` => `src/`): `ConsoleTVs\Charts\Classes\Chartjs\Chart`,
-  `ConsoleTVs\Charts\Features\Chartjs\Chart`. Library folder names are `Chartjs`, `Echarts`, `Frappe`,
-  `Fusioncharts`, `Highcharts` (note the casing; `make:chart` matches the argument case-insensitively against these folders).
+  `ConsoleTVs\Charts\Features\Chartjs\Chart`. Library folder names are `Apexcharts`, `Billboard`, `Chartjs`, `Echarts`, `Frappe`,
+  `Fusioncharts`, `Highcharts`, `Lightweightcharts` (note the casing; `make:chart` matches the argument case-insensitively against these folders).
 - Every class, trait, method, property and constant has a substantial docblock, private and protected included. See
   "PHPDoc conventions" below; `tests/Arch/DocumentationTest.php` enforces the mechanical part.
 - Every PHP file in `src/` starts with `declare(strict_types=1);`. Everything is natively typed: properties

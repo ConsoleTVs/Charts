@@ -47,10 +47,17 @@ Folder and namespace segment is `Foo` (capitalized like the others); view folder
    that sets `{{ $chart->id }}_rendered = true`, hides `<id>_loader`, and assigns `window.{{ $chart->id }} = ...`; an
    `@if ($chart->api_url)` block defining `var {{ $chart->id }}_refresh = function (url) {...}`; finally `@include('charts::init')`.
    Copy `src/Views/highcharts/script.blade.php` as the closest template.
+   Guards that bit the existing views: browsers expose every element id as `window.<id>`, so test for a method only the
+   chart has before calling it on `window.<id>` (`removeSeries` rather than `remove` for Lightweight Charts, which would
+   remove the container element). Libraries with a license or attribution condition (ApexCharts, Highcharts,
+   FusionCharts, Lightweight Charts) document it in the class docblock, `UPGRADE.md` and `CHANGELOG.md`.
 6. `make:chart`: no code change needed (`ChartsCommand` lists the folders of `src/Classes` as valid libraries, matches the argument
    case-insensitively and replaces `Library` in `src/Commands/stubs/chart.stub`). Add a command test case for `foo`.
 7. Register the library in `chartLibraries()` in `tests/Support/helpers.php`, and add it to the tables in
-   `tests/Unit/LibraryFeaturesTest.php` and `tests/Unit/LibraryFormatTest.php`.
+   `tests/Unit/LibraryFeaturesTest.php` and `tests/Unit/LibraryFormatTest.php`, to the needle table in
+   `tests/Feature/LoadingTest.php`, and add the real library to `tests/js/package.json` (pinned major), `libraries` and
+   `scenarios` in `tests/js/real.js` and the scenarios in `tests/Feature/RealLibraryTest.php` (assert the library's own
+   resolved options, and that `<id>_refresh()` replaces data and labels).
 8. `UPDATE_SNAPSHOTS=1 composer test`; review every new snapshot under `tests/__snapshots__/render/foo-*` and `features/foo-*`
    (container, script inline, script API, script API without datasets, custom container).
 9. `composer test && composer analyse && composer lint`. Mention the library in `README.md` only if the maintainer asks.

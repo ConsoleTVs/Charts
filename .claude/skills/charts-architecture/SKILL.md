@@ -17,7 +17,7 @@ DatasetClass (src/Classes/DatasetClass.php)
   └─ <Lib>\Dataset (src/Classes/<Lib>/Dataset.php)  uses  Features\<Lib>\Dataset (trait)
 ```
 
-Libraries: `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`, `Highcharts`. Users subclass `<Lib>\Chart`
+Libraries: `Apexcharts`, `Billboard`, `Chartjs`, `Echarts`, `Frappe`, `Fusioncharts`, `Highcharts`, `Lightweightcharts`. Users subclass `<Lib>\Chart`
 (`make:chart` stub: `src/Commands/stubs/chart.stub`).
 
 ## The `$dataset` class property pattern
@@ -45,6 +45,9 @@ Each `<Lib>\Chart::__construct()`: `parent::__construct()` (random 25 letter `$i
 | Frappe | `options + values,name,chartType` | `resolveOptions()` builds `colors` from `default_colors`/dataset `color` |
 | Fusioncharts | `options + data,seriesName,renderAs`; `pie2d`/`doughnut2d` get label/value/color | `formatLabels()` returns `[{label}]` |
 | Highcharts | `options + data,name,type`; `pie` becomes `{name,y,color}` | `resolveOptions()` adds `xAxis.categories` (on a copy) |
+| Billboard | `options + columns,type`; `pie`/`donut`/`gauge`/`polar` give one `[label, value]` column per slice; the script builds `data.columns/types/colors/axes` with `<id>_data()` | `resolveOptions()` adds `axis.x.categories` (on a copy) |
+| Apexcharts | `options + data,name,type` (type kept as given, `radialBar`); circular types use only the first dataset's plain list | `resolveOptions()` adds `chart.type` (explicit, circular first dataset, else `line`) and `labels` (circular) or `xaxis.categories` |
+| Lightweightcharts | `{type,name,options,data[,pane]}` with `data` points `{time: label, value}` or OHLC (`[o,h,l,c]` or keyed arrays); `null` is a whitespace point | none; options keep `layout.attributionLogo` true (TradingView license) |
 
 ## Options merging
 
@@ -70,7 +73,7 @@ is passed. The `Balping\JsonRaw\*` aliases were removed in 8.0.0.
 and calls `<id>_create(json)` instead of inlining data. The endpoint returns `$chart->api()` (= `formatDatasets()`) or `$chart->apiWithLabels()`, i.e.
 `{"labels": [...], "datasets": ...}`. `<id>_unpack(data)` (in `charts::init`) treats a non-array object with an array
 `labels` and a `datasets` key as the new shape and anything else as the old one, so old payloads (plain arrays) behave as before. Refresh updates labels per library: Chart.js `data.labels`, Highcharts `xAxis[0].setCategories`,
-Echarts `xAxis.data`, Frappe `update({labels})`, Fusioncharts `categories`. `<id>_create(data, labels?)`
+Echarts `xAxis.data`, Frappe `update({labels})`, Fusioncharts `categories`, Billboard `load({categories})`, Apexcharts `updateOptions({xaxis: {categories}})` (or `labels` for circular types). Lightweight Charts has no label argument: the labels are the `time` of each point inside the datasets already. `<id>_create(data, labels?)`
 takes the optional second argument on the same libraries.
 Each script view also defines `<id>_refresh(url?)` only when `$api_url` is set.
 

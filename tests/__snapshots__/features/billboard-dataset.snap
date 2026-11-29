@@ -1,0 +1,19 @@
+{
+    "color": {
+        "color": "#f00"
+    },
+    "color#array": {
+        "color": [
+            "#f00",
+            "#0f0"
+        ]
+    },
+    "color#collection": {
+        "color": [
+            "#f00"
+        ]
+    },
+    "axis": {
+        "axis": "y2"
+    }
+}

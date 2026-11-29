@@ -1,0 +1,53 @@
+<script  type="text/javascript">
+    function testchartidabcdefghijklm_data(series) {
+        var data = {columns: [], types: {}, colors: {}, axes: {}};
+        series.forEach(function (item) {
+            item.columns.forEach(function (column, index) {
+                data.columns.push(column);
+                data.types[column[0]] = item.type;
+                if (item.color) {
+                    data.colors[column[0]] = Array.isArray(item.color) ? item.color[index] : item.color;
+                }
+                if (item.axis) {
+                    data.axes[column[0]] = item.axis;
+                }
+            });
+        });
+        return data;
+    }
+    function testchartidabcdefghijklm_create(data, labels) {
+        testchartidabcdefghijklm_rendered = true;
+        document.getElementById("testchartidabcdefghijklm_loader").style.display = 'none';
+        if (window.testchartidabcdefghijklm && window.testchartidabcdefghijklm.destroy) {
+            window.testchartidabcdefghijklm.destroy();
+        }
+        window.testchartidabcdefghijklm = bb.generate({
+            bindto: "#testchartidabcdefghijklm",
+            data: testchartidabcdefghijklm_data(data),
+            "axis":{"x":{"type":"category","categories":["Jan","Feb","Mar"]}}
+        });
+        if (labels) {
+            window.testchartidabcdefghijklm.categories(labels);
+        }
+    }
+        var testchartidabcdefghijklm_rendered = window.testchartidabcdefghijklm_rendered || false;
+function testchartidabcdefghijklm_unpack(data) {
+    if (data && !Array.isArray(data) && Array.isArray(data.labels) && typeof data.datasets !== 'undefined') {
+        return { datasets: data.datasets, labels: data.labels };
+    }
+    return { datasets: data, labels: null };
+}
+var testchartidabcdefghijklm_load = function () {
+    if (document.getElementById("testchartidabcdefghijklm") && !testchartidabcdefghijklm_rendered) {
+                    testchartidabcdefghijklm_create([{"columns":[["Users",1,2,3]],"type":"line"},{"columns":[["Orders",3,2,0]],"type":"bar"}])
+            }
+};
+if (document.readyState === "complete") {
+    testchartidabcdefghijklm_load();
+} else {
+    window.addEventListener("load", testchartidabcdefghijklm_load);
+}
+document.addEventListener("turbolinks:load", testchartidabcdefghijklm_load);
+document.addEventListener("turbo:load", testchartidabcdefghijklm_load);
+document.addEventListener("livewire:navigated", testchartidabcdefghijklm_load);
+</script>
