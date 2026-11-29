@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [8.0.0] - Unreleased
+## [8.0.0] - 2026-11-29
 
 8.0.0 is a major release. Every breaking change below, with the migration, is in [UPGRADE.md](UPGRADE.md). The number 7
 is skipped on purpose (an old, pulled "Chartisan" 7 release still has `^7` constraints in the wild).
