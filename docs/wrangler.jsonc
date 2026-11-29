@@ -3,14 +3,14 @@
 // Without this file `wrangler deploy` runs its auto configuration, which adds the Astro Cloudflare adapter and builds a
 // server bundle for workerd. That bundle resolves the "browser" export of satteri (Astro's Markdown processor), whose
 // WebAssembly package is an optional dependency that is not installed on Linux, and the build fails. The site is fully
-// static, so it is deployed as an assets only Worker instead.
+// static, so it is deployed as an assets only Worker instead: run `npm run build` first (the Cloudflare build
+// command does), then `npx wrangler deploy`.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "charts",
   "compatibility_date": "2026-11-29",
-  "build": {
-    "command": "npm run build"
-  },
+  // Pull request branches deploy with `npx wrangler preview`, which requires this block (it may stay empty).
+  "previews": {},
   "assets": {
     "directory": "./dist",
     // Directory URLs end with a slash (trailingSlash: 'always' in astro.config.mjs).
