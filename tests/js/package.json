@@ -8,7 +8,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
-    "apexcharts": "^8.9.0",
+    "apexcharts": "^8.10.0",
     "billboard.js": "^4.1.0",
     "chart.js": "^4.5.0",
     "echarts": "^6.0.0",
