@@ -10,7 +10,7 @@
     "@playwright/test": "^1.65.1",
     "apexcharts": "^8.9.0",
     "billboard.js": "^4.1.0",
-    "chart.js": "^4.5.0",
+    "chart.js": "^4.6.3",
     "echarts": "^6.0.0",
     "frappe-charts": "^2.0.0",
     "fusioncharts": "^4.0.0",
