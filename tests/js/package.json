@@ -16,6 +16,6 @@
     "fusioncharts": "^4.0.0",
     "highcharts": "^13.0.0",
     "jsdom": "^31.0.1",
-    "lightweight-charts": "^5.3.0"
+    "lightweight-charts": "^5.4.0"
   }
 }
